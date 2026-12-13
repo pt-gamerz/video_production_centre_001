@@ -22,7 +22,6 @@ import struct
 import subprocess
 import sys
 import threading
-import urllib.parse
 import wave
 from pathlib import Path
 
@@ -67,11 +66,11 @@ def ensure_fonts():
             r = requests.get(url, timeout=20)
             if r.status_code == 200 and len(r.content) > 10_000:
                 dst.write_bytes(r.content)
-                print(f"[fonts] Downloaded {fname}")
+                print(f"[fonts] Downloaded {fname}", flush=True)
             else:
-                print(f"[fonts] Warning: {fname} HTTP {r.status_code}")
+                print(f"[fonts] Warning: {fname} HTTP {r.status_code}", flush=True)
         except Exception as e:
-            print(f"[fonts] Warning: failed to fetch {fname}: {e}")
+            print(f"[fonts] Warning: failed to fetch {fname}: {e}", flush=True)
 
 
 def alignment_to_words(alignment: dict) -> list[dict]:
@@ -124,7 +123,7 @@ def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_di
 
     voice_id = chosen["voice_id"]
     voice_name = chosen.get("name", voice_id)
-    print(f"[tts] Using ElevenLabs pre-built voice: {voice_name} ({voice_id})")
+    print(f"[tts] Using ElevenLabs pre-built voice: {voice_name} ({voice_id})", flush=True)
 
     results = []
     for idx, beat in enumerate(beats):
@@ -219,7 +218,7 @@ def fetch_stock_clip(query: str, out_raw: Path) -> dict:
                                 "query": q,
                             }
             except Exception as e:
-                print(f"[stock] Pexels attempt '{q}' failed: {e}")
+                print(f"[stock] Pexels attempt '{q}' failed: {e}", flush=True)
 
     if pixabay_key:
         for q in ["coding laptop", "stressed student computer"]:
@@ -246,7 +245,7 @@ def fetch_stock_clip(query: str, out_raw: Path) -> dict:
                                     "query": q,
                                 }
             except Exception as e:
-                print(f"[stock] Pixabay attempt '{q}' failed: {e}")
+                print(f"[stock] Pixabay attempt '{q}' failed: {e}", flush=True)
 
     raise RuntimeError("Could not fetch real unwatermarked stock footage from Pexels or Pixabay.")
 
@@ -269,7 +268,6 @@ def build_procedural_sfx_and_bed(timeline: dict, audio_dir: Path) -> Path:
     n_total = int(math.ceil(total_dur * sr))
     mix = [0.0] * n_total
 
-    # Subtle warm ambient pad (A2=110, E3=164.81, B3=246.94) ducked low
     for i in range(n_total):
         t = i / sr
         env = min(1.0, t / 0.8) * min(1.0, max(0.0, (total_dur - t) / 1.0))
@@ -307,20 +305,14 @@ def build_procedural_sfx_and_bed(timeline: dict, audio_dir: Path) -> Path:
                 mix[idx] += amp * env * lp
 
     beats = timeline["beats"]
-    # Beat 1 ticks & zero pop
     add_pop(beats[0]["start"] + 0.08, 320, 620, 0.08, 0.14)
     add_pop(beats[0]["start"] + 1.50, 260, 180, 0.12, 0.20)
-    # Beat transitions
     for b in beats[1:]:
         add_whoosh(max(0.0, b["start"] - 0.10))
-    # Beat 2 pills
     add_pop(beats[1]["start"] + 0.15, 420, 740, 0.08, 0.16)
     add_pop(beats[1]["start"] + 1.45, 280, 190, 0.11, 0.18)
-    # Beat 3 bold hit
     add_pop(beats[2]["start"] + 1.35, 160, 75, 0.22, 0.28)
-    # Beat 4 cursor click
     add_pop(beats[3]["start"] + 0.72 * beats[3]["duration"], 950, 480, 0.05, 0.24)
-    # Beat 5 warm chord chime
     add_pop(beats[4]["start"] + 0.05, 523.25, 523.25, 0.45, 0.14)
     add_pop(beats[4]["start"] + 0.12, 659.25, 659.25, 0.45, 0.12)
 
@@ -373,7 +365,7 @@ def main():
             beats_cfg, manifest["voiceover"].get("preferred_voices", []), work_dir
         )
     except Exception as e:
-        print(f"[tts] ElevenLabs unavailable ({e}); falling back to edge-tts.")
+        print(f"[tts] ElevenLabs unavailable ({e}); falling back to edge-tts.", flush=True)
         beat_results, tts_used = synthesize_edge_tts(beats_cfg, work_dir)
 
     cursor_t = 0.0
@@ -400,12 +392,13 @@ def main():
         "beats": timeline_beats,
     }
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
-    print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})")
+    print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
     # 2. Fetch Real Unwatermarked Stock Footage for Beat 2
     raw_stock = work_dir / "stock_raw.mp4"
     stock_meta = fetch_stock_clip(beats_cfg[1].get("stock_query", "frustrated developer laptop"), raw_stock)
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(stock_meta, indent=2), encoding="utf-8")
+    print(f"[stock] Selected {stock_meta['provider']} clip {stock_meta['video_id']}", flush=True)
 
     b2 = timeline_beats[1]
     stock_norm = work_dir / "stock_beat2.mp4"
@@ -428,12 +421,12 @@ def main():
     out_mp4 = OUTPUT_DIR / f"{manifest['id']}.mp4"
 
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
-    # Silence HTTP server logs
     handler.log_message = lambda *args, **kwargs: None
 
     class QuietTCPServer(socketserver.TCPServer):
         allow_reuse_address = True
 
+    ffmpeg_log_path = work_dir / "ffmpeg_render.log"
     with QuietTCPServer(("127.0.0.1", 0), handler) as httpd:
         port = httpd.server_address[1]
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -449,36 +442,42 @@ def main():
             "-filter_complex",
             f"[0:v][1:v]overlay=0:0:enable='between(t,{b2['start']:.3f},{b2['end']:.3f})'[base];[base][2:v]overlay=0:0:shortest=1[vout]",
             "-map", "[vout]", "-map", "3:a",
-            "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
             "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
             "-t", f"{timeline['total_duration']:.3f}",
             str(out_mp4),
         ]
-        ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        with open(ffmpeg_log_path, "wb") as ff_log:
+            ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ff_log)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-            page.goto(f"http://127.0.0.1:{port}/templates/motion_scene.html", wait_until="networkidle")
-            page.evaluate("t => window.initTimeline(t)", timeline)
-            page.evaluate("() => document.fonts.ready")
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+                page.goto(f"http://127.0.0.1:{port}/templates/motion_scene.html", wait_until="networkidle")
+                page.evaluate("t => window.initTimeline(t)", timeline)
+                page.evaluate("() => document.fonts.ready")
+                cdp = page.context.new_cdp_session(page)
+                cdp.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
 
-            for frame_idx in range(total_frames):
-                t = frame_idx / fps
-                page.evaluate("t => window.setFrame(t)", t)
-                png_bytes = page.screenshot(type="png", omit_background=True)
-                ff_proc.stdin.write(png_bytes)
-                if frame_idx % 300 == 0:
-                    print(f"[render] Frame {frame_idx}/{total_frames}")
+                for frame_idx in range(total_frames):
+                    t = frame_idx / fps
+                    page.evaluate("t => window.setFrame(t)", t)
+                    res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
+                    png_bytes = base64.b64decode(res["data"])
+                    ff_proc.stdin.write(png_bytes)
+                    if frame_idx % 240 == 0:
+                        print(f"[render] Frame {frame_idx}/{total_frames}", flush=True)
 
-            browser.close()
+                browser.close()
 
-        ff_proc.stdin.close()
-        _, ff_err = ff_proc.communicate()
+            ff_proc.stdin.close()
+            ret = ff_proc.wait()
+
         httpd.shutdown()
-        if ff_proc.returncode != 0:
-            raise RuntimeError(f"FFmpeg encode failed:\n{ff_err.decode('utf-8', errors='ignore')[-2000:]}")
+        if ret != 0:
+            err_tail = ffmpeg_log_path.read_text(encoding="utf-8", errors="ignore")[-2000:]
+            raise RuntimeError(f"FFmpeg encode failed ({ret}):\n{err_tail}")
 
     # 5. Automated QA Check
     probe = run_cmd([
@@ -504,7 +503,7 @@ def main():
     assert qa["r_frame_rate"] == "60/1", f"Bad fps: {qa}"
     assert qa["size_bytes"] > 1_000_000, "Output file suspiciously small"
     (OUTPUT_DIR / "qa_report.json").write_text(json.dumps(qa, indent=2), encoding="utf-8")
-    print("[qa] PASSED:", json.dumps(qa, indent=2))
+    print("[qa] PASSED:", json.dumps(qa, indent=2), flush=True)
 
 
 if __name__ == "__main__":
