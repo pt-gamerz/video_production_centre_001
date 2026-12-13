@@ -1,0 +1,56 @@
+{
+  "id": "watch-later-graveyard",
+  "title": "My Watch Later Is a Graveyard",
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "video_bitrate": "22M",
+  "brand": {
+    "primary_blue": "#2563EB",
+    "accent_cyan": "#38BDF8",
+    "dark_navy": "#020B1F",
+    "navy_surface": "#0B1733",
+    "text_white": "#F8FAFC",
+    "tagline": "Learn. Grow. SUCCEED",
+    "cta": "COMING SOON"
+  },
+  "voiceover": {
+    "provider": "elevenlabs_premade",
+    "allow_cloning": false,
+    "preferred_voices": ["Charlie", "Liam", "Adam", "Chris", "Will", "Brian"],
+    "beats": [
+      {
+        "id": "hook",
+        "scene": "watch_later_scroll",
+        "pause_after": 0.25,
+        "text": "I have 63 saved tutorials. Finished... zero."
+      },
+      {
+        "id": "pain_point",
+        "scene": "stock_and_editor",
+        "pause_after": 0.35,
+        "text": "I watched four hours of a coding tutorial. Then I opened the editor, and my brain said: who are you?",
+        "stock_query": "frustrated student programmer laptop night"
+      },
+      {
+        "id": "pattern_interrupt",
+        "scene": "blank_screen_truth",
+        "pause_after": 0.35,
+        "text": "Because watching isn't learning. Doing is."
+      },
+      {
+        "id": "solution_ui",
+        "scene": "skillify_alpha_ui",
+        "pause_after": 0.35,
+        "text": "Skillify turns courses into projects, so you actually use what you learn."
+      },
+      {
+        "id": "end_card",
+        "scene": "brand_end_card",
+        "pause_after": 1.1,
+        "text": "Learn. Grow. Succeed. Skillify, coming soon."
+      }
+    ]
+  }
+}
