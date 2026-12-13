@@ -1,0 +1,57 @@
+name: Render Skillify Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: "Path to video manifest JSON"
+        required: false
+        default: "manifests/watch-later-graveyard.json"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install requests playwright edge-tts
+          playwright install chromium --with-deps
+
+      - name: Produce 9:16 60fps video and run QA
+        env:
+          ELEVEN_LABS_API: ${{ secrets.ELEVEN_LABS_API }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          python scripts/produce_video.py "${{ inputs.manifest }}"
+
+      - name: Upload to Google Drive (03_Ready_for_Review) if refresh token is configured
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          python scripts/upload_gdrive.py
+
+      - name: Upload render and QA artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skillify-video-output
+          path: |
+            output/*.mp4
+            output/*.json
+          retention-days: 14
