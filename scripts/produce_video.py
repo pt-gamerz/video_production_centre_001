@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V3
-- Verified brand logo & Editor Kit BGM + whoosh/click/typing from private Drive 01_Assets_and_Brand
-- Synthesizes crisp modern pop & bloop WAVs for UI cards & punchlines (NO cheesy anime shine SFX)
+Skillify Cloud Video Production Pipeline V3 Final
+- Verified brand logo & Editor Kit BGM + whoosh/click from private Drive 01_Assets_and_Brand
+- Smooth BGM ducking envelope (no abrupt step jumps) + crisp modern pop/bloop SFX (no anime shine)
 - Pre-built ElevenLabs voiceover with word timestamps (NO voice cloning)
 - 4 unique unwatermarked Pexels/Pixabay clips (1 concept per beat; stock establishes before overlay text)
 - Playwright img.naturalWidth > 0 pre-render QA gate + FFmpeg 60fps composite & ffprobe QA
@@ -110,10 +110,8 @@ def write_wav_mono(path: Path, samples: list[float], sr: int = 48000):
 def generate_pop_bloop_sfx(work_dir: Path) -> tuple[Path, Path]:
     """Generate clean modern UI pop and warm bloop WAVs (no anime shine SFX)."""
     sr = 48000
-    # Crisp upward UI bloop (75ms: 260 Hz -> 620 Hz -> 480 Hz)
     n_bloop = int(0.085 * sr)
-    bloop = []
-    phase = 0.0
+    bloop, phase = [], 0.0
     for k in range(n_bloop):
         u = k / n_bloop
         freq = 280.0 + 380.0 * math.sin(math.pi * min(1.0, u * 1.15))
@@ -123,10 +121,8 @@ def generate_pop_bloop_sfx(work_dir: Path) -> tuple[Path, Path]:
     bloop_p = work_dir / "sfx_bloop.wav"
     write_wav_mono(bloop_p, bloop, sr)
 
-    # Crisp soft pop (55ms: 480 Hz -> 240 Hz)
     n_pop = int(0.060 * sr)
-    pop = []
-    phase = 0.0
+    pop, phase = [], 0.0
     for k in range(n_pop):
         u = k / n_pop
         freq = 480.0 - 240.0 * u
@@ -337,12 +333,14 @@ def find_word_start(words: list[dict], needle: str, fallback: float) -> float:
 def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, work_dir: Path) -> Path:
     total_dur = timeline["total_duration"]
     beats = timeline["beats"]
+    end_t = beats[-1]["start"]
 
+    # Smooth BGM envelope: 0.21 steady bed under narration, smoothly ramping to 0.27 on end card (no step jump!)
     inputs = ["-i", str(assets["bgm"])]
     filters = [
         f"[0:a]atrim=0:{total_dur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"afade=t=in:st=0:d=0.35,afade=t=out:st={max(0, total_dur-0.8):.3f}:d=0.8,"
-        f"volume='if(lt(t,0.45),0.26,if(gt(t,{beats[-1]['start']:.2f}),0.28,0.16))':eval=frame[bgm]"
+        f"afade=t=in:st=0:d=0.30,afade=t=out:st={max(0, total_dur-0.8):.3f}:d=0.8,"
+        f"volume='if(lt(t,{end_t:.2f}),0.21,min(0.27,0.21+0.06*(t-{end_t:.2f})/0.5))':eval=frame[bgm]"
     ]
     mix_labels = ["[bgm]"]
 
@@ -351,13 +349,13 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
         inputs.extend(["-i", br["audio"]])
         delay_ms = int(round(b["start"] * 1000))
         lbl = f"vo{idx}"
-        filters.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.35,adelay={delay_ms}|{delay_ms}[{lbl}]")
+        filters.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.32,adelay={delay_ms}|{delay_ms}[{lbl}]")
         mix_labels.append(f"[{lbl}]")
         idx += 1
 
     # Crisp pop/bloop on cards & punchlines + whoosh on transitions + click on UI (ZERO anime shine!)
     sfx_events = [
-        (assets["pop"], find_word_start(beats[0]["words"], "zero", beats[0]["start"] + 2.5), 0.70, 0.08),
+        (assets["pop"], find_word_start(beats[0]["words"], "zero", beats[0]["start"] + 2.5), 0.72, 0.08),
         (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.34, 0.50),
         (assets["pop"], find_word_start(beats[1]["words"], "hours", beats[1]["start"] + 0.3), 0.65, 0.08),
         (assets["pop"], find_word_start(beats[2]["words"], "froze", beats[2]["start"] + 0.6), 0.75, 0.08),
@@ -366,7 +364,7 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
         (assets["pop"], beats[4]["start"] + 0.02, 0.70, 0.08),
         (assets["click"], beats[4]["start"] + 0.55, 0.45, 0.35),
         (assets["bloop"], beats[5]["start"] + 0.04, 0.75, 0.10),
-        (assets["pop"], find_word_start(beats[5]["words"], "follow", beats[5]["start"] + 1.0), 0.70, 0.08),
+        (assets["pop"], find_word_start(beats[5]["words"], "follow", beats[5]["start"] + 1.0), 0.72, 0.08),
     ]
     for s_path, t_at, vol, trim_d in sfx_events:
         inputs.extend(["-i", str(s_path)])
@@ -401,7 +399,6 @@ def main():
     ensure_fonts()
     assets = prepare_brand_and_audio_assets(manifest, work_dir)
 
-    # 1. Generate Voiceover & Word-Level Timeline
     beats_cfg = manifest["voiceover"]["beats"]
     try:
         beat_results, tts_used = synthesize_elevenlabs(beats_cfg, manifest["voiceover"].get("preferred_voices", []), work_dir)
@@ -423,10 +420,10 @@ def main():
             "words": words,
         }
         if cfg["id"] == "solution_ui":
-            prac_t = find_word_start(words, "practice", cursor_t + dur * 0.35)
-            use_t = find_word_start(words, "use", cursor_t + dur * 0.72)
-            beat_obj["stock_window_start"] = round(prac_t, 3)
-            beat_obj["stock_window_end"] = round(use_t, 3)
+            # One-way cut from Skillify UI -> builder stock footage right at "real projects", lasting to beat end
+            proj_t = find_word_start(words, "real", find_word_start(words, "projects", cursor_t + dur * 0.45))
+            beat_obj["stock_window_start"] = round(proj_t, 3)
+            beat_obj["stock_window_end"] = round(cursor_t + dur, 3)
         timeline_beats.append(beat_obj)
         cursor_t += dur
 
@@ -434,7 +431,6 @@ def main():
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
-    # 2. Fetch 4 Distinct Unwatermarked Stock Clips (Beat 2 is 100% pure stock, Beat 4 establishes before overlay text)
     used_ids = set()
     stock_windows = [
         (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]]),
@@ -463,10 +459,8 @@ def main():
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
-    # 3. Mix Voiceover + Real BGM + Crisp Pop/Bloop/Whoosh SFX
     master_wav = build_master_audio(beat_results, timeline, assets, work_dir)
 
-    # 4. Playwright Pre-Render Asset Gate + 60fps Frame Capture -> FFmpeg Composite
     fps = int(manifest.get("fps", 60))
     width = int(manifest.get("width", 1080))
     height = int(manifest.get("height", 1920))
@@ -543,7 +537,6 @@ def main():
         if ret != 0:
             raise RuntimeError(f"FFmpeg encode failed ({ret}):\n{ffmpeg_log_path.read_text(errors='ignore')[-2000:]}")
 
-    # 5. Automated QA Check
     probe = run_cmd(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out_mp4)])
     info = json.loads(probe.stdout)
     v_stream = next(s for s in info["streams"] if s["codec_type"] == "video")
