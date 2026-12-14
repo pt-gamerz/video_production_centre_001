@@ -1,8 +1,8 @@
 {
   "id": "watch-later-graveyard",
   "project_folder": "My Watch Later Is a Graveyard",
-  "version_folder": "V3_Final (2026-12-14)",
-  "output_filename": "My_Watch_Later_Is_a_Graveyard_V3_Final_9x16.mp4",
+  "version_folder": "V3_Verified (2026-12-14)",
+  "output_filename": "My_Watch_Later_Is_a_Graveyard_V3_Verified_9x16.mp4",
   "title": "My Watch Later Is a Graveyard",
   "aspect_ratio": "9:16",
   "width": 1080,
@@ -64,8 +64,8 @@
         "scene": "skillify_walkthrough",
         "pause_after": 0.10,
         "text": "Skillify turns every lesson into practice and real projects—so you actually use what you learn.",
-        "stock_query": "developer building software laptop workspace",
-        "fallback_query": "hands typing code laptop desk"
+        "stock_query": "person typing code laptop modern desk",
+        "fallback_query": "designer working laptop coffee desk"
       },
       {
         "id": "end_card",
