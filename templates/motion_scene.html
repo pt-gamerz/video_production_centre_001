@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-<title>Skillify Motion Engine V3</title>
+<title>Skillify Motion Engine V3 Final</title>
 <style>
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
@@ -20,7 +20,7 @@
   .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
   .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; }
 
-  /* Living Motion Background for non-stock scenes */
+  /* Living Motion Background */
   .motion-bg-layer { position: absolute; inset: 0; background: #020B1F; overflow: hidden; }
   .orb { position: absolute; border-radius: 50%; will-change: transform; }
   .orb-1 {
@@ -50,7 +50,7 @@
     background: linear-gradient(180deg, rgba(2, 11, 31, 0.56) 0%, rgba(2, 11, 31, 0.16) 46%, rgba(2, 11, 31, 0.78) 100%);
   }
 
-  /* Scene 0: Instant Scroll-Stopper Hook over Stock #1 (clean non-overlapping layout) */
+  /* Scene 0: Hook */
   .hook-wrap {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: flex-start; padding: 120px 64px 0 64px; gap: 22px;
@@ -71,9 +71,7 @@
     color: #FFFFFF; box-shadow: 0 18px 50px rgba(220, 38, 38, 0.55); opacity: 0;
     margin-bottom: 14px;
   }
-  .mini-stack {
-    width: 100%; display: flex; flex-direction: column; gap: 14px;
-  }
+  .mini-stack { width: 100%; display: flex; flex-direction: column; gap: 14px; }
   .mini-tut {
     display: flex; align-items: center; justify-content: space-between;
     padding: 18px 26px; border-radius: 20px;
@@ -82,37 +80,36 @@
   }
   .mini-tut span.dur { color: #38BDF8; font-size: 23px; }
 
-  /* Scene 1 & Scene 2: Pure Stock Clips with Clean Status Badges (1 concept per beat, zero split editor!) */
+  /* Scene 1 & Scene 2: Pure Stock Clips + Clean Stacked Status Badges */
   .top-pill-wrap {
-    position: absolute; top: 180px; left: 64px; right: 64px;
-    display: flex; flex-direction: column; align-items: center; gap: 22px;
+    position: absolute; top: 155px; left: 64px; right: 64px;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
   }
   .status-pill {
-    display: inline-flex; align-items: center; gap: 18px; padding: 22px 38px;
+    display: inline-flex; align-items: center; gap: 18px; padding: 20px 36px;
     border-radius: 26px; background: rgba(2, 11, 31, 0.90);
     border: 2px solid rgba(56, 189, 248, 0.45);
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55); font-size: 42px; font-weight: 800;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55); font-size: 40px; font-weight: 800;
   }
   .status-pill.red-pill {
     border-color: rgba(239, 68, 68, 0.65);
     background: rgba(24, 10, 18, 0.92);
   }
   .badge-ic {
-    width: 52px; height: 52px; border-radius: 50%; display: inline-flex;
-    align-items: center; justify-content: center; font-size: 30px; font-weight: 900;
+    width: 50px; height: 50px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 28px; font-weight: 900;
   }
   .ic-blue { background: #2563EB; color: #FFFFFF; }
   .ic-red { background: #EF4444; color: #FFFFFF; }
 
-  .froze-center-tag {
-    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
-    padding: 20px 44px; border-radius: 24px;
-    background: rgba(220, 38, 38, 0.92); border: 3px solid #FCA5A5;
-    font-size: 48px; font-weight: 900; color: #FFFFFF; letter-spacing: 0.5px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65); opacity: 0;
+  .froze-pill-tag {
+    padding: 16px 40px; border-radius: 22px;
+    background: rgba(220, 38, 38, 0.94); border: 3px solid #FCA5A5;
+    font-size: 44px; font-weight: 900; color: #FFFFFF; letter-spacing: 0.5px;
+    box-shadow: 0 20px 60px rgba(220, 38, 38, 0.5); opacity: 0;
   }
 
-  /* Scene 3: Truth Turn (Word-Timestamp Exact Sync over Living Motion BG) */
+  /* Scene 3: Truth Turn */
   .s3-center {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 0 72px 140px 72px; text-align: center; gap: 34px;
@@ -124,7 +121,7 @@
     box-shadow: 0 28px 80px rgba(37, 99, 235, 0.65); opacity: 0;
   }
 
-  /* Scene 4: Authentic Skillify UI (centered cleanly) -> Stock Clip #4 (stock first, then matching PROJECTS badge!) */
+  /* Scene 4: Authentic Skillify UI (Lessons -> Practice -> Projects) -> Clean One-Way Cut to Stock #4 */
   .s4-ui-wrap {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 110px 56px 380px 56px;
@@ -132,20 +129,26 @@
   .skillify-shell {
     position: relative; width: 100%; border-radius: 34px; background: rgba(248, 250, 252, 0.98);
     color: #0F172A; padding: 34px; box-shadow: 0 34px 90px rgba(37, 99, 235, 0.45);
-    display: flex; flex-direction: column; gap: 24px;
+    display: flex; flex-direction: column; gap: 22px;
   }
   .shell-nav {
     display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 18px; border-bottom: 2px solid #E2E8F0;
+    padding-bottom: 16px; border-bottom: 2px solid #E2E8F0;
   }
   .shell-nav img { height: 48px; width: auto; display: block; }
   .shell-pill {
     font-size: 22px; font-weight: 700; color: #2563EB;
     background: #DBEAFE; padding: 8px 20px; border-radius: 999px;
   }
+  .roadmap-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .rm-step {
+    padding: 16px 10px; border-radius: 16px; text-align: center; font-size: 24px; font-weight: 800;
+    background: #E2E8F0; color: #475569;
+  }
+  .rm-step.active { background: #2563EB; color: #FFFFFF; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35); }
   .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .cat-card {
-    padding: 20px; border-radius: 20px; background: #F1F5F9; border: 2px solid #E2E8F0;
+    padding: 18px; border-radius: 20px; background: #F1F5F9; border: 2px solid #E2E8F0;
     display: flex; flex-direction: column; gap: 8px;
   }
   .cat-card.selected {
@@ -155,15 +158,10 @@
     align-self: flex-start; font-size: 18px; font-weight: 800; color: #2563EB;
     background: #DBEAFE; padding: 4px 12px; border-radius: 999px;
   }
-  .cat-name { font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.2; }
-  .roadmap-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .rm-step {
-    padding: 16px 10px; border-radius: 16px; text-align: center; font-size: 24px; font-weight: 800;
-    background: #E2E8F0; color: #475569;
-  }
-  .rm-step.active { background: #2563EB; color: #FFFFFF; }
+  .cat-name { font-size: 25px; font-weight: 800; color: #0F172A; line-height: 1.2; }
   .proj-box {
     padding: 24px; border-radius: 22px; background: #0B1733; color: #F8FAFC;
+    border: 2px solid #2563EB;
     display: flex; flex-direction: column; gap: 14px;
   }
   .proj-top { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; color: #38BDF8; }
@@ -172,14 +170,15 @@
   .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #38BDF8); }
   .sim-cursor { position: absolute; width: 46px; height: 46px; pointer-events: none; z-index: 12; }
 
+  /* Stock #4 Project Building Beat (clean lead-in BEFORE overlay text, stays until end card!) */
   .kinetic-action-overlay {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-start; padding-top: 200px; opacity: 0;
+    align-items: center; justify-content: flex-start; padding-top: 190px; opacity: 0;
   }
   .action-word {
     position: relative; z-index: 2;
-    font-size: 86px; font-weight: 900; letter-spacing: -1.5px; color: #FFFFFF;
-    padding: 16px 42px; border-radius: 26px; background: rgba(37, 99, 235, 0.94);
+    font-size: 74px; font-weight: 900; letter-spacing: -1px; color: #FFFFFF;
+    padding: 18px 42px; border-radius: 26px; background: rgba(37, 99, 235, 0.94);
     box-shadow: 0 24px 70px rgba(37, 99, 235, 0.6); opacity: 0;
   }
 
@@ -226,7 +225,6 @@
 </head>
 <body>
 <div class="stage">
-  <!-- LIVING MOTION BACKGROUND -->
   <div id="living-bg" class="motion-bg-layer">
     <div class="orb orb-1" id="bg-orb1"></div>
     <div class="orb orb-2" id="bg-orb2"></div>
@@ -235,7 +233,7 @@
     <div class="light-streak" id="bg-streak2"></div>
   </div>
 
-  <!-- SCENE 0: HOOK (Over Real Stock #1) -->
+  <!-- SCENE 0: HOOK -->
   <div id="scene-0" class="scene">
     <div class="stock-scrim"></div>
     <div class="hook-wrap">
@@ -250,7 +248,7 @@
     </div>
   </div>
 
-  <!-- SCENE 1: PAIN WATCHED (Pure Stock #2 + Pill) -->
+  <!-- SCENE 1: PAIN WATCHED -->
   <div id="scene-1" class="scene">
     <div class="stock-scrim"></div>
     <div class="top-pill-wrap">
@@ -261,7 +259,7 @@
     </div>
   </div>
 
-  <!-- SCENE 2: PAIN FROZE (Pure Stock #3 ONLY — no redundant coding editor!) -->
+  <!-- SCENE 2: PAIN FROZE (Pure Stock + Clean Top-Stacked Badges) -->
   <div id="scene-2" class="scene">
     <div class="stock-scrim"></div>
     <div class="top-pill-wrap">
@@ -269,11 +267,11 @@
         <span class="badge-ic ic-red">✕</span>
         <span>Remember anything?</span>
       </div>
+      <div class="froze-pill-tag" id="s2-froze">BRAIN FROZE</div>
     </div>
-    <div class="froze-center-tag" id="s2-froze">BRAIN FROZE</div>
   </div>
 
-  <!-- SCENE 3: TRUTH TURN (Word-Synced Reveal over Living Motion BG) -->
+  <!-- SCENE 3: TRUTH TURN -->
   <div id="scene-3" class="scene">
     <div class="s3-center">
       <div class="truth-muted" id="s3-line1">Watching isn't learning.</div>
@@ -281,13 +279,18 @@
     </div>
   </div>
 
-  <!-- SCENE 4: SKILLIFY UI WALKTHROUGH -> STOCK #4 (Stock first, then matching PROJECTS badge!) -->
+  <!-- SCENE 4: SKILLIFY UI -> ONE-WAY CUT TO BUILDER STOCK FOOTAGE -->
   <div id="scene-4" class="scene">
     <div class="s4-ui-wrap" id="s4-ui-wrap">
       <div class="skillify-shell" id="s4-shell">
         <div class="shell-nav">
           <img src="../output/_work/skillify-wordmark.png" alt="Skillify" />
           <div class="shell-pill">Skillify Alpha</div>
+        </div>
+        <div class="roadmap-bar">
+          <div class="rm-step" id="rm-learn">LEARN</div>
+          <div class="rm-step" id="rm-practice">PRACTICE</div>
+          <div class="rm-step" id="rm-projects">PROJECTS</div>
         </div>
         <div class="cat-grid">
           <div class="cat-card" id="cat-1">
@@ -299,14 +302,9 @@
             <span class="cat-name">Hands-On Exercises</span>
           </div>
         </div>
-        <div class="roadmap-bar">
-          <div class="rm-step" id="rm-learn">LEARN</div>
-          <div class="rm-step" id="rm-practice">PRACTICE</div>
-          <div class="rm-step" id="rm-projects">PROJECTS</div>
-        </div>
-        <div class="proj-box">
-          <div class="proj-top"><span id="s4-proj-label">Practical Project</span><span id="s4-pct">0%</span></div>
-          <div class="proj-main">Build & Ship Real Projects</div>
+        <div class="proj-box" id="s4-proj-box">
+          <div class="proj-top"><span>Step 3 • Real Projects</span><span id="s4-pct">0%</span></div>
+          <div class="proj-main">Build & Ship Real Work</div>
           <div class="prog-track"><div class="prog-fill" id="s4-prog"></div></div>
         </div>
         <svg class="sim-cursor" id="s4-cursor" viewBox="0 0 32 32">
@@ -316,11 +314,11 @@
     </div>
     <div class="kinetic-action-overlay" id="s4-action">
       <div class="stock-scrim"></div>
-      <div class="action-word" id="s4-action-word">REAL PROJECTS</div>
+      <div class="action-word" id="s4-action-word">REAL PROJECTS ✓</div>
     </div>
   </div>
 
-  <!-- SCENE 5: BRAND END CARD + ACTIONABLE CTA -->
+  <!-- SCENE 5: BRAND END CARD + CTA -->
   <div id="scene-5" class="scene">
     <div class="s5-wrap">
       <div class="end-card-surface" id="s5-logo">
@@ -334,7 +332,6 @@
     </div>
   </div>
 
-  <!-- WORD-SYNCED CAPTIONS -->
   <div class="caption-zone" id="caption-zone">
     <div class="caption-box" id="caption-box"></div>
   </div>
@@ -374,7 +371,6 @@ window.setFrame = function(t) {
   const localT = Math.max(0, t - b.start);
   const p = clamp01(localT / Math.max(0.001, b.duration));
 
-  // Scene 2 stays pure stock footage; Scene 4 uses stock during [stock_window_start, stock_window_end]
   const livingBg = document.getElementById('living-bg');
   const stockActive =
     (activeIdx === 0) ||
@@ -417,7 +413,6 @@ window.setFrame = function(t) {
     el.style.opacity = p1;
     el.style.transform = `translateY(${28 * (1 - p1)}px) scale(${0.92 + 0.08 * p1})`;
   } else if (activeIdx === 2) {
-    // Pure stock clip #3 — clean badge appears on beat, "BRAIN FROZE" pops strictly on "froze"
     sceneEls[2].style.opacity = '1';
     const c1 = easeOut(localT / 0.20);
     const crossEl = document.getElementById('s2-cross');
@@ -428,7 +423,7 @@ window.setFrame = function(t) {
     const fP = easeOut((t - frozeT) / 0.20);
     const fEl = document.getElementById('s2-froze');
     fEl.style.opacity = fP;
-    fEl.style.transform = `translate(-50%, -50%) scale(${1.18 - 0.18 * fP})`;
+    fEl.style.transform = `scale(${1.18 - 0.18 * fP})`;
   } else if (activeIdx === 3) {
     sceneEls[3].style.opacity = '1';
     const watchT = findWordStart(b.words, 'watching', b.start + 0.1);
@@ -444,40 +439,37 @@ window.setFrame = function(t) {
   } else if (activeIdx === 4) {
     sceneEls[4].style.opacity = '1';
     const pracT = findWordStart(b.words, 'practice', b.start + b.duration * 0.35);
-    const projT = findWordStart(b.words, 'projects', pracT + 0.6);
-    const useT = findWordStart(b.words, 'use', b.start + b.duration * 0.72);
-    const swStart = b.stock_window_start || pracT;
-    const swEnd = b.stock_window_end || useT;
-    const inStock = (t >= swStart && t <= swEnd);
+    const projT = findWordStart(b.words, 'projects', pracT + 0.5);
+    const swStart = b.stock_window_start || projT;
+    const inStock = (t >= swStart);
 
     document.getElementById('s4-ui-wrap').style.opacity = inStock ? '0' : '1';
     const actEl = document.getElementById('s4-action');
     actEl.style.opacity = inStock ? '1' : '0';
 
-    // Stock establishes cleanly FIRST (0.40s lead-in), THEN matching text pops on "projects"!
+    // Clean stock establishes for 0.38s FIRST, then REAL PROJECTS badge pops smoothly
     const wordEl = document.getElementById('s4-action-word');
-    const textAppearT = Math.max(swStart + 0.40, projT);
-    const textP = easeOut((t - textAppearT) / 0.20);
-    wordEl.textContent = 'REAL PROJECTS';
+    const textP = easeOut((t - (swStart + 0.38)) / 0.22);
     wordEl.style.opacity = textP;
     wordEl.style.transform = `scale(${0.88 + 0.12 * textP})`;
 
-    const shellIn = easeOut(localT / 0.28);
-    document.getElementById('s4-shell').style.transform = `scale(${0.95 + 0.05 * shellIn})`;
+    const uiDur = Math.max(0.5, swStart - b.start);
+    const uiP = clamp01(localT / uiDur);
+    document.getElementById('s4-shell').style.transform = `scale(${0.95 + 0.05 * easeOut(localT / 0.25)})`;
 
     document.getElementById('cat-1').classList.toggle('selected', t < pracT);
-    document.getElementById('cat-2').classList.toggle('selected', t >= pracT);
+    document.getElementById('cat-2').classList.toggle('selected', t >= pracT && uiP < 0.72);
     document.getElementById('rm-learn').classList.toggle('active', t < pracT);
-    document.getElementById('rm-practice').classList.toggle('active', t >= pracT && t < projT);
-    document.getElementById('rm-projects').classList.toggle('active', t >= projT);
+    document.getElementById('rm-practice').classList.toggle('active', t >= pracT && uiP < 0.72);
+    document.getElementById('rm-projects').classList.toggle('active', uiP >= 0.72);
 
-    const pct = Math.round(15 + 85 * easeInOut(p));
+    const pct = Math.round(15 + 85 * easeInOut(uiP));
     document.getElementById('s4-prog').style.width = `${pct}%`;
     document.getElementById('s4-pct').textContent = `${pct}%`;
 
     const cur = document.getElementById('s4-cursor');
-    cur.style.left = `${220 + 440 * easeInOut(p)}px`;
-    cur.style.top = `${260 + 180 * Math.sin(p * Math.PI)}px`;
+    cur.style.left = `${240 + 420 * easeInOut(uiP)}px`;
+    cur.style.top = `${260 + 240 * easeInOut(uiP)}px`;
   } else {
     sceneEls[5].style.opacity = '1';
     const followT = findWordStart(b.words, 'follow', b.start + 0.9);
@@ -492,7 +484,6 @@ window.setFrame = function(t) {
     document.getElementById('s5-cta').style.transform = `scale(${0.92 + 0.08 * e3})`;
   }
 
-  // Word-Synced Captions (shown on Beats 0-4; hidden cleanly on end card)
   const capZone = document.getElementById('caption-zone');
   const capBox = document.getElementById('caption-box');
   if (activeIdx === 5) {
