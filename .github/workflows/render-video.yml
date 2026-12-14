@@ -35,16 +35,19 @@ jobs:
           ELEVEN_LABS_API: ${{ secrets.ELEVEN_LABS_API }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
         run: |
           python scripts/produce_video.py "${{ inputs.manifest }}"
 
-      - name: Upload to Google Drive (03_Ready_for_Review) if refresh token is configured
+      - name: Upload to Google Drive (03_Ready_for_Review)
         env:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
         run: |
-          python scripts/upload_gdrive.py
+          python scripts/upload_gdrive.py "${{ inputs.manifest }}"
 
       - name: Upload render and QA artifacts
         uses: actions/upload-artifact@v4
