@@ -1,5 +1,8 @@
 {
   "id": "watch-later-graveyard",
+  "project_folder": "My Watch Later Is a Graveyard",
+  "version_folder": "V2 (2026-12-14)",
+  "output_filename": "My_Watch_Later_Is_a_Graveyard_V2_9x16.mp4",
   "title": "My Watch Later Is a Graveyard",
   "aspect_ratio": "9:16",
   "width": 1080,
@@ -13,7 +16,13 @@
     "navy_surface": "#0B1733",
     "text_white": "#F8FAFC",
     "tagline": "Learn. Grow. SUCCEED",
-    "cta": "COMING SOON"
+    "cta_headline": "FOLLOW FOR LAUNCH UPDATES",
+    "cta_sub": "@team_skillify • Launching Very Soon"
+  },
+  "drive_assets": {
+    "wordmark_id": "1dX2tOMFdhJ6wyUGmuvzwlVZ7I9WxhBuK",
+    "bgm_id": "1EnbCDayKv1r6lJuV_uezjVctNxonx3uN",
+    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx"
   },
   "voiceover": {
     "provider": "elevenlabs_premade",
@@ -22,34 +31,47 @@
     "beats": [
       {
         "id": "hook",
-        "scene": "watch_later_scroll",
-        "pause_after": 0.25,
-        "text": "I have 63 saved tutorials. Finished... zero."
+        "scene": "hook_graveyard",
+        "pause_after": 0.08,
+        "text": "63 saved tutorials. Finished? Zero!",
+        "stock_query": "stressed student late night laptop",
+        "fallback_query": "person scrolling phone dark room"
       },
       {
-        "id": "pain_point",
-        "scene": "stock_and_editor",
-        "pause_after": 0.35,
-        "text": "I watched four hours of a coding tutorial. Then I opened the editor, and my brain said: who are you?",
-        "stock_query": "frustrated student programmer laptop night"
+        "id": "pain_watch",
+        "scene": "pain_watched",
+        "pause_after": 0.08,
+        "text": "Four hours of coding tutorials—then I opened the editor,",
+        "stock_query": "programmer coding computer monitor dark",
+        "fallback_query": "person typing laptop screen"
       },
       {
-        "id": "pattern_interrupt",
-        "scene": "blank_screen_truth",
-        "pause_after": 0.35,
+        "id": "pain_froze",
+        "scene": "pain_froze",
+        "pause_after": 0.12,
+        "text": "and my brain froze.",
+        "stock_query": "frustrated tired developer desk",
+        "fallback_query": "man holding head stressed computer"
+      },
+      {
+        "id": "truth_turn",
+        "scene": "truth_doing",
+        "pause_after": 0.10,
         "text": "Because watching isn't learning. Doing is."
       },
       {
         "id": "solution_ui",
-        "scene": "skillify_alpha_ui",
-        "pause_after": 0.35,
-        "text": "Skillify turns courses into projects, so you actually use what you learn."
+        "scene": "skillify_walkthrough",
+        "pause_after": 0.10,
+        "text": "Skillify turns every lesson into practice and real projects—so you actually use what you learn.",
+        "stock_query": "young developer smiling typing laptop",
+        "fallback_query": "student working laptop confident"
       },
       {
         "id": "end_card",
-        "scene": "brand_end_card",
-        "pause_after": 1.1,
-        "text": "Learn. Grow. Succeed. Skillify, coming soon."
+        "scene": "brand_cta",
+        "pause_after": 0.65,
+        "text": "Learn. Grow. Succeed. Follow Skillify for launch updates."
       }
     ]
   }
