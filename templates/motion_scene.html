@@ -3,794 +3,367 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-<title>Skillify Motion Engine</title>
+<title>Skillify Motion Engine V2</title>
 <style>
-  @font-face {
-    font-family: 'PoppinsLocal';
-    src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype');
-    font-weight: 500;
-  }
-  @font-face {
-    font-family: 'PoppinsLocal';
-    src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype');
-    font-weight: 600;
-  }
-  @font-face {
-    font-family: 'PoppinsLocal';
-    src: url('../assets/fonts/Poppins-Bold.ttf') format('truetype');
-    font-weight: 700;
-  }
-  @font-face {
-    font-family: 'PoppinsLocal';
-    src: url('../assets/fonts/Poppins-ExtraBold.ttf') format('truetype');
-    font-weight: 800;
-  }
-  @font-face {
-    font-family: 'PoppinsLocal';
-    src: url('../assets/fonts/Poppins-Black.ttf') format('truetype');
-    font-weight: 900;
-  }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-ExtraBold.ttf') format('truetype'); font-weight: 800; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Black.ttf') format('truetype'); font-weight: 900; }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    width: 1080px;
-    height: 1920px;
-    overflow: hidden;
-    background: transparent;
-    font-family: 'PoppinsLocal', 'Poppins', sans-serif;
-    color: #F8FAFC;
+    width: 1080px; height: 1920px; overflow: hidden; background: transparent;
+    font-family: 'PoppinsLocal', 'Poppins', sans-serif; color: #F8FAFC;
     -webkit-font-smoothing: antialiased;
   }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; }
 
-  .stage {
-    position: relative;
-    width: 1080px;
-    height: 1920px;
-    overflow: hidden;
-    background: transparent;
+  /* Living Motion Background for non-stock scenes */
+  .motion-bg-layer { position: absolute; inset: 0; background: #020B1F; overflow: hidden; }
+  .orb {
+    position: absolute; border-radius: 50%; will-change: transform;
   }
-
-  .scene {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
+  .orb-1 {
+    width: 920px; height: 920px; left: -120px; top: -180px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.44) 0%, transparent 68%);
   }
-
-  .navy-bg {
-    background:
-      radial-gradient(900px 700px at 50% 24%, rgba(37, 99, 235, 0.28), transparent 70%),
-      radial-gradient(700px 600px at 80% 82%, rgba(56, 189, 248, 0.14), transparent 70%),
-      linear-gradient(180deg, #020B1F 0%, #061533 55%, #020B1F 100%);
+  .orb-2 {
+    width: 780px; height: 780px; right: -160px; bottom: 80px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 68%);
   }
-
-  .grid-overlay {
-    position: absolute;
-    inset: 0;
+  .moving-grid {
+    position: absolute; inset: -160px;
     background-image:
-      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
-    background-size: 72px 72px;
-    -webkit-mask-image: radial-gradient(circle at 50% 45%, black 30%, transparent 82%);
-    mask-image: radial-gradient(circle at 50% 45%, black 30%, transparent 82%);
+      linear-gradient(rgba(56, 189, 248, 0.08) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1.5px, transparent 1.5px);
+    background-size: 80px 80px;
+    will-change: transform;
+  }
+  .light-streak {
+    position: absolute; width: 1400px; height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.65), transparent);
+    transform-origin: center;
   }
 
-  /* Scene 1: Watch Later Graveyard */
-  .s1-top {
-    position: absolute;
-    top: 170px;
-    left: 72px;
-    right: 72px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    z-index: 4;
-  }
-
-  .counter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 18px;
-    padding: 20px 38px;
-    border-radius: 999px;
-    background: rgba(11, 23, 51, 0.94);
-    border: 2px solid rgba(37, 99, 235, 0.75);
-    box-shadow: 0 20px 60px rgba(37, 99, 235, 0.35);
-    font-size: 46px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-  }
-
-  .counter-num {
-    color: #38BDF8;
-    font-size: 56px;
-    font-weight: 900;
-    min-width: 72px;
-    text-align: center;
-  }
-
-  .zero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 30px;
-    border-radius: 999px;
-    background: rgba(127, 29, 29, 0.45);
-    border: 2px solid rgba(239, 68, 68, 0.75);
-    color: #FCA5A5;
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    transform: scale(0.8);
-    opacity: 0;
-  }
-
-  .playlist-frame {
-    position: absolute;
-    top: 430px;
-    left: 84px;
-    right: 84px;
-    height: 880px;
-    border-radius: 36px;
-    background: rgba(11, 23, 51, 0.92);
-    border: 1.5px solid rgba(148, 163, 184, 0.22);
-    box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
-    padding: 32px;
-  }
-
-  .playlist-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 22px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-    margin-bottom: 24px;
-  }
-
-  .playlist-title {
-    font-size: 30px;
-    font-weight: 700;
-    color: #E2E8F0;
-  }
-
-  .playlist-meta {
-    font-size: 22px;
-    font-weight: 600;
-    color: #38BDF8;
-    background: rgba(37, 99, 235, 0.22);
-    padding: 8px 18px;
-    border-radius: 999px;
-  }
-
-  .playlist-viewport {
-    position: relative;
-    height: 730px;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(180deg, black 75%, transparent 100%);
-    mask-image: linear-gradient(180deg, black 75%, transparent 100%);
-  }
-
-  .playlist-track {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .tut-card {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 20px;
-    border-radius: 22px;
-    background: rgba(15, 31, 68, 0.95);
-    border: 1px solid rgba(56, 189, 248, 0.16);
-  }
-
-  .tut-thumb {
-    position: relative;
-    width: 210px;
-    height: 122px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #1E3A8A, #0F172A);
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .play-tri {
-    width: 0;
-    height: 0;
-    border-left: 26px solid #F8FAFC;
-    border-top: 16px solid transparent;
-    border-bottom: 16px solid transparent;
-    opacity: 0.9;
-  }
-
-  .dur-tag {
-    position: absolute;
-    bottom: 8px;
-    right: 8px;
-    background: rgba(2, 11, 31, 0.9);
-    color: #F8FAFC;
-    font-size: 18px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 8px;
-  }
-
-  .unwatched-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background: rgba(148, 163, 184, 0.25);
-  }
-
-  .tut-info {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .tut-name {
-    font-size: 27px;
-    font-weight: 700;
-    color: #F8FAFC;
-    line-height: 1.2;
-  }
-
-  .tut-sub {
-    font-size: 20px;
-    font-weight: 500;
-    color: #94A3B8;
-  }
-
-  /* Scene 2: Stock footage overlay + Blank Editor */
   .stock-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(2, 11, 31, 0.62) 0%, rgba(2, 11, 31, 0.22) 45%, rgba(2, 11, 31, 0.80) 100%);
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(2, 11, 31, 0.72) 0%, rgba(2, 11, 31, 0.28) 46%, rgba(2, 11, 31, 0.85) 100%);
   }
 
-  .status-stack {
-    position: absolute;
-    top: 230px;
-    left: 72px;
-    right: 72px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 26px;
+  /* Scene 0: Instant Scroll-Stopper Hook (0-2.7s) over Real Stock #1 */
+  .hook-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 140px 64px 0 64px; gap: 26px;
   }
+  .hook-alert {
+    padding: 12px 30px; border-radius: 999px; background: #2563EB;
+    font-size: 28px; font-weight: 800; letter-spacing: 1.5px; color: #FFFFFF;
+    box-shadow: 0 12px 36px rgba(37, 99, 235, 0.6);
+  }
+  .hook-big {
+    text-align: center; font-size: 96px; font-weight: 900; line-height: 0.98;
+    letter-spacing: -2px; text-shadow: 0 14px 40px rgba(0, 0, 0, 0.85);
+  }
+  .hook-big .blue { color: #38BDF8; }
+  .zero-stamp {
+    padding: 18px 46px; border-radius: 22px; background: rgba(220, 38, 38, 0.92);
+    border: 3px solid #FCA5A5; font-size: 56px; font-weight: 900; letter-spacing: 1px;
+    color: #FFFFFF; box-shadow: 0 20px 60px rgba(220, 38, 38, 0.55); opacity: 0;
+  }
+  .mini-stack {
+    width: 100%; display: flex; flex-direction: column; gap: 14px; margin-top: 10px;
+  }
+  .mini-tut {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 26px; border-radius: 20px;
+    background: rgba(11, 23, 51, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.3);
+    font-size: 28px; font-weight: 700;
+  }
+  .mini-tut span.dur { color: #38BDF8; font-size: 24px; }
 
+  /* Scene 1: Pain Watched (Real Stock #2 + Popping Check) */
+  .top-pill-wrap {
+    position: absolute; top: 190px; left: 64px; right: 64px;
+    display: flex; flex-direction: column; align-items: center; gap: 22px;
+  }
   .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 20px;
-    padding: 24px 40px;
-    border-radius: 28px;
-    background: rgba(2, 11, 31, 0.90);
-    border: 2px solid rgba(56, 189, 248, 0.4);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    font-size: 42px;
-    font-weight: 800;
-    opacity: 0;
-    transform: translateY(24px);
+    display: inline-flex; align-items: center; gap: 18px; padding: 22px 38px;
+    border-radius: 26px; background: rgba(2, 11, 31, 0.90);
+    border: 2px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55); font-size: 42px; font-weight: 800;
   }
-
-  .icon-badge {
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 32px;
-    font-weight: 900;
+  .badge-ic {
+    width: 52px; height: 52px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 30px; font-weight: 900;
   }
+  .ic-blue { background: #2563EB; color: #FFFFFF; }
+  .ic-red { background: #EF4444; color: #FFFFFF; }
 
-  .icon-check {
-    background: #2563EB;
-    color: #FFFFFF;
-    box-shadow: 0 0 24px rgba(37, 99, 235, 0.65);
+  /* Scene 2: Pain Froze (Stock #3 -> Quick Blank Editor Slam) */
+  .editor-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 64px 180px 64px; gap: 30px;
   }
-
-  .icon-cross {
-    background: #EF4444;
-    color: #FFFFFF;
-    box-shadow: 0 0 24px rgba(239, 68, 68, 0.6);
-  }
-
-  .editor-layer {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 72px;
-  }
-
   .editor-win {
-    width: 100%;
-    height: 700px;
-    border-radius: 30px;
-    background: #081229;
-    border: 2px solid rgba(37, 99, 235, 0.45);
-    box-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    width: 100%; height: 560px; border-radius: 28px; background: #07122B;
+    border: 2px solid rgba(37, 99, 235, 0.55); box-shadow: 0 32px 90px rgba(0, 0, 0, 0.7);
+    overflow: hidden; display: flex; flex-direction: column;
   }
-
   .editor-bar {
-    height: 68px;
-    background: #0E1C3D;
-    display: flex;
-    align-items: center;
-    padding: 0 28px;
-    gap: 12px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    height: 62px; background: #0E1C3D; display: flex; align-items: center;
+    padding: 0 26px; gap: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
   }
-
-  .dot { width: 16px; height: 16px; border-radius: 50%; }
-  .dot-r { background: #EF4444; }
-  .dot-y { background: #F59E0B; }
-  .dot-g { background: #22C55E; }
-  .editor-tab {
-    margin-left: 20px;
-    font-size: 24px;
-    font-weight: 600;
-    color: #CBD5E1;
-  }
-
+  .dot { width: 15px; height: 15px; border-radius: 50%; }
+  .dot-r { background: #EF4444; } .dot-y { background: #F59E0B; } .dot-g { background: #22C55E; }
+  .editor-tab { margin-left: 16px; font-size: 24px; font-weight: 600; color: #CBD5E1; }
   .editor-body {
-    flex: 1;
-    padding: 44px 36px;
-    font-family: monospace;
-    font-size: 34px;
-    color: #64748B;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    flex: 1; padding: 38px 32px; font-family: monospace; font-size: 34px;
+    color: #94A3B8; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .blink-cursor { display: inline-block; width: 5px; height: 42px; background: #38BDF8; vertical-align: middle; }
+  .froze-alert {
+    align-self: center; padding: 20px 38px; border-radius: 22px;
+    background: rgba(220, 38, 38, 0.25); border: 2px solid #EF4444;
+    font-family: 'PoppinsLocal', 'Poppins', sans-serif; font-size: 42px; font-weight: 900;
+    color: #FCA5A5; opacity: 0;
   }
 
-  .cursor-line {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    color: #94A3B8;
-  }
-
-  .blink-cursor {
-    display: inline-block;
-    width: 5px;
-    height: 44px;
-    background: #38BDF8;
-    box-shadow: 0 0 18px #38BDF8;
-  }
-
-  .brain-bubble {
-    align-self: center;
-    padding: 20px 36px;
-    border-radius: 24px;
-    background: rgba(37, 99, 235, 0.25);
-    border: 2px solid #2563EB;
-    font-family: 'PoppinsLocal', 'Poppins', sans-serif;
-    font-size: 40px;
-    font-weight: 800;
-    color: #F8FAFC;
-    opacity: 0;
-  }
-
-  /* Scene 3: Truth Kinetic Type */
+  /* Scene 3: Truth Turn (Word-Timestamp Exact Sync!) */
   .s3-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 0 80px;
-    text-align: center;
-    gap: 34px;
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 72px 140px 72px; text-align: center; gap: 34px;
   }
-
-  .truth-muted {
-    font-size: 62px;
-    font-weight: 700;
-    color: #CBD5E1;
-    line-height: 1.15;
-    opacity: 0;
-  }
-
+  .truth-muted { font-size: 64px; font-weight: 700; color: #CBD5E1; line-height: 1.15; opacity: 0; }
   .truth-bold {
-    font-size: 118px;
-    font-weight: 900;
-    color: #FFFFFF;
-    letter-spacing: -2px;
-    line-height: 1.05;
-    padding: 18px 44px;
-    border-radius: 28px;
-    background: #2563EB;
-    box-shadow: 0 28px 80px rgba(37, 99, 235, 0.55);
-    opacity: 0;
-    transform: scale(0.86);
+    font-size: 124px; font-weight: 900; color: #FFFFFF; letter-spacing: -2px; line-height: 1.02;
+    padding: 20px 48px; border-radius: 28px; background: #2563EB;
+    box-shadow: 0 28px 80px rgba(37, 99, 235, 0.65); opacity: 0;
   }
 
-  /* Scene 4: Skillify Alpha UI (Learn -> Practice -> Build) */
-  .s4-wrap {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 140px 64px 360px 64px;
-    gap: 36px;
+  /* Scene 4: Authentic Skillify Walkthrough + Stock #4 */
+  .s4-ui-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 145px 56px 0 56px; gap: 24px;
+  }
+  .skillify-shell {
+    position: relative; width: 100%; border-radius: 34px; background: rgba(248, 250, 252, 0.98);
+    color: #0F172A; padding: 34px; box-shadow: 0 34px 90px rgba(37, 99, 235, 0.4);
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .shell-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 18px; border-bottom: 2px solid #E2E8F0;
+  }
+  .shell-nav img { height: 48px; width: auto; display: block; }
+  .shell-pill {
+    font-size: 22px; font-weight: 700; color: #2563EB;
+    background: #DBEAFE; padding: 8px 20px; border-radius: 999px;
+  }
+  .cat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .cat-card {
+    padding: 20px; border-radius: 20px; background: #F1F5F9; border: 2px solid #E2E8F0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cat-card.selected {
+    background: #EFF6FF; border-color: #2563EB; box-shadow: 0 10px 28px rgba(37, 99, 235, 0.22);
+  }
+  .cat-badge {
+    align-self: flex-start; font-size: 18px; font-weight: 800; color: #2563EB;
+    background: #DBEAFE; padding: 4px 12px; border-radius: 999px;
+  }
+  .cat-name { font-size: 26px; font-weight: 800; color: #0F172A; line-height: 1.2; }
+  .roadmap-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .rm-step {
+    padding: 16px 10px; border-radius: 16px; text-align: center; font-size: 24px; font-weight: 800;
+    background: #E2E8F0; color: #475569;
+  }
+  .rm-step.active { background: #2563EB; color: #FFFFFF; }
+  .proj-box {
+    padding: 24px; border-radius: 22px; background: #0B1733; color: #F8FAFC;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .proj-top { display: flex; justify-content: space-between; align-items: center; font-size: 22px; font-weight: 700; color: #38BDF8; }
+  .proj-main { font-size: 32px; font-weight: 800; }
+  .prog-track { width: 100%; height: 14px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #38BDF8); }
+
+  .sim-cursor { position: absolute; width: 46px; height: 46px; pointer-events: none; z-index: 12; }
+
+  .kinetic-action-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding-bottom: 140px; opacity: 0;
+  }
+  .action-word {
+    font-size: 132px; font-weight: 900; letter-spacing: -3px; color: #FFFFFF;
+    padding: 14px 48px; border-radius: 30px; background: rgba(37, 99, 235, 0.94);
+    box-shadow: 0 28px 80px rgba(37, 99, 235, 0.65);
   }
 
-  .alpha-card {
-    position: relative;
-    width: 100%;
-    border-radius: 38px;
-    background: rgba(11, 23, 51, 0.96);
-    border: 2px solid rgba(37, 99, 235, 0.55);
-    box-shadow: 0 36px 100px rgba(37, 99, 235, 0.32);
-    padding: 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
-
-  .alpha-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .alpha-logo-box {
-    background: #FFFFFF;
-    padding: 10px 22px;
-    border-radius: 16px;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .alpha-logo-box img {
-    height: 44px;
-    width: auto;
-    display: block;
-  }
-
-  .alpha-tag {
-    font-size: 22px;
-    font-weight: 700;
-    color: #38BDF8;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    padding: 10px 20px;
-    border-radius: 999px;
-  }
-
-  .step-pills {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-  }
-
-  .step-pill {
-    padding: 20px 14px;
-    border-radius: 20px;
-    text-align: center;
-    font-size: 28px;
-    font-weight: 800;
-    background: rgba(15, 31, 68, 0.92);
-    border: 1.5px solid rgba(148, 163, 184, 0.22);
-    color: #94A3B8;
-  }
-
-  .step-pill.active {
-    background: #2563EB;
-    border-color: #60A5FA;
-    color: #FFFFFF;
-    box-shadow: 0 14px 36px rgba(37, 99, 235, 0.5);
-  }
-
-  .project-panel {
-    border-radius: 26px;
-    background: #07122B;
-    border: 1.5px solid rgba(56, 189, 248, 0.25);
-    padding: 34px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .proj-kicker {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    color: #38BDF8;
-    text-transform: uppercase;
-  }
-
-  .proj-title {
-    font-size: 42px;
-    font-weight: 800;
-    color: #F8FAFC;
-    line-height: 1.15;
-  }
-
-  .proj-desc {
-    font-size: 26px;
-    font-weight: 500;
-    color: #CBD5E1;
-    line-height: 1.35;
-  }
-
-  .prog-track {
-    width: 100%;
-    height: 16px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.18);
-    overflow: hidden;
-  }
-
-  .prog-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #2563EB, #38BDF8);
-  }
-
-  .cta-btn {
-    align-self: flex-start;
-    padding: 20px 38px;
-    border-radius: 18px;
-    background: #2563EB;
-    color: #FFFFFF;
-    font-size: 30px;
-    font-weight: 800;
-    box-shadow: 0 16px 40px rgba(37, 99, 235, 0.45);
-  }
-
-  .sim-cursor {
-    position: absolute;
-    width: 44px;
-    height: 44px;
-    pointer-events: none;
-    z-index: 10;
-  }
-
-  /* Scene 5: Brand End Card (15.jpeg aesthetic) */
+  /* Scene 5: Reference-Style CTA End Card */
   .s5-wrap {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 0 72px;
-    gap: 38px;
-    text-align: center;
+    position: relative; z-index: 4; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 64px; gap: 34px; text-align: center;
   }
-
-  .end-glow {
-    position: absolute;
-    width: 780px;
-    height: 780px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.36), transparent 68%);
-    z-index: 0;
-  }
-
   .end-card-surface {
-    position: relative;
-    z-index: 2;
-    padding: 44px 72px;
-    border-radius: 36px;
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: 0 32px 90px rgba(37, 99, 235, 0.45);
+    padding: 40px 64px; border-radius: 34px; background: #FFFFFF;
+    box-shadow: 0 30px 90px rgba(37, 99, 235, 0.55);
   }
-
-  .end-card-surface img {
-    width: 430px;
-    height: auto;
-    display: block;
+  .end-card-surface img { width: 420px; height: auto; display: block; }
+  .end-tagline { font-size: 56px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.5px; }
+  .end-tagline span { color: #38BDF8; }
+  .end-cta-box {
+    padding: 26px 46px; border-radius: 26px; background: #2563EB;
+    border: 2.5px solid #60A5FA; box-shadow: 0 20px 60px rgba(37, 99, 235, 0.6);
+    display: flex; flex-direction: column; gap: 8px;
   }
+  .end-cta-main { font-size: 38px; font-weight: 900; letter-spacing: 0.5px; color: #FFFFFF; }
+  .end-cta-sub { font-size: 25px; font-weight: 600; color: #DBEAFE; }
 
-  .end-tagline {
-    position: relative;
-    z-index: 2;
-    font-size: 56px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #F8FAFC;
-  }
-
-  .end-tagline span {
-    color: #38BDF8;
-  }
-
-  .end-cta {
-    position: relative;
-    z-index: 2;
-    padding: 20px 48px;
-    border-radius: 999px;
-    background: #2563EB;
-    border: 2px solid #60A5FA;
-    font-size: 32px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #FFFFFF;
-    box-shadow: 0 18px 50px rgba(37, 99, 235, 0.55);
-  }
-
-  /* Burned-in Word-Synced Captions */
+  /* Word-Synced Captions */
   .caption-zone {
-    position: absolute;
-    left: 64px;
-    right: 64px;
-    bottom: 240px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 150px;
-    z-index: 20;
+    position: absolute; left: 56px; right: 56px; bottom: 230px;
+    display: flex; justify-content: center; align-items: center; min-height: 150px; z-index: 30;
   }
-
   .caption-box {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 12px 14px;
-    text-align: center;
-    padding: 18px 26px;
-    border-radius: 26px;
-    background: rgba(2, 11, 31, 0.84);
-    border: 1px solid rgba(56, 189, 248, 0.22);
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 10px 14px; text-align: center; padding: 16px 26px; border-radius: 24px;
+    background: rgba(2, 11, 31, 0.86); border: 1.5px solid rgba(56, 189, 248, 0.25);
   }
-
   .cap-word {
-    font-size: 50px;
-    font-weight: 800;
-    line-height: 1.2;
-    color: #F8FAFC;
-    padding: 4px 10px;
-    border-radius: 14px;
-    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+    font-size: 52px; font-weight: 800; line-height: 1.18; color: #F8FAFC;
+    padding: 4px 10px; border-radius: 14px; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
   }
-
   .cap-word.active {
-    background: #2563EB;
-    color: #FFFFFF;
-    box-shadow: 0 8px 26px rgba(37, 99, 235, 0.6);
+    background: #2563EB; color: #FFFFFF; box-shadow: 0 8px 26px rgba(37, 99, 235, 0.65);
     transform: scale(1.06);
   }
 </style>
 </head>
 <body>
 <div class="stage">
-  <!-- SCENE 1: WATCH LATER GRAVEYARD -->
-  <div id="scene-1" class="scene navy-bg">
-    <div class="grid-overlay"></div>
-    <div class="s1-top">
-      <div class="counter-pill">
-        <span class="counter-num" id="s1-count">0</span>
-        <span>SAVED TUTORIALS</span>
-      </div>
-      <div class="zero-badge" id="s1-zero">FINISHED: 0</div>
-    </div>
-    <div class="playlist-frame">
-      <div class="playlist-header">
-        <div class="playlist-title">Watch Later</div>
-        <div class="playlist-meta">63 videos • Unwatched</div>
-      </div>
-      <div class="playlist-viewport">
-        <div class="playlist-track" id="s1-track"></div>
+  <!-- LIVING MOTION BACKGROUND (rendered beneath non-stock scenes) -->
+  <div id="living-bg" class="motion-bg-layer">
+    <div class="orb orb-1" id="bg-orb1"></div>
+    <div class="orb orb-2" id="bg-orb2"></div>
+    <div class="moving-grid" id="bg-grid"></div>
+    <div class="light-streak" id="bg-streak1"></div>
+    <div class="light-streak" id="bg-streak2"></div>
+  </div>
+
+  <!-- SCENE 0: HOOK (Over Real Stock #1) -->
+  <div id="scene-0" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="hook-wrap">
+      <div class="hook-alert">WATCH LATER GRAVEYARD</div>
+      <div class="hook-big" id="s0-big"><span class="blue">63</span> SAVED<br/>TUTORIALS</div>
+      <div class="zero-stamp" id="s0-zero">0 FINISHED</div>
+      <div class="mini-stack" id="s0-stack">
+        <div class="mini-tut"><span>React + TypeScript Full Course</span><span class="dur">4h 18m</span></div>
+        <div class="mini-tut"><span>Python Automation Bootcamp</span><span class="dur">3h 42m</span></div>
+        <div class="mini-tut"><span>System Design Deep Dive</span><span class="dur">5h 10m</span></div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 2: REAL STOCK FOOTAGE OVERLAY + BLANK CODE EDITOR -->
+  <!-- SCENE 1: PAIN WATCHED (Over Real Stock #2) -->
+  <div id="scene-1" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-pill-wrap">
+      <div class="status-pill" id="s1-pill">
+        <span class="badge-ic ic-blue">✓</span>
+        <span>4 Hours Watched</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: PAIN FROZE (Stock #3 -> Blank Editor Wipe) -->
   <div id="scene-2" class="scene">
     <div class="stock-scrim" id="s2-scrim"></div>
-    <div class="status-stack" id="s2-pills">
-      <div class="status-pill" id="s2-check">
-        <span class="icon-badge icon-check">✓</span>
-        <span>Watched 4 hours</span>
-      </div>
+    <div class="top-pill-wrap" id="s2-cross-wrap">
       <div class="status-pill" id="s2-cross">
-        <span class="icon-badge icon-cross">✕</span>
+        <span class="badge-ic ic-red">✕</span>
         <span>Remember anything?</span>
       </div>
     </div>
-
-    <div class="editor-layer navy-bg" id="s2-editor">
+    <div class="editor-wrap" id="s2-editor">
       <div class="editor-win">
         <div class="editor-bar">
-          <div class="dot dot-r"></div>
-          <div class="dot dot-y"></div>
-          <div class="dot dot-g"></div>
-          <div class="editor-tab">index.js — Empty Project</div>
+          <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+          <div class="editor-tab">index.js — Blank Project</div>
         </div>
         <div class="editor-body">
-          <div class="cursor-line">
-            <span>1</span>
-            <span class="blink-cursor" id="s2-cursor"></span>
-          </div>
-          <div class="brain-bubble" id="s2-brain">Brain: "Who are you?"</div>
+          <div>1 &nbsp;<span class="blink-cursor" id="s2-cursor"></span></div>
+          <div class="froze-alert" id="s2-froze">BRAIN: FROZE</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 3: PATTERN INTERRUPT -->
-  <div id="scene-3" class="scene navy-bg">
-    <div class="grid-overlay"></div>
+  <!-- SCENE 3: TRUTH TURN (Word-Synced Reveal over Living Motion BG) -->
+  <div id="scene-3" class="scene">
     <div class="s3-center">
       <div class="truth-muted" id="s3-line1">Watching isn't learning.</div>
       <div class="truth-bold" id="s3-line2">DOING IS.</div>
     </div>
   </div>
 
-  <!-- SCENE 4: SKILLIFY ALPHA UI (LEARN -> PRACTICE -> BUILD) -->
-  <div id="scene-4" class="scene navy-bg">
-    <div class="grid-overlay"></div>
-    <div class="s4-wrap">
-      <div class="alpha-card" id="s4-card">
-        <div class="alpha-header">
-          <div class="alpha-logo-box">
-            <img src="../assets/brand/skillify-wordmark.png" alt="Skillify" />
+  <!-- SCENE 4: AUTHENTIC SKILLIFY UI WALKTHROUGH + STOCK #4 -->
+  <div id="scene-4" class="scene">
+    <div class="s4-ui-wrap" id="s4-ui-wrap">
+      <div class="skillify-shell" id="s4-shell">
+        <div class="shell-nav">
+          <img src="../output/_work/skillify-wordmark.png" alt="Skillify" />
+          <div class="shell-pill">Skillify Alpha</div>
+        </div>
+        <div class="cat-grid">
+          <div class="cat-card" id="cat-1">
+            <span class="cat-badge">Step 1 • Lesson</span>
+            <span class="cat-name">Focused Core Concepts</span>
           </div>
-          <div class="alpha-tag">Alpha Workspace</div>
-        </div>
-
-        <div class="step-pills">
-          <div class="step-pill" id="pill-learn">1. Learn</div>
-          <div class="step-pill" id="pill-practice">2. Practice</div>
-          <div class="step-pill" id="pill-build">3. Build</div>
-        </div>
-
-        <div class="project-panel">
-          <div class="proj-kicker" id="s4-kicker">Step 01 • Focused Concept</div>
-          <div class="proj-title" id="s4-title">Turn Courses Into Real Projects</div>
-          <div class="proj-desc" id="s4-desc">Apply every concept immediately in a guided hands-on build.</div>
-          <div class="prog-track">
-            <div class="prog-fill" id="s4-prog"></div>
+          <div class="cat-card" id="cat-2">
+            <span class="cat-badge">Step 2 • Practice</span>
+            <span class="cat-name">Hands-On Exercises</span>
           </div>
-          <div class="cta-btn" id="s4-btn">Start Project →</div>
         </div>
-
+        <div class="roadmap-bar">
+          <div class="rm-step" id="rm-learn">LEARN</div>
+          <div class="rm-step" id="rm-practice">PRACTICE</div>
+          <div class="rm-step" id="rm-build">BUILD</div>
+        </div>
+        <div class="proj-box">
+          <div class="proj-top"><span>Practical Project</span><span id="s4-pct">0%</span></div>
+          <div class="proj-main">Build & Ship Real Work</div>
+          <div class="prog-track"><div class="prog-fill" id="s4-prog"></div></div>
+        </div>
         <svg class="sim-cursor" id="s4-cursor" viewBox="0 0 32 32">
           <path d="M4 2 L26 14 L16 17 L13 27 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
         </svg>
       </div>
     </div>
+    <div class="kinetic-action-overlay" id="s4-action">
+      <div class="stock-scrim"></div>
+      <div class="action-word" id="s4-action-word" style="position:relative;z-index:2;">PRACTICE</div>
+    </div>
   </div>
 
-  <!-- SCENE 5: BRAND END CARD -->
-  <div id="scene-5" class="scene navy-bg">
-    <div class="grid-overlay"></div>
-    <div class="end-glow" id="s5-glow"></div>
+  <!-- SCENE 5: BRAND END CARD + ACTIONABLE CTA -->
+  <div id="scene-5" class="scene">
     <div class="s5-wrap">
       <div class="end-card-surface" id="s5-logo">
-        <img src="../assets/brand/skillify-wordmark.png" alt="Skillify" />
+        <img src="../output/_work/skillify-wordmark.png" alt="Skillify" />
       </div>
       <div class="end-tagline" id="s5-tag">Learn. Grow. <span>SUCCEED</span></div>
-      <div class="end-cta" id="s5-cta">COMING SOON</div>
+      <div class="end-cta-box" id="s5-cta">
+        <div class="end-cta-main">FOLLOW FOR LAUNCH UPDATES 👇</div>
+        <div class="end-cta-sub">@team_skillify • Launching Very Soon</div>
+      </div>
     </div>
   </div>
 
@@ -801,182 +374,160 @@
 </div>
 
 <script>
-const TUTORIALS = [
-  ["Complete React & TypeScript Guide", "4h 18m • 0% watched"],
-  ["Python Automation Masterclass", "3h 42m • 0% watched"],
-  ["Build 10 Modern Web Apps", "6h 15m • 0% watched"],
-  ["UI/UX Design Systems from Scratch", "2h 54m • 0% watched"],
-  ["SQL & Backend Architecture Deep Dive", "5h 10m • 0% watched"],
-  ["JavaScript Algorithms & Data Structures", "4h 45m • 0% watched"],
-  ["Docker & Cloud Deployment Crash Course", "3h 08m • 0% watched"],
-  ["AI Engineering Foundations 2026", "4h 55m • 0% watched"]
-];
-
-const trackEl = document.getElementById('s1-track');
-[...TUTORIALS, ...TUTORIALS].forEach(([title, sub]) => {
-  const card = document.createElement('div');
-  card.className = 'tut-card';
-  card.innerHTML = `
-    <div class="tut-thumb">
-      <div class="play-tri"></div>
-      <div class="dur-tag">${sub.split(' • ')[0]}</div>
-      <div class="unwatched-bar"></div>
-    </div>
-    <div class="tut-info">
-      <div class="tut-name">${title}</div>
-      <div class="tut-sub">${sub}</div>
-    </div>
-  `;
-  trackEl.appendChild(card);
-});
-
 let TIMELINE = null;
-
 function clamp01(v) { return Math.max(0, Math.min(1, v)); }
 function easeOut(x) { return 1 - Math.pow(1 - clamp01(x), 3); }
 function easeInOut(x) {
   const t = clamp01(x);
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
+function findWordStart(words, needle, fallback) {
+  const clean = needle.toLowerCase();
+  for (const w of (words || [])) {
+    if ((w.word || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(clean)) {
+      return w.start;
+    }
+  }
+  return fallback;
+}
 
-window.initTimeline = function(data) {
-  TIMELINE = data;
-};
+window.initTimeline = function(data) { TIMELINE = data; };
 
 window.setFrame = function(t) {
   if (!TIMELINE) return;
   const beats = TIMELINE.beats;
-  const sceneEls = [1, 2, 3, 4, 5].map(i => document.getElementById('scene-' + i));
+  const sceneEls = [0, 1, 2, 3, 4, 5].map(i => document.getElementById('scene-' + i));
   sceneEls.forEach(el => { el.style.opacity = '0'; });
 
   let activeIdx = beats.length - 1;
   for (let i = 0; i < beats.length; i++) {
-    if (t >= beats[i].start && t < beats[i].end) {
-      activeIdx = i;
-      break;
-    }
+    if (t >= beats[i].start && t < beats[i].end) { activeIdx = i; break; }
   }
   const b = beats[activeIdx];
   const localT = Math.max(0, t - b.start);
   const p = clamp01(localT / Math.max(0.001, b.duration));
 
+  // Animate Living Motion Background continuously at 60fps
+  const livingBg = document.getElementById('living-bg');
+  const stockActive =
+    (activeIdx === 0) ||
+    (activeIdx === 1) ||
+    (activeIdx === 2 && p < 0.42) ||
+    (activeIdx === 4 && t >= (b.stock_window_start || 999) && t <= (b.stock_window_end || -1));
+  livingBg.style.opacity = stockActive ? '0' : '1';
+
+  const ox = Math.sin(t * 0.7) * 90;
+  const oy = Math.cos(t * 0.5) * 70;
+  document.getElementById('bg-orb1').style.transform = `translate(${ox}px, ${oy}px) scale(${1 + 0.08 * Math.sin(t * 1.1)})`;
+  document.getElementById('bg-orb2').style.transform = `translate(${-ox * 0.8}px, ${-oy}px)`;
+  document.getElementById('bg-grid').style.transform = `translate(${(t * 28) % 80}px, ${(t * 28) % 80}px)`;
+  const s1 = document.getElementById('bg-streak1');
+  s1.style.top = `${360 + Math.sin(t * 0.9) * 160}px`;
+  s1.style.left = `${-300 + ((t * 260) % 700)}px`;
+  s1.style.transform = 'rotate(-14deg)';
+  const s2 = document.getElementById('bg-streak2');
+  s2.style.top = `${1280 + Math.cos(t * 0.8) * 140}px`;
+  s2.style.left = `${-100 - ((t * 220) % 600)}px`;
+  s2.style.transform = 'rotate(11deg)';
+
   if (activeIdx === 0) {
     sceneEls[0].style.opacity = '1';
-    const countP = easeOut(localT / 1.15);
-    document.getElementById('s1-count').textContent = Math.round(63 * countP);
-    const scrollY = -420 * easeInOut(p);
-    trackEl.style.transform = `translateY(${scrollY}px)`;
+    const big = document.getElementById('s0-big');
+    const inP = easeOut(localT / 0.22);
+    big.style.transform = `scale(${1.14 - 0.14 * inP})`;
+    document.getElementById('s0-stack').style.transform = `translateY(${-75 * easeInOut(p)}px)`;
 
-    const zeroEl = document.getElementById('s1-zero');
-    const zP = easeOut((localT - 1.5) / 0.35);
-    zeroEl.style.opacity = zP;
-    zeroEl.style.transform = `scale(${0.85 + 0.15 * zP})`;
+    const zeroT = findWordStart(b.words, 'zero', b.start + b.duration * 0.65);
+    const zP = easeOut((t - zeroT) / 0.20);
+    const zEl = document.getElementById('s0-zero');
+    zEl.style.opacity = zP;
+    zEl.style.transform = `scale(${1.35 - 0.35 * zP}) rotate(-2deg)`;
   } else if (activeIdx === 1) {
     sceneEls[1].style.opacity = '1';
-    const editorSplit = 0.50;
-    const checkEl = document.getElementById('s2-check');
-    const crossEl = document.getElementById('s2-cross');
-    const pillsWrap = document.getElementById('s2-pills');
-    const scrimEl = document.getElementById('s2-scrim');
-    const editorEl = document.getElementById('s2-editor');
-
-    const c1 = easeOut((localT - 0.15) / 0.35);
-    checkEl.style.opacity = c1;
-    checkEl.style.transform = `translateY(${24 * (1 - c1)}px)`;
-
-    const c2 = easeOut((localT - 1.45) / 0.35);
-    crossEl.style.opacity = c2;
-    crossEl.style.transform = `translateY(${24 * (1 - c2)}px)`;
-
-    const edP = easeInOut((p - editorSplit) / 0.12);
-    editorEl.style.opacity = edP;
-    pillsWrap.style.opacity = 1 - edP;
-    scrimEl.style.opacity = 1 - edP;
-
-    const blink = Math.floor(t * 2.2) % 2 === 0 ? 1 : 0.15;
-    document.getElementById('s2-cursor').style.opacity = blink;
-
-    const brainP = easeOut((p - 0.72) / 0.15);
-    const brainEl = document.getElementById('s2-brain');
-    brainEl.style.opacity = brainP;
-    brainEl.style.transform = `scale(${0.92 + 0.08 * brainP})`;
+    const p1 = easeOut(localT / 0.25);
+    const el = document.getElementById('s1-pill');
+    el.style.opacity = p1;
+    el.style.transform = `translateY(${30 * (1 - p1)}px) scale(${0.92 + 0.08 * p1})`;
   } else if (activeIdx === 2) {
     sceneEls[2].style.opacity = '1';
-    const l1 = easeOut(localT / 0.45);
-    const l2 = easeOut((localT - 1.35) / 0.40);
+    const showEd = clamp01((p - 0.35) / 0.14);
+    document.getElementById('s2-scrim').style.opacity = 1 - showEd;
+    document.getElementById('s2-cross-wrap').style.opacity = 1 - showEd;
+    document.getElementById('s2-editor').style.opacity = showEd;
+    document.getElementById('s2-cursor').style.opacity = Math.floor(t * 3.0) % 2 === 0 ? 1 : 0.1;
+
+    const frozeT = findWordStart(b.words, 'froze', b.start + b.duration * 0.55);
+    const fP = easeOut((t - frozeT) / 0.22);
+    const fEl = document.getElementById('s2-froze');
+    fEl.style.opacity = fP;
+    fEl.style.transform = `scale(${1.18 - 0.18 * fP})`;
+  } else if (activeIdx === 3) {
+    sceneEls[3].style.opacity = '1';
+    const watchT = findWordStart(b.words, 'watching', b.start + 0.1);
+    const doingT = findWordStart(b.words, 'doing', b.start + b.duration * 0.62);
+    const l1 = easeOut((t - watchT) / 0.25);
+    const l2 = easeOut((t - doingT) / 0.22);
     const el1 = document.getElementById('s3-line1');
     const el2 = document.getElementById('s3-line2');
     el1.style.opacity = l1;
-    el1.style.transform = `translateY(${20 * (1 - l1)}px)`;
+    el1.style.transform = `translateY(${24 * (1 - l1)}px)`;
     el2.style.opacity = l2;
-    el2.style.transform = `scale(${0.86 + 0.14 * l2})`;
-  } else if (activeIdx === 3) {
-    sceneEls[3].style.opacity = '1';
-    const cardIn = easeOut(localT / 0.4);
-    document.getElementById('s4-card').style.transform = `translateY(${36 * (1 - cardIn)}px) scale(${0.96 + 0.04 * cardIn})`;
-
-    const pLearn = document.getElementById('pill-learn');
-    const pPractice = document.getElementById('pill-practice');
-    const pBuild = document.getElementById('pill-build');
-    [pLearn, pPractice, pBuild].forEach(el => el.classList.remove('active'));
-
-    const kicker = document.getElementById('s4-kicker');
-    const title = document.getElementById('s4-title');
-    const desc = document.getElementById('s4-desc');
-    const btn = document.getElementById('s4-btn');
-
-    if (p < 0.30) {
-      pLearn.classList.add('active');
-      kicker.textContent = 'Step 01 • Learn';
-      title.textContent = 'Short Focused Lesson';
-      desc.textContent = 'Clear, distraction-free explanation without 4-hour fluff.';
-    } else if (p < 0.62) {
-      pPractice.classList.add('active');
-      kicker.textContent = 'Step 02 • Practice';
-      title.textContent = 'Guided Interactive Drills';
-      desc.textContent = 'Reinforce concepts immediately while they are fresh.';
-    } else {
-      pBuild.classList.add('active');
-      kicker.textContent = 'Step 03 • Build';
-      title.textContent = 'Real Hands-On Project';
-      desc.textContent = 'Turn what you just learned into work you can actually use.';
-    }
-
-    document.getElementById('s4-prog').style.width = `${Math.round(15 + 85 * easeInOut(p))}%`;
-
-    const cursorEl = document.getElementById('s4-cursor');
-    const moveP = easeInOut((p - 0.35) / 0.35);
-    const cx = 620 - 380 * moveP;
-    const cy = 620 - 80 * moveP;
-    const clickPulse = (p > 0.70 && p < 0.78) ? 0.82 : 1.0;
-    cursorEl.style.left = `${cx}px`;
-    cursorEl.style.top = `${cy}px`;
-    cursorEl.style.transform = `scale(${clickPulse})`;
-    btn.style.transform = (p > 0.70 && p < 0.78) ? 'scale(0.96)' : 'scale(1)';
-  } else {
+    el2.style.transform = `scale(${0.82 + 0.18 * l2})`;
+  } else if (activeIdx === 4) {
     sceneEls[4].style.opacity = '1';
-    const e1 = easeOut(localT / 0.45);
-    const e2 = easeOut((localT - 0.35) / 0.45);
-    const e3 = easeOut((localT - 0.75) / 0.45);
+    const pracT = findWordStart(b.words, 'practice', b.start + b.duration * 0.35);
+    const useT = findWordStart(b.words, 'use', b.start + b.duration * 0.68);
+    const inStock = (t >= pracT && t < useT);
+    document.getElementById('s4-ui-wrap').style.opacity = inStock ? '0' : '1';
+    const actEl = document.getElementById('s4-action');
+    actEl.style.opacity = inStock ? '1' : '0';
+    const wordEl = document.getElementById('s4-action-word');
+    const projT = findWordStart(b.words, 'projects', pracT + 0.7);
+    wordEl.textContent = t >= projT ? 'BUILD' : 'PRACTICE';
+
+    const shellIn = easeOut(localT / 0.28);
+    document.getElementById('s4-shell').style.transform = `scale(${0.95 + 0.05 * shellIn})`;
+
+    const c1 = document.getElementById('cat-1');
+    const c2 = document.getElementById('cat-2');
+    c1.classList.toggle('selected', t < pracT);
+    c2.classList.toggle('selected', t >= pracT);
+
+    document.getElementById('rm-learn').classList.toggle('active', t < pracT);
+    document.getElementById('rm-practice').classList.toggle('active', t >= pracT && t < useT);
+    document.getElementById('rm-build').classList.toggle('active', t >= useT);
+
+    const pct = Math.round(10 + 90 * easeInOut(p));
+    document.getElementById('s4-prog').style.width = `${pct}%`;
+    document.getElementById('s4-pct').textContent = `${pct}%`;
+
+    const cur = document.getElementById('s4-cursor');
+    cur.style.left = `${220 + 440 * easeInOut(p)}px`;
+    cur.style.top = `${260 + 180 * Math.sin(p * Math.PI)}px`;
+  } else {
+    sceneEls[5].style.opacity = '1';
+    const followT = findWordStart(b.words, 'follow', b.start + 0.9);
+    const e1 = easeOut(localT / 0.30);
+    const e2 = easeOut((localT - 0.28) / 0.30);
+    const e3 = easeOut((t - followT) / 0.25);
     document.getElementById('s5-logo').style.opacity = e1;
     document.getElementById('s5-logo').style.transform = `scale(${0.90 + 0.10 * e1})`;
     document.getElementById('s5-tag').style.opacity = e2;
     document.getElementById('s5-tag').style.transform = `translateY(${18 * (1 - e2)}px)`;
     document.getElementById('s5-cta').style.opacity = e3;
-    document.getElementById('s5-cta').style.transform = `translateY(${18 * (1 - e3)}px)`;
+    document.getElementById('s5-cta').style.transform = `scale(${0.92 + 0.08 * e3})`;
   }
 
+  // Word-Synced Captions (shown on Beats 0-4; hidden cleanly on end card)
   const capZone = document.getElementById('caption-zone');
   const capBox = document.getElementById('caption-box');
-  if (activeIdx === 4) {
+  if (activeIdx === 5) {
     capZone.style.opacity = '0';
   } else {
     const words = b.words || [];
     let activeWordIdx = -1;
     for (let i = 0; i < words.length; i++) {
-      if (t >= words[i].start && t <= words[i].end + 0.18) {
-        activeWordIdx = i;
-      }
+      if (t >= words[i].start && t <= words[i].end + 0.12) activeWordIdx = i;
     }
     if (activeWordIdx === -1) {
       for (let i = words.length - 1; i >= 0; i--) {
@@ -984,7 +535,6 @@ window.setFrame = function(t) {
       }
       if (activeWordIdx === -1 && words.length > 0) activeWordIdx = 0;
     }
-
     if (words.length === 0) {
       capZone.style.opacity = '0';
     } else {
