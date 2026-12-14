@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V3 Verified
+Skillify Cloud Video Production Pipeline V3 Master
 - Verified brand logo & Editor Kit BGM + whoosh/click from private Drive 01_Assets_and_Brand
 - Smooth BGM ducking envelope + crisp modern pop/bloop SFX (no anime shine)
 - Pre-built ElevenLabs voiceover with word timestamps (NO voice cloning)
-- 4 unique unwatermarked Pexels/Pixabay clips trimmed past black fade-ins (-ss 0.6) & aligned with setpts
+- 4 unique unwatermarked Pexels/Pixabay clips trimmed past fade-in & padded (+0.5s) with eof_action=repeat
 - Playwright img.naturalWidth > 0 pre-render QA gate + FFmpeg 60fps composite & ffprobe QA
 """
 
@@ -427,7 +427,6 @@ def main():
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
-    # Skip known static/fade-in clip 6803592 so Beat 4 gets a crisp, energetic building shot
     used_ids = {"pexels:6803592"}
     stock_windows = [
         (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]]),
@@ -446,15 +445,16 @@ def main():
         attributions.append(meta)
         raw_dur = probe_duration(raw_p)
         skip_s = 0.65 if raw_dur > 2.5 else 0.0
-        clip_dur = max(0.5, t1 - t0)
+        # Pad +0.6s extra so overlay never runs out of frames before t1!
+        clip_dur = max(0.6, (t1 - t0) + 0.60)
         run_cmd([
             "ffmpeg", "-y", "-stream_loop", "-1", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
             "-t", f"{clip_dur:.3f}",
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.95:brightness=0.02:contrast=1.06,format=yuv420p",
+            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.95:brightness=0.02:contrast=1.06,tpad=stop_mode=clone:stop_duration=1.0,format=yuv420p",
             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
         ])
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} (skip={skip_s}s)", flush=True)
+        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} (skip={skip_s}s, pad_dur={clip_dur:.2f}s)", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
@@ -478,7 +478,6 @@ def main():
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-        # Align every stock clip via explicit setpts=PTS-STARTPTS+t0/TB (zero -itsoffset frame drop!)
         ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.3f}"]
         fc_parts = []
         last_v = "[0:v]"
@@ -488,7 +487,7 @@ def main():
             shifted = f"[st{inp_idx}]"
             nxt = f"[base{inp_idx}]"
             fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.3f}/TB{shifted}")
-            fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.3f},{t1:.3f})':eof_action=pass{nxt}")
+            fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.3f},{t1:.3f})':eof_action=repeat{nxt}")
             last_v = nxt
             inp_idx += 1
 
