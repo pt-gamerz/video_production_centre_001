@@ -1,8 +1,8 @@
 {
   "id": "watch-later-graveyard",
   "project_folder": "My Watch Later Is a Graveyard",
-  "version_folder": "V2 (2026-12-14)",
-  "output_filename": "My_Watch_Later_Is_a_Graveyard_V2_9x16.mp4",
+  "version_folder": "V3 (2026-12-14)",
+  "output_filename": "My_Watch_Later_Is_a_Graveyard_V3_9x16.mp4",
   "title": "My Watch Later Is a Graveyard",
   "aspect_ratio": "9:16",
   "width": 1080,
@@ -42,7 +42,7 @@
         "scene": "pain_watched",
         "pause_after": 0.08,
         "text": "Four hours of coding tutorials—then I opened the editor,",
-        "stock_query": "programmer coding computer monitor dark",
+        "stock_query": "software developer coding laptop close up",
         "fallback_query": "person typing laptop screen"
       },
       {
