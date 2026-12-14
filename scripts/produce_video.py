@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V3 Final
+Skillify Cloud Video Production Pipeline V3 Verified
 - Verified brand logo & Editor Kit BGM + whoosh/click from private Drive 01_Assets_and_Brand
-- Smooth BGM ducking envelope (no abrupt step jumps) + crisp modern pop/bloop SFX (no anime shine)
+- Smooth BGM ducking envelope + crisp modern pop/bloop SFX (no anime shine)
 - Pre-built ElevenLabs voiceover with word timestamps (NO voice cloning)
-- 4 unique unwatermarked Pexels/Pixabay clips (1 concept per beat; stock establishes before overlay text)
+- 4 unique unwatermarked Pexels/Pixabay clips trimmed past black fade-ins (-ss 0.6) & aligned with setpts
 - Playwright img.naturalWidth > 0 pre-render QA gate + FFmpeg 60fps composite & ffprobe QA
 """
 
@@ -108,7 +108,6 @@ def write_wav_mono(path: Path, samples: list[float], sr: int = 48000):
 
 
 def generate_pop_bloop_sfx(work_dir: Path) -> tuple[Path, Path]:
-    """Generate clean modern UI pop and warm bloop WAVs (no anime shine SFX)."""
     sr = 48000
     n_bloop = int(0.085 * sr)
     bloop, phase = [], 0.0
@@ -265,13 +264,13 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                 r = requests.get(
                     "https://api.pexels.com/videos/search",
                     headers={"Authorization": pexels_key},
-                    params={"query": q, "orientation": "portrait", "per_page": 12},
+                    params={"query": q, "orientation": "portrait", "per_page": 15},
                     timeout=20,
                 )
                 if r.status_code == 200:
                     for v in r.json().get("videos", []):
                         vid_key = f"pexels:{v.get('id')}"
-                        if vid_key in used_ids:
+                        if vid_key in used_ids or (v.get("duration") or 0) < 3:
                             continue
                         files = [vf for vf in v.get("video_files", []) if vf.get("file_type") == "video/mp4" and (vf.get("width") or 0) >= 720]
                         if not files:
@@ -295,11 +294,11 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
     if pixabay_key:
         for q in queries:
             try:
-                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 12}, timeout=20)
+                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 15}, timeout=20)
                 if r.status_code == 200:
                     for hit in r.json().get("hits", []):
                         vid_key = f"pixabay:{hit.get('id')}"
-                        if vid_key in used_ids:
+                        if vid_key in used_ids or (hit.get("duration") or 0) < 3:
                             continue
                         vids = hit.get("videos") or {}
                         chosen = vids.get("large") or vids.get("medium")
@@ -335,7 +334,6 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
     beats = timeline["beats"]
     end_t = beats[-1]["start"]
 
-    # Smooth BGM envelope: 0.21 steady bed under narration, smoothly ramping to 0.27 on end card (no step jump!)
     inputs = ["-i", str(assets["bgm"])]
     filters = [
         f"[0:a]atrim=0:{total_dur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,"
@@ -353,7 +351,6 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
         mix_labels.append(f"[{lbl}]")
         idx += 1
 
-    # Crisp pop/bloop on cards & punchlines + whoosh on transitions + click on UI (ZERO anime shine!)
     sfx_events = [
         (assets["pop"], find_word_start(beats[0]["words"], "zero", beats[0]["start"] + 2.5), 0.72, 0.08),
         (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.34, 0.50),
@@ -420,7 +417,6 @@ def main():
             "words": words,
         }
         if cfg["id"] == "solution_ui":
-            # One-way cut from Skillify UI -> builder stock footage right at "real projects", lasting to beat end
             proj_t = find_word_start(words, "real", find_word_start(words, "projects", cursor_t + dur * 0.45))
             beat_obj["stock_window_start"] = round(proj_t, 3)
             beat_obj["stock_window_end"] = round(cursor_t + dur, 3)
@@ -431,7 +427,8 @@ def main():
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
-    used_ids = set()
+    # Skip known static/fade-in clip 6803592 so Beat 4 gets a crisp, energetic building shot
+    used_ids = {"pexels:6803592"}
     stock_windows = [
         (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]]),
         (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]]),
@@ -447,15 +444,17 @@ def main():
         meta["beat_index"] = slot_idx
         meta["window"] = [round(t0, 3), round(t1, 3)]
         attributions.append(meta)
+        raw_dur = probe_duration(raw_p)
+        skip_s = 0.65 if raw_dur > 2.5 else 0.0
         clip_dur = max(0.5, t1 - t0)
         run_cmd([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_p),
+            "ffmpeg", "-y", "-stream_loop", "-1", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
             "-t", f"{clip_dur:.3f}",
             "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.95:brightness=0.02:contrast=1.06,format=yuv420p",
             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
         ])
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']}", flush=True)
+        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} (skip={skip_s}s)", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
@@ -479,14 +478,17 @@ def main():
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
+        # Align every stock clip via explicit setpts=PTS-STARTPTS+t0/TB (zero -itsoffset frame drop!)
         ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.3f}"]
         fc_parts = []
         last_v = "[0:v]"
         inp_idx = 1
         for t0, t1, cp in norm_clips:
-            ff_cmd.extend(["-itsoffset", f"{t0:.3f}", "-i", str(cp)])
+            ff_cmd.extend(["-i", str(cp)])
+            shifted = f"[st{inp_idx}]"
             nxt = f"[base{inp_idx}]"
-            fc_parts.append(f"{last_v}[{inp_idx}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1:.3f})'{nxt}")
+            fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.3f}/TB{shifted}")
+            fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.3f},{t1:.3f})':eof_action=pass{nxt}")
             last_v = nxt
             inp_idx += 1
 
