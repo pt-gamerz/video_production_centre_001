@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline
-Produces a 1080x1920 60fps MP4 from a manifest using:
-- ElevenLabs pre-built TTS with word-level timestamps (NO voice cloning; edge-tts fallback)
-- Unwatermarked real stock footage from Pexels / Pixabay with attribution manifest
-- Deterministic HTML/CSS motion graphics & Skillify UI via Playwright + Chromium
-- Procedural SaaS SFX + subtle ambient bed + FFmpeg 60fps compositing & QA
+Skillify Cloud Video Production Pipeline V2
+- Downloads verified brand logo & Editor Kit audio (BGM + SFX) from private Drive 01_Assets_and_Brand
+- Generates energetic pre-built ElevenLabs voiceover with word-level timestamps (NO voice cloning)
+- Fetches 3-5 distinct unwatermarked Pexels/Pixabay clips matching story beats + attribution manifest
+- Enforces Playwright img.naturalWidth > 0 & document.fonts.ready QA gate before rendering
+- Composites multi-clip stock + 60fps living motion graphics + real ducked BGM + crisp SFX via FFmpeg
 """
 
 import asyncio
@@ -15,14 +15,12 @@ import http.server
 import json
 import math
 import os
-import random
 import shutil
 import socketserver
-import struct
 import subprocess
 import sys
 import threading
-import wave
+import zipfile
 from pathlib import Path
 
 import requests
@@ -62,32 +60,80 @@ def ensure_fonts():
         dst = ASSETS_FONTS / fname
         if dst.exists() and dst.stat().st_size > 10_000:
             continue
-        try:
-            r = requests.get(url, timeout=20)
-            if r.status_code == 200 and len(r.content) > 10_000:
-                dst.write_bytes(r.content)
-                print(f"[fonts] Downloaded {fname}", flush=True)
-            else:
-                print(f"[fonts] Warning: {fname} HTTP {r.status_code}", flush=True)
-        except Exception as e:
-            print(f"[fonts] Warning: failed to fetch {fname}: {e}", flush=True)
+        r = requests.get(url, timeout=20)
+        if r.status_code == 200 and len(r.content) > 10_000:
+            dst.write_bytes(r.content)
+            print(f"[fonts] Downloaded {fname}", flush=True)
+
+
+def get_drive_access_token() -> str:
+    cid = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
+    csec = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
+    rtok = os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
+    if not (cid and csec and rtok):
+        raise RuntimeError("GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET / GDRIVE_REFRESH_TOKEN required to fetch brand/audio assets.")
+    r = requests.post(
+        "https://oauth2.googleapis.com/token",
+        data={"client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token"},
+        timeout=20,
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"Drive OAuth failed ({r.status_code}): {r.text[:250]}")
+    return r.json()["access_token"]
+
+
+def download_drive_file(token: str, file_id: str, dst: Path):
+    r = requests.get(
+        f"https://www.googleapis.com/drive/v3/files/{file_id}?alt=media",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=60,
+    )
+    if r.status_code != 200 or len(r.content) < 500:
+        raise RuntimeError(f"Failed downloading Drive asset {file_id}: HTTP {r.status_code}")
+    dst.write_bytes(r.content)
+
+
+def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
+    assets_cfg = manifest.get("drive_assets") or {}
+    token = get_drive_access_token()
+
+    logo_path = work_dir / "skillify-wordmark.png"
+    bgm_path = work_dir / "bgm_beast_mode.mp3"
+    sfx_zip = work_dir / "sfx_pack.zip"
+
+    download_drive_file(token, assets_cfg["wordmark_id"], logo_path)
+    download_drive_file(token, assets_cfg["bgm_id"], bgm_path)
+    download_drive_file(token, assets_cfg["sfx_zip_id"], sfx_zip)
+
+    with zipfile.ZipFile(sfx_zip, "r") as z:
+        z.extractall(work_dir)
+
+    # Verify logo decodes cleanly as PNG before rendering
+    probe = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)])
+    stream = json.loads(probe.stdout)["streams"][0]
+    assert stream["width"] > 0 and stream["height"] > 0, f"Invalid logo PNG: {stream}"
+    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + SFX", flush=True)
+
+    return {
+        "logo": logo_path,
+        "bgm": bgm_path,
+        "whoosh": work_dir / "sfx_whoosh.mp3",
+        "click": work_dir / "sfx_click.mp3",
+        "typing": work_dir / "sfx_typing.mp3",
+        "shine": work_dir / "sfx_shine.mp3",
+    }
 
 
 def alignment_to_words(alignment: dict) -> list[dict]:
     chars = alignment.get("characters") or []
     starts = alignment.get("character_start_times_seconds") or []
     ends = alignment.get("character_end_times_seconds") or []
-    words = []
-    buf = []
-    w_start = None
-    w_end = None
+    words, buf, w_start, w_end = [], [], None, None
     for ch, s, e in zip(chars, starts, ends):
         if ch.isspace():
             if buf:
                 words.append({"word": "".join(buf), "start": w_start, "end": w_end})
-                buf = []
-                w_start = None
-                w_end = None
+                buf, w_start, w_end = [], None, None
         else:
             if w_start is None:
                 w_start = float(s)
@@ -102,69 +148,59 @@ def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_di
     api_key = os.environ.get("ELEVEN_LABS_API", "").strip()
     if not api_key:
         raise RuntimeError("ELEVEN_LABS_API not set")
-
     headers = {"xi-api-key": api_key}
     vr = requests.get("https://api.elevenlabs.io/v1/voices", headers=headers, timeout=20)
     if vr.status_code != 200:
-        raise RuntimeError(f"ElevenLabs /v1/voices returned HTTP {vr.status_code}: {vr.text[:200]}")
+        raise RuntimeError(f"ElevenLabs /v1/voices HTTP {vr.status_code}: {vr.text[:200]}")
 
     voices = vr.json().get("voices", [])
     premade = [v for v in voices if v.get("category") == "premade"] or voices
-    chosen = None
-    for pref in preferred_voices:
-        for v in premade:
-            if v.get("name", "").lower().startswith(pref.lower()):
-                chosen = v
-                break
-        if chosen:
-            break
-    if not chosen:
-        chosen = premade[0]
-
+    chosen = next((v for pref in preferred_voices for v in premade if v.get("name", "").lower().startswith(pref.lower())), premade[0])
     voice_id = chosen["voice_id"]
     voice_name = chosen.get("name", voice_id)
-    print(f"[tts] Using ElevenLabs pre-built voice: {voice_name} ({voice_id})", flush=True)
+    print(f"[tts] Using ElevenLabs pre-built voice: {voice_name}", flush=True)
 
     results = []
     for idx, beat in enumerate(beats):
         payload = {
             "text": beat["text"],
             "model_id": "eleven_multilingual_v2",
-            "voice_settings": {"stability": 0.45, "similarity_boost": 0.75, "style": 0.25},
+            "voice_settings": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.35, "speed": 1.10},
         }
         if idx > 0:
             payload["previous_text"] = beats[idx - 1]["text"]
         if idx + 1 < len(beats):
             payload["next_text"] = beats[idx + 1]["text"]
 
-        url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
-        r = requests.post(url, headers={**headers, "Content-Type": "application/json"}, json=payload, timeout=45)
+        r = requests.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps",
+            headers={**headers, "Content-Type": "application/json"},
+            json=payload,
+            timeout=45,
+        )
         if r.status_code != 200:
-            raise RuntimeError(f"ElevenLabs TTS beat {idx} returned HTTP {r.status_code}: {r.text[:250]}")
-
+            raise RuntimeError(f"ElevenLabs TTS beat {idx} HTTP {r.status_code}: {r.text[:250]}")
         data = r.json()
-        audio_bytes = base64.b64decode(data["audio_base64"])
         mp3_path = out_dir / f"beat_{idx}.mp3"
-        mp3_path.write_bytes(audio_bytes)
+        mp3_path.write_bytes(base64.b64decode(data["audio_base64"]))
         dur = probe_duration(mp3_path)
         words = alignment_to_words(data.get("alignment") or {})
         results.append({"audio": str(mp3_path), "audio_dur": dur, "words": words})
-
     return results, f"elevenlabs:{voice_name}"
 
 
 async def _edge_tts_beat(text: str, mp3_path: Path) -> list[dict]:
     import edge_tts
-    comm = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate="+4%", boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate="+10%", boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
             if chunk["type"] == "audio":
                 f.write(chunk["data"])
             elif chunk["type"] == "WordBoundary":
-                start = chunk["offset"] / 10_000_000.0
-                dur = chunk["duration"] / 10_000_000.0
-                words.append({"word": chunk["text"], "start": start, "end": start + dur})
+                s = chunk["offset"] / 10_000_000.0
+                d = chunk["duration"] / 10_000_000.0
+                words.append({"word": chunk["text"], "start": s, "end": s + d})
     return words
 
 
@@ -174,41 +210,36 @@ def synthesize_edge_tts(beats: list[dict], out_dir: Path) -> tuple[list[dict], s
         mp3_path = out_dir / f"beat_{idx}.mp3"
         words = asyncio.run(_edge_tts_beat(beat["text"], mp3_path))
         dur = probe_duration(mp3_path)
-        if not words:
-            tokens = beat["text"].split()
-            step = dur / max(1, len(tokens))
-            words = [{"word": t, "start": i * step, "end": (i + 1) * step} for i, t in enumerate(tokens)]
         results.append({"audio": str(mp3_path), "audio_dur": dur, "words": words})
     return results, "edge-tts:en-US-AndrewNeural"
 
 
-def fetch_stock_clip(query: str, out_raw: Path) -> dict:
+def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
     pexels_key = os.environ.get("PEXELS_API_KEY", "").strip()
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
 
-    queries = [query, "stressed developer laptop night", "student coding laptop"]
     if pexels_key:
         for q in queries:
             try:
                 r = requests.get(
                     "https://api.pexels.com/videos/search",
                     headers={"Authorization": pexels_key},
-                    params={"query": q, "orientation": "portrait", "per_page": 10},
+                    params={"query": q, "orientation": "portrait", "per_page": 12},
                     timeout=20,
                 )
                 if r.status_code == 200:
                     for v in r.json().get("videos", []):
-                        files = [
-                            vf for vf in v.get("video_files", [])
-                            if vf.get("file_type") == "video/mp4" and (vf.get("width") or 0) >= 720
-                        ]
+                        vid_key = f"pexels:{v.get('id')}"
+                        if vid_key in used_ids:
+                            continue
+                        files = [vf for vf in v.get("video_files", []) if vf.get("file_type") == "video/mp4" and (vf.get("width") or 0) >= 720]
                         if not files:
                             continue
                         files.sort(key=lambda x: abs((x.get("width") or 0) - 1080))
-                        chosen = files[0]
-                        dl = requests.get(chosen["link"], timeout=60)
+                        dl = requests.get(files[0]["link"], timeout=60)
                         if dl.status_code == 200 and len(dl.content) > 100_000:
                             out_raw.write_bytes(dl.content)
+                            used_ids.add(vid_key)
                             return {
                                 "provider": "Pexels",
                                 "video_id": v.get("id"),
@@ -218,24 +249,24 @@ def fetch_stock_clip(query: str, out_raw: Path) -> dict:
                                 "query": q,
                             }
             except Exception as e:
-                print(f"[stock] Pexels attempt '{q}' failed: {e}", flush=True)
+                print(f"[stock] Pexels '{q}' failed: {e}", flush=True)
 
     if pixabay_key:
-        for q in ["coding laptop", "stressed student computer"]:
+        for q in queries:
             try:
-                r = requests.get(
-                    "https://pixabay.com/api/videos/",
-                    params={"key": pixabay_key, "q": q, "per_page": 10},
-                    timeout=20,
-                )
+                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 12}, timeout=20)
                 if r.status_code == 200:
                     for hit in r.json().get("hits", []):
+                        vid_key = f"pixabay:{hit.get('id')}"
+                        if vid_key in used_ids:
+                            continue
                         vids = hit.get("videos") or {}
                         chosen = vids.get("large") or vids.get("medium")
                         if chosen and chosen.get("url"):
                             dl = requests.get(chosen["url"], timeout=60)
                             if dl.status_code == 200 and len(dl.content) > 100_000:
                                 out_raw.write_bytes(dl.content)
+                                used_ids.add(vid_key)
                                 return {
                                     "provider": "Pixabay",
                                     "video_id": hit.get("id"),
@@ -245,99 +276,63 @@ def fetch_stock_clip(query: str, out_raw: Path) -> dict:
                                     "query": q,
                                 }
             except Exception as e:
-                print(f"[stock] Pixabay attempt '{q}' failed: {e}", flush=True)
+                print(f"[stock] Pixabay '{q}' failed: {e}", flush=True)
 
-    raise RuntimeError("Could not fetch real unwatermarked stock footage from Pexels or Pixabay.")
-
-
-def write_wav_mono(path: Path, samples: list[float], sr: int = 48000):
-    with wave.open(str(path), "wb") as wf:
-        wf.setnchannels(1)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        raw = bytearray()
-        for s in samples:
-            val = max(-32767, min(32767, int(s * 32767.0)))
-            raw.extend(struct.pack("<h", val))
-        wf.writeframes(bytes(raw))
+    raise RuntimeError(f"Could not fetch unique unwatermarked stock clip for {queries}")
 
 
-def build_procedural_sfx_and_bed(timeline: dict, audio_dir: Path) -> Path:
-    sr = 48000
+def find_word_start(words: list[dict], needle: str, fallback: float) -> float:
+    clean = needle.lower()
+    for w in words:
+        if clean in "".join(ch for ch in w["word"].lower() if ch.isalnum()):
+            return float(w["start"])
+    return fallback
+
+
+def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, work_dir: Path) -> Path:
     total_dur = timeline["total_duration"]
-    n_total = int(math.ceil(total_dur * sr))
-    mix = [0.0] * n_total
-
-    for i in range(n_total):
-        t = i / sr
-        env = min(1.0, t / 0.8) * min(1.0, max(0.0, (total_dur - t) / 1.0))
-        pulse = 0.72 + 0.28 * math.sin(2 * math.pi * 1.4 * t)
-        pad = (
-            0.45 * math.sin(2 * math.pi * 110.0 * t)
-            + 0.30 * math.sin(2 * math.pi * 164.81 * t)
-            + 0.25 * math.sin(2 * math.pi * 246.94 * t)
-        )
-        mix[i] += 0.032 * env * pulse * pad
-
-    def add_pop(t0: float, f0: float, f1: float, dur: float = 0.09, amp: float = 0.18):
-        start = int(t0 * sr)
-        cnt = int(dur * sr)
-        for k in range(cnt):
-            idx = start + k
-            if 0 <= idx < n_total:
-                u = k / cnt
-                freq = f0 + (f1 - f0) * u
-                env = math.sin(math.pi * u) * math.exp(-4.5 * u)
-                mix[idx] += amp * env * math.sin(2 * math.pi * freq * (k / sr))
-
-    def add_whoosh(t0: float, dur: float = 0.28, amp: float = 0.09):
-        rng = random.Random(42)
-        start = int(t0 * sr)
-        cnt = int(dur * sr)
-        lp = 0.0
-        for k in range(cnt):
-            idx = start + k
-            if 0 <= idx < n_total:
-                u = k / cnt
-                white = rng.uniform(-1.0, 1.0)
-                lp = 0.85 * lp + 0.15 * white
-                env = math.sin(math.pi * u) ** 1.6
-                mix[idx] += amp * env * lp
-
     beats = timeline["beats"]
-    add_pop(beats[0]["start"] + 0.08, 320, 620, 0.08, 0.14)
-    add_pop(beats[0]["start"] + 1.50, 260, 180, 0.12, 0.20)
-    for b in beats[1:]:
-        add_whoosh(max(0.0, b["start"] - 0.10))
-    add_pop(beats[1]["start"] + 0.15, 420, 740, 0.08, 0.16)
-    add_pop(beats[1]["start"] + 1.45, 280, 190, 0.11, 0.18)
-    add_pop(beats[2]["start"] + 1.35, 160, 75, 0.22, 0.28)
-    add_pop(beats[3]["start"] + 0.72 * beats[3]["duration"], 950, 480, 0.05, 0.24)
-    add_pop(beats[4]["start"] + 0.05, 523.25, 523.25, 0.45, 0.14)
-    add_pop(beats[4]["start"] + 0.12, 659.25, 659.25, 0.45, 0.12)
 
-    sfx_bed = audio_dir / "sfx_bed.wav"
-    write_wav_mono(sfx_bed, mix, sr)
-    return sfx_bed
+    # Inputs: 0=BGM, 1..N=VO beats, N+1..=SFX placements
+    inputs = ["-i", str(assets["bgm"])]
+    filters = [
+        f"[0:a]atrim=0:{total_dur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,"
+        f"afade=t=in:st=0:d=0.35,afade=t=out:st={max(0, total_dur-0.8):.3f}:d=0.8,"
+        f"volume='if(lt(t,0.45),0.26,if(gt(t,{beats[-1]['start']:.2f}),0.28,0.16))':eval=frame[bgm]"
+    ]
+    mix_labels = ["[bgm]"]
 
-
-def build_master_audio(beat_results: list[dict], timeline: dict, audio_dir: Path) -> Path:
-    sfx_bed = build_procedural_sfx_and_bed(timeline, audio_dir)
-    inputs = ["-i", str(sfx_bed)]
-    filters = ["[0:a]aformat=sample_rates=48000:channel_layouts=stereo[bed]"]
-    mix_labels = ["[bed]"]
-
-    for i, (br, b) in enumerate(zip(beat_results, timeline["beats"])):
+    idx = 1
+    for br, b in zip(beat_results, beats):
         inputs.extend(["-i", br["audio"]])
         delay_ms = int(round(b["start"] * 1000))
-        lbl = f"v{i}"
-        filters.append(f"[{i+1}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={delay_ms}|{delay_ms}[{lbl}]")
+        lbl = f"vo{idx}"
+        filters.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.35,adelay={delay_ms}|{delay_ms}[{lbl}]")
         mix_labels.append(f"[{lbl}]")
+        idx += 1
+
+    # Purposeful SFX placements (whooshes on key turns, typing in editor, click + shine in Skillify UI)
+    sfx_events = [
+        (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.35, 0.55),
+        (assets["typing"], beats[2]["start"] + 0.15, 0.45, 0.70),
+        (assets["whoosh"], max(0.0, beats[3]["start"] - 0.12), 0.35, 0.65),
+        (assets["shine"], find_word_start(beats[3]["words"], "doing", beats[3]["start"] + 1.2), 0.38, 0.90),
+        (assets["whoosh"], max(0.0, beats[4]["start"] - 0.10), 0.35, 0.65),
+        (assets["click"], beats[4]["start"] + 0.45, 0.50, 0.35),
+        (assets["shine"], beats[5]["start"] + 0.05, 0.42, 0.95),
+    ]
+    for s_path, t_at, vol, trim_d in sfx_events:
+        inputs.extend(["-i", str(s_path)])
+        delay_ms = int(round(max(0.0, t_at) * 1000))
+        lbl = f"sfx{idx}"
+        filters.append(f"[{idx}:a]atrim=0:{trim_d:.3f},aformat=sample_rates=48000:channel_layouts=stereo,volume={vol},adelay={delay_ms}|{delay_ms}[{lbl}]")
+        mix_labels.append(f"[{lbl}]")
+        idx += 1
 
     n_mix = len(mix_labels)
     filter_str = ";".join(filters) + f";{''.join(mix_labels)}amix=inputs={n_mix}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9[outa]"
-    master_wav = audio_dir / "master_audio.wav"
-    run_cmd(["ffmpeg", "-y", *inputs, "-filter_complex", filter_str, "-map", "[outa]", "-t", f"{timeline['total_duration']:.3f}", str(master_wav)])
+    master_wav = work_dir / "master_audio.wav"
+    run_cmd(["ffmpeg", "-y", *inputs, "-filter_complex", filter_str, "-map", "[outa]", "-t", f"{total_dur:.3f}", str(master_wav)])
     return master_wav
 
 
@@ -357,13 +352,12 @@ def main():
     work_dir.mkdir(parents=True)
 
     ensure_fonts()
+    assets = prepare_brand_and_audio_assets(manifest, work_dir)
 
-    # 1. Generate Voiceover & Build Deterministic Beat Timeline
+    # 1. Generate Voiceover & Word-Level Timeline
     beats_cfg = manifest["voiceover"]["beats"]
     try:
-        beat_results, tts_used = synthesize_elevenlabs(
-            beats_cfg, manifest["voiceover"].get("preferred_voices", []), work_dir
-        )
+        beat_results, tts_used = synthesize_elevenlabs(beats_cfg, manifest["voiceover"].get("preferred_voices", []), work_dir)
     except Exception as e:
         print(f"[tts] ElevenLabs unavailable ({e}); falling back to edge-tts.", flush=True)
         beat_results, tts_used = synthesize_edge_tts(beats_cfg, work_dir)
@@ -371,54 +365,67 @@ def main():
     cursor_t = 0.0
     timeline_beats = []
     for cfg, br in zip(beats_cfg, beat_results):
-        dur = br["audio_dur"] + float(cfg.get("pause_after", 0.25))
-        words = [
-            {"word": w["word"], "start": round(cursor_t + w["start"], 3), "end": round(cursor_t + w["end"], 3)}
-            for w in br["words"]
-        ]
-        timeline_beats.append({
+        dur = br["audio_dur"] + float(cfg.get("pause_after", 0.10))
+        words = [{"word": w["word"], "start": round(cursor_t + w["start"], 3), "end": round(cursor_t + w["end"], 3)} for w in br["words"]]
+        beat_obj = {
             "id": cfg["id"],
             "scene": cfg["scene"],
             "start": round(cursor_t, 3),
             "end": round(cursor_t + dur, 3),
             "duration": round(dur, 3),
             "words": words,
-        })
+        }
+        if cfg["id"] == "solution_ui":
+            prac_t = find_word_start(words, "practice", cursor_t + dur * 0.35)
+            use_t = find_word_start(words, "use", cursor_t + dur * 0.68)
+            beat_obj["stock_window_start"] = round(prac_t, 3)
+            beat_obj["stock_window_end"] = round(use_t, 3)
+        timeline_beats.append(beat_obj)
         cursor_t += dur
 
-    timeline = {
-        "total_duration": round(cursor_t, 3),
-        "tts_provider": tts_used,
-        "beats": timeline_beats,
-    }
+    timeline = {"total_duration": round(cursor_t, 3), "tts_provider": tts_used, "beats": timeline_beats}
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
-    # 2. Fetch Real Unwatermarked Stock Footage for Beat 2
-    raw_stock = work_dir / "stock_raw.mp4"
-    stock_meta = fetch_stock_clip(beats_cfg[1].get("stock_query", "frustrated developer laptop"), raw_stock)
-    (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(stock_meta, indent=2), encoding="utf-8")
-    print(f"[stock] Selected {stock_meta['provider']} clip {stock_meta['video_id']}", flush=True)
+    # 2. Fetch 4 Distinct Unwatermarked Stock Clips (Hook, Watched, Froze, Solution Builder)
+    used_ids = set()
+    stock_windows = [
+        (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]]),
+        (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]]),
+        (2, timeline_beats[2]["start"], timeline_beats[2]["start"] + timeline_beats[2]["duration"] * 0.45, [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]]),
+        (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]]),
+    ]
+    attributions = []
+    norm_clips = []
+    for slot_idx, t0, t1, queries in stock_windows:
+        raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
+        norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
+        meta = fetch_stock_clip(queries, raw_p, used_ids)
+        meta["beat_index"] = slot_idx
+        meta["window"] = [round(t0, 3), round(t1, 3)]
+        attributions.append(meta)
+        clip_dur = max(0.5, t1 - t0)
+        run_cmd([
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_p),
+            "-t", f"{clip_dur:.3f}",
+            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.88:brightness=-0.03,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
+        ])
+        norm_clips.append((t0, t1, norm_p))
+        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']}", flush=True)
 
-    b2 = timeline_beats[1]
-    stock_norm = work_dir / "stock_beat2.mp4"
-    run_cmd([
-        "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_stock),
-        "-t", f"{b2['duration']:.3f}",
-        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.84:brightness=-0.04,format=yuv420p",
-        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16",
-        str(stock_norm),
-    ])
+    (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
-    # 3. Mix Voiceover + SFX + Ambient Bed
-    master_wav = build_master_audio(beat_results, timeline, work_dir)
+    # 3. Mix Voiceover + Real BGM + Purposeful SFX
+    master_wav = build_master_audio(beat_results, timeline, assets, work_dir)
 
-    # 4. Serve Template & Render 60fps Overlay via Playwright -> FFmpeg Single-Pass Composite
+    # 4. Playwright Pre-Render Asset Gate + 60fps Frame Capture -> FFmpeg Single-Pass Composite
     fps = int(manifest.get("fps", 60))
     width = int(manifest.get("width", 1080))
     height = int(manifest.get("height", 1920))
     bitrate = manifest.get("video_bitrate", "22M")
-    out_mp4 = OUTPUT_DIR / f"{manifest['id']}.mp4"
+    out_filename = manifest.get("output_filename", f"{manifest['id']}.mp4")
+    out_mp4 = OUTPUT_DIR / out_filename
 
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
     handler.log_message = lambda *args, **kwargs: None
@@ -429,60 +436,70 @@ def main():
     ffmpeg_log_path = work_dir / "ffmpeg_render.log"
     with QuietTCPServer(("127.0.0.1", 0), handler) as httpd:
         port = httpd.server_address[1]
-        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-        thread.start()
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-        total_frames = int(math.ceil(timeline["total_duration"] * fps))
-        ff_cmd = [
-            "ffmpeg", "-y",
-            "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.3f}",
-            "-itsoffset", f"{b2['start']:.3f}", "-i", str(stock_norm),
-            "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-",
-            "-i", str(master_wav),
-            "-filter_complex",
-            f"[0:v][1:v]overlay=0:0:enable='between(t,{b2['start']:.3f},{b2['end']:.3f})'[base];[base][2:v]overlay=0:0:shortest=1[vout]",
-            "-map", "[vout]", "-map", "3:a",
+        ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.3f}"]
+        fc_parts = []
+        last_v = "[0:v]"
+        inp_idx = 1
+        for t0, t1, cp in norm_clips:
+            ff_cmd.extend(["-itsoffset", f"{t0:.3f}", "-i", str(cp)])
+            nxt = f"[base{inp_idx}]"
+            fc_parts.append(f"{last_v}[{inp_idx}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1:.3f})'{nxt}")
+            last_v = nxt
+            inp_idx += 1
+
+        # Transparent motion-graphics stream from Playwright + master audio
+        ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
+        png_idx = inp_idx
+        aud_idx = inp_idx + 1
+        fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1[vout]")
+
+        ff_cmd.extend([
+            "-filter_complex", ";".join(fc_parts),
+            "-map", "[vout]", "-map", f"{aud_idx}:a",
             "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
             "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
             "-t", f"{timeline['total_duration']:.3f}",
             str(out_mp4),
-        ]
+        ])
+
+        total_frames = int(math.ceil(timeline["total_duration"] * fps))
         with open(ffmpeg_log_path, "wb") as ff_log:
             ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ff_log)
-
             with sync_playwright() as p:
                 browser = p.chromium.launch(headless=True)
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
                 page.goto(f"http://127.0.0.1:{port}/templates/motion_scene.html", wait_until="networkidle")
                 page.evaluate("t => window.initTimeline(t)", timeline)
                 page.evaluate("() => document.fonts.ready")
+
+                # HARD QA GATE: Verify every <img> loaded cleanly before rendering frame 0
+                img_check = page.evaluate("() => Array.from(document.images).map(i => ({src: i.src, ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth}))")
+                assert all(x["ok"] for x in img_check), f"Broken image asset detected: {img_check}"
+                print(f"[qa-pre] All images verified: {img_check}", flush=True)
+
                 cdp = page.context.new_cdp_session(page)
                 cdp.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
 
                 for frame_idx in range(total_frames):
-                    t = frame_idx / fps
-                    page.evaluate("t => window.setFrame(t)", t)
+                    page.evaluate("t => window.setFrame(t)", frame_idx / fps)
                     res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
-                    png_bytes = base64.b64decode(res["data"])
-                    ff_proc.stdin.write(png_bytes)
+                    ff_proc.stdin.write(base64.b64decode(res["data"]))
                     if frame_idx % 240 == 0:
                         print(f"[render] Frame {frame_idx}/{total_frames}", flush=True)
 
                 browser.close()
-
             ff_proc.stdin.close()
             ret = ff_proc.wait()
 
         httpd.shutdown()
         if ret != 0:
-            err_tail = ffmpeg_log_path.read_text(encoding="utf-8", errors="ignore")[-2000:]
-            raise RuntimeError(f"FFmpeg encode failed ({ret}):\n{err_tail}")
+            raise RuntimeError(f"FFmpeg encode failed ({ret}):\n{ffmpeg_log_path.read_text(errors='ignore')[-2000:]}")
 
     # 5. Automated QA Check
-    probe = run_cmd([
-        "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out_mp4)
-    ])
+    probe = run_cmd(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out_mp4)])
     info = json.loads(probe.stdout)
     v_stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     a_stream = next(s for s in info["streams"] if s["codec_type"] == "audio")
@@ -497,10 +514,12 @@ def main():
         "audio_codec": a_stream["codec_name"],
         "overall_bitrate_mbps": round(int(info["format"]["bit_rate"]) / 1_000_000, 2),
         "tts_provider": tts_used,
-        "stock_attribution": stock_meta,
+        "stock_clip_count": len(attributions),
+        "stock_attribution": attributions,
     }
     assert qa["width"] == 1080 and qa["height"] == 1920, f"Bad dimensions: {qa}"
     assert qa["r_frame_rate"] == "60/1", f"Bad fps: {qa}"
+    assert qa["stock_clip_count"] >= 3, f"Expected >=3 stock clips: {qa}"
     assert qa["size_bytes"] > 1_000_000, "Output file suspiciously small"
     (OUTPUT_DIR / "qa_report.json").write_text(json.dumps(qa, indent=2), encoding="utf-8")
     print("[qa] PASSED:", json.dumps(qa, indent=2), flush=True)
