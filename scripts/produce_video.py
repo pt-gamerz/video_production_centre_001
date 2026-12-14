@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V2
-- Downloads verified brand logo & Editor Kit audio (BGM + SFX) from private Drive 01_Assets_and_Brand
-- Generates energetic pre-built ElevenLabs voiceover with word-level timestamps (NO voice cloning)
-- Fetches 3-5 distinct unwatermarked Pexels/Pixabay clips matching story beats + attribution manifest
-- Enforces Playwright img.naturalWidth > 0 & document.fonts.ready QA gate before rendering
-- Composites multi-clip stock + 60fps living motion graphics + real ducked BGM + crisp SFX via FFmpeg
+Skillify Cloud Video Production Pipeline V3
+- Verified brand logo & Editor Kit BGM + whoosh/click/typing from private Drive 01_Assets_and_Brand
+- Synthesizes crisp modern pop & bloop WAVs for UI cards & punchlines (NO cheesy anime shine SFX)
+- Pre-built ElevenLabs voiceover with word timestamps (NO voice cloning)
+- 4 unique unwatermarked Pexels/Pixabay clips (1 concept per beat; stock establishes before overlay text)
+- Playwright img.naturalWidth > 0 pre-render QA gate + FFmpeg 60fps composite & ffprobe QA
 """
 
 import asyncio
@@ -17,9 +17,11 @@ import math
 import os
 import shutil
 import socketserver
+import struct
 import subprocess
 import sys
 import threading
+import wave
 import zipfile
 from pathlib import Path
 
@@ -71,7 +73,7 @@ def get_drive_access_token() -> str:
     csec = os.environ.get("GDRIVE_CLIENT_SECRET", "").strip()
     rtok = os.environ.get("GDRIVE_REFRESH_TOKEN", "").strip()
     if not (cid and csec and rtok):
-        raise RuntimeError("GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET / GDRIVE_REFRESH_TOKEN required to fetch brand/audio assets.")
+        raise RuntimeError("GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET / GDRIVE_REFRESH_TOKEN required.")
     r = requests.post(
         "https://oauth2.googleapis.com/token",
         data={"client_id": cid, "client_secret": csec, "refresh_token": rtok, "grant_type": "refresh_token"},
@@ -93,6 +95,49 @@ def download_drive_file(token: str, file_id: str, dst: Path):
     dst.write_bytes(r.content)
 
 
+def write_wav_mono(path: Path, samples: list[float], sr: int = 48000):
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        raw = bytearray()
+        for s in samples:
+            val = max(-32767, min(32767, int(s * 32767.0)))
+            raw.extend(struct.pack("<h", val))
+        wf.writeframes(bytes(raw))
+
+
+def generate_pop_bloop_sfx(work_dir: Path) -> tuple[Path, Path]:
+    """Generate clean modern UI pop and warm bloop WAVs (no anime shine SFX)."""
+    sr = 48000
+    # Crisp upward UI bloop (75ms: 260 Hz -> 620 Hz -> 480 Hz)
+    n_bloop = int(0.085 * sr)
+    bloop = []
+    phase = 0.0
+    for k in range(n_bloop):
+        u = k / n_bloop
+        freq = 280.0 + 380.0 * math.sin(math.pi * min(1.0, u * 1.15))
+        phase += 2.0 * math.pi * freq / sr
+        env = min(1.0, u / 0.08) * math.exp(-5.2 * u)
+        bloop.append(0.65 * env * (0.8 * math.sin(phase) + 0.2 * math.sin(2.0 * phase)))
+    bloop_p = work_dir / "sfx_bloop.wav"
+    write_wav_mono(bloop_p, bloop, sr)
+
+    # Crisp soft pop (55ms: 480 Hz -> 240 Hz)
+    n_pop = int(0.060 * sr)
+    pop = []
+    phase = 0.0
+    for k in range(n_pop):
+        u = k / n_pop
+        freq = 480.0 - 240.0 * u
+        phase += 2.0 * math.pi * freq / sr
+        env = min(1.0, u / 0.06) * math.exp(-7.0 * u)
+        pop.append(0.60 * env * math.sin(phase))
+    pop_p = work_dir / "sfx_pop.wav"
+    write_wav_mono(pop_p, pop, sr)
+    return bloop_p, pop_p
+
+
 def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
     assets_cfg = manifest.get("drive_assets") or {}
     token = get_drive_access_token()
@@ -108,19 +153,19 @@ def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
     with zipfile.ZipFile(sfx_zip, "r") as z:
         z.extractall(work_dir)
 
-    # Verify logo decodes cleanly as PNG before rendering
     probe = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)])
     stream = json.loads(probe.stdout)["streams"][0]
     assert stream["width"] > 0 and stream["height"] > 0, f"Invalid logo PNG: {stream}"
-    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + SFX", flush=True)
+    bloop_p, pop_p = generate_pop_bloop_sfx(work_dir)
+    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + pop/bloop/whoosh/click", flush=True)
 
     return {
         "logo": logo_path,
         "bgm": bgm_path,
         "whoosh": work_dir / "sfx_whoosh.mp3",
         "click": work_dir / "sfx_click.mp3",
-        "typing": work_dir / "sfx_typing.mp3",
-        "shine": work_dir / "sfx_shine.mp3",
+        "bloop": bloop_p,
+        "pop": pop_p,
     }
 
 
@@ -165,7 +210,7 @@ def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_di
         payload = {
             "text": beat["text"],
             "model_id": "eleven_multilingual_v2",
-            "voice_settings": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.35, "speed": 1.10},
+            "voice_settings": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.35, "speed": 1.12},
         }
         if idx > 0:
             payload["previous_text"] = beats[idx - 1]["text"]
@@ -191,7 +236,7 @@ def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_di
 
 async def _edge_tts_beat(text: str, mp3_path: Path) -> list[dict]:
     import edge_tts
-    comm = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate="+10%", boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate="+12%", boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
@@ -293,7 +338,6 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
     total_dur = timeline["total_duration"]
     beats = timeline["beats"]
 
-    # Inputs: 0=BGM, 1..N=VO beats, N+1..=SFX placements
     inputs = ["-i", str(assets["bgm"])]
     filters = [
         f"[0:a]atrim=0:{total_dur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,"
@@ -311,15 +355,18 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
         mix_labels.append(f"[{lbl}]")
         idx += 1
 
-    # Purposeful SFX placements (whooshes on key turns, typing in editor, click + shine in Skillify UI)
+    # Crisp pop/bloop on cards & punchlines + whoosh on transitions + click on UI (ZERO anime shine!)
     sfx_events = [
-        (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.35, 0.55),
-        (assets["typing"], beats[2]["start"] + 0.15, 0.45, 0.70),
-        (assets["whoosh"], max(0.0, beats[3]["start"] - 0.12), 0.35, 0.65),
-        (assets["shine"], find_word_start(beats[3]["words"], "doing", beats[3]["start"] + 1.2), 0.38, 0.90),
-        (assets["whoosh"], max(0.0, beats[4]["start"] - 0.10), 0.35, 0.65),
-        (assets["click"], beats[4]["start"] + 0.45, 0.50, 0.35),
-        (assets["shine"], beats[5]["start"] + 0.05, 0.42, 0.95),
+        (assets["pop"], find_word_start(beats[0]["words"], "zero", beats[0]["start"] + 2.5), 0.70, 0.08),
+        (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.34, 0.50),
+        (assets["pop"], find_word_start(beats[1]["words"], "hours", beats[1]["start"] + 0.3), 0.65, 0.08),
+        (assets["pop"], find_word_start(beats[2]["words"], "froze", beats[2]["start"] + 0.6), 0.75, 0.08),
+        (assets["whoosh"], max(0.0, beats[3]["start"] - 0.12), 0.34, 0.50),
+        (assets["bloop"], find_word_start(beats[3]["words"], "doing", beats[3]["start"] + 1.2), 0.85, 0.10),
+        (assets["pop"], beats[4]["start"] + 0.02, 0.70, 0.08),
+        (assets["click"], beats[4]["start"] + 0.55, 0.45, 0.35),
+        (assets["bloop"], beats[5]["start"] + 0.04, 0.75, 0.10),
+        (assets["pop"], find_word_start(beats[5]["words"], "follow", beats[5]["start"] + 1.0), 0.70, 0.08),
     ]
     for s_path, t_at, vol, trim_d in sfx_events:
         inputs.extend(["-i", str(s_path)])
@@ -377,7 +424,7 @@ def main():
         }
         if cfg["id"] == "solution_ui":
             prac_t = find_word_start(words, "practice", cursor_t + dur * 0.35)
-            use_t = find_word_start(words, "use", cursor_t + dur * 0.68)
+            use_t = find_word_start(words, "use", cursor_t + dur * 0.72)
             beat_obj["stock_window_start"] = round(prac_t, 3)
             beat_obj["stock_window_end"] = round(use_t, 3)
         timeline_beats.append(beat_obj)
@@ -387,12 +434,12 @@ def main():
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
-    # 2. Fetch 4 Distinct Unwatermarked Stock Clips (Hook, Watched, Froze, Solution Builder)
+    # 2. Fetch 4 Distinct Unwatermarked Stock Clips (Beat 2 is 100% pure stock, Beat 4 establishes before overlay text)
     used_ids = set()
     stock_windows = [
         (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]]),
         (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]]),
-        (2, timeline_beats[2]["start"], timeline_beats[2]["start"] + timeline_beats[2]["duration"] * 0.45, [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]]),
+        (2, timeline_beats[2]["start"], timeline_beats[2]["end"], [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]]),
         (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]]),
     ]
     attributions = []
@@ -408,7 +455,7 @@ def main():
         run_cmd([
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_p),
             "-t", f"{clip_dur:.3f}",
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.88:brightness=-0.03,format=yuv420p",
+            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.95:brightness=0.02:contrast=1.06,format=yuv420p",
             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
         ])
         norm_clips.append((t0, t1, norm_p))
@@ -416,10 +463,10 @@ def main():
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
-    # 3. Mix Voiceover + Real BGM + Purposeful SFX
+    # 3. Mix Voiceover + Real BGM + Crisp Pop/Bloop/Whoosh SFX
     master_wav = build_master_audio(beat_results, timeline, assets, work_dir)
 
-    # 4. Playwright Pre-Render Asset Gate + 60fps Frame Capture -> FFmpeg Single-Pass Composite
+    # 4. Playwright Pre-Render Asset Gate + 60fps Frame Capture -> FFmpeg Composite
     fps = int(manifest.get("fps", 60))
     width = int(manifest.get("width", 1080))
     height = int(manifest.get("height", 1920))
@@ -449,7 +496,6 @@ def main():
             last_v = nxt
             inp_idx += 1
 
-        # Transparent motion-graphics stream from Playwright + master audio
         ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
         png_idx = inp_idx
         aud_idx = inp_idx + 1
@@ -475,7 +521,6 @@ def main():
                 page.evaluate("t => window.initTimeline(t)", timeline)
                 page.evaluate("() => document.fonts.ready")
 
-                # HARD QA GATE: Verify every <img> loaded cleanly before rendering frame 0
                 img_check = page.evaluate("() => Array.from(document.images).map(i => ({src: i.src, ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth}))")
                 assert all(x["ok"] for x in img_check), f"Broken image asset detected: {img_check}"
                 print(f"[qa-pre] All images verified: {img_check}", flush=True)
