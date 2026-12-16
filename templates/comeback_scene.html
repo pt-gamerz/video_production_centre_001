@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-<title>Skillify Comeback V2 — We're Not Gone. We're Building.</title>
+<title>Skillify Comeback V4 — We're Not Gone. We're Building.</title>
 <style>
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
@@ -131,14 +131,25 @@
     align-items: center; justify-content: center; padding: 0 64px 160px 64px;
     text-align: center; gap: 26px;
   }
-  .s3-muted-line {
-    font-size: 56px; font-weight: 700; color: #94A3B8; text-decoration: line-through;
-    text-decoration-color: #EF4444; text-decoration-thickness: 6px;
+  .s3-passive-wrap {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 12px;
+  }
+  .s3-passive-txt {
+    font-size: 56px; font-weight: 800; color: #F8FAFC;
+    letter-spacing: -0.5px;
+  }
+  .s3-cut-line {
+    position: absolute; left: -3%; top: 53%; width: 106%; height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #EF4444 0%, #FCA5A5 88%, #FFFFFF 100%);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.92);
+    transform-origin: left center; transform: translateY(-50%) scaleX(0); opacity: 0;
   }
   .s3-big-turn {
     font-size: 86px; font-weight: 900; line-height: 1.05; color: #FFFFFF;
     padding: 22px 48px; border-radius: 28px; background: #2563EB;
-    box-shadow: 0 26px 76px rgba(37, 99, 235, 0.62);
+    box-shadow: 0 26px 76px rgba(37, 99, 235, 0.62); opacity: 0;
   }
   .s3-sub2 {
     position: absolute; inset: 0; display: flex; flex-direction: column;
@@ -434,8 +445,11 @@
   <!-- SCENE 3: PHILOSOPHY CYCLE -->
   <div id="scene-3" class="scene">
     <div class="s3-sub1" id="s3-sub1">
-      <div class="s3-muted-line">Passive Watching</div>
-      <div class="s3-big-turn">≠ LEARNING</div>
+      <div class="s3-passive-wrap" id="s3-passive-wrap">
+        <span class="s3-passive-txt" id="s3-passive-txt">Passive Watching</span>
+        <div class="s3-cut-line" id="s3-cut-line"></div>
+      </div>
+      <div class="s3-big-turn" id="s3-big-turn">≠ LEARNING</div>
     </div>
     <div class="s3-sub2" id="s3-sub2">
       <div class="path-kicker">THE SKILLIFY LEARNING CYCLE</div>
@@ -742,8 +756,25 @@ window.setFrame = function(t) {
     const sub1Vis = 1 - clamp01((t - switchT) / 0.20);
     const sub1El = document.getElementById('s3-sub1');
     sub1El.style.opacity = sub1Vis;
-    const enter1 = easeOut(localT / 0.24);
+    const enter1 = easeOut(localT / 0.22);
     sub1El.style.transform = `translateY(${28 * (1 - enter1) - 30 * (1 - sub1Vis)}px) scale(${0.94 + 0.06 * enter1})`;
+
+    // Text establishes clean first; dedicated cut-line object slices across only after 'comes'
+    const comesT = findWordStart(b.words, 'comes', b.start + 0.65);
+    const sliceStart = Math.max(b.start + 0.36, comesT - 0.06);
+    const sliceP = easeOut((t - sliceStart) / 0.34);
+    const cutEl = document.getElementById('s3-cut-line');
+    cutEl.style.opacity = sliceP > 0 ? '1' : '0';
+    cutEl.style.transform = `translateY(-50%) scaleX(${sliceP.toFixed(4)})`;
+
+    const txtEl = document.getElementById('s3-passive-txt');
+    txtEl.style.opacity = (1 - 0.38 * sliceP).toFixed(3);
+
+    const turnT = sliceStart + 0.08;
+    const turnP = easeOutBack((t - turnT) / 0.26);
+    const turnEl = document.getElementById('s3-big-turn');
+    turnEl.style.opacity = clamp01((t - turnT) / 0.14);
+    turnEl.style.transform = `scale(${(1.14 - 0.14 * turnP).toFixed(4)})`;
 
     const sub2Vis = clamp01((t - (switchT + 0.10)) / 0.22);
     const sub2El = document.getElementById('s3-sub2');
