@@ -823,12 +823,12 @@ window.setFrame = function(t) {
     let cx = 640 - 508 * easeInOut(c1);
     let cy = 190 + 88 * easeInOut(c1);
     if (t >= streamT) {
-      cx = 132 + 713 * easeInOut(c2);
-      cy = 278 + 357 * easeInOut(c2);
+      cx = 132 + 776 * easeInOut(c2);
+      cy = 278 + 386 * easeInOut(c2);
     }
     if (t >= protT) {
-      cx = 845 + 15 * easeInOut(c3);
-      cy = 635 + 100 * easeInOut(c3);
+      cx = 908;
+      cy = 664 + 104 * easeInOut(c3);
     }
     const clickDip = (Math.abs(t - streamT) < 0.10 || Math.abs(t - protT) < 0.10) ? 0.82 : 1.0;
     cur.style.left = `${cx}px`;
