@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-<title>Skillify Comeback — We're Not Gone. We're Building.</title>
+<title>Skillify Comeback V2 — We're Not Gone. We're Building.</title>
 <style>
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
@@ -20,7 +20,7 @@
   .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
   .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; will-change: opacity, transform; }
 
-  /* Living Motion Background (zero purple, strictly Skillify Navy + #2563EB + #38BDF8) */
+  /* Living Motion Background (strictly Navy + #2563EB + #38BDF8) */
   .motion-bg-layer { position: absolute; inset: 0; background: #020B1F; overflow: hidden; }
   .orb { position: absolute; border-radius: 50%; will-change: transform; }
   .orb-1 {
@@ -91,7 +91,7 @@
     background: linear-gradient(90deg, #38BDF8, #FFFFFF);
   }
 
-  /* Scene 1: Why Building (Stock-first 0.35s lead-in) */
+  /* Scene 1 & Scene 2: Stock-First Top Overlays */
   .top-overlay-zone {
     position: absolute; top: 136px; left: 56px; right: 56px;
     display: flex; flex-direction: column; align-items: center; gap: 18px;
@@ -107,36 +107,42 @@
     background: rgba(37, 99, 235, 0.94); border-color: #93C5FD;
     box-shadow: 0 22px 60px rgba(37, 99, 235, 0.55);
   }
+  .sub-focus-pill {
+    padding: 12px 28px; border-radius: 18px;
+    background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.45);
+    font-size: 28px; font-weight: 700; color: #DBEAFE; opacity: 0;
+  }
   .contrast-row {
-    display: flex; align-items: center; gap: 16px; padding: 16px 30px;
-    border-radius: 22px; background: rgba(24, 12, 20, 0.92);
-    border: 2px solid rgba(239, 68, 68, 0.65);
-    font-size: 32px; font-weight: 800; color: #FCA5A5; opacity: 0;
+    display: flex; align-items: center; gap: 16px; padding: 18px 32px;
+    border-radius: 24px; background: rgba(24, 12, 20, 0.92);
+    border: 2px solid rgba(239, 68, 68, 0.68);
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.62);
+    font-size: 34px; font-weight: 800; color: #FCA5A5; opacity: 0;
   }
   .strike-x {
-    width: 40px; height: 40px; border-radius: 50%; background: #EF4444;
+    width: 44px; height: 44px; border-radius: 50%; background: #EF4444;
     color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
-    font-size: 24px; font-weight: 900;
+    font-size: 25px; font-weight: 900; flex-shrink: 0;
   }
 
-  /* Scene 2: Philosophy Cycle (Watching != Learning -> 5-stage Path) */
-  .s2-sub1 {
+  /* Scene 3: Philosophy Cycle (Watching != Learning -> 5-stage Path) */
+  .s3-sub1 {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 0 64px 160px 64px;
     text-align: center; gap: 26px;
   }
-  .s2-muted-line {
+  .s3-muted-line {
     font-size: 56px; font-weight: 700; color: #94A3B8; text-decoration: line-through;
     text-decoration-color: #EF4444; text-decoration-thickness: 6px;
   }
-  .s2-big-turn {
+  .s3-big-turn {
     font-size: 86px; font-weight: 900; line-height: 1.05; color: #FFFFFF;
     padding: 22px 48px; border-radius: 28px; background: #2563EB;
     box-shadow: 0 26px 76px rgba(37, 99, 235, 0.62);
   }
-  .s2-sub2 {
+  .s3-sub2 {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-start; padding: 220px 64px 360px 64px;
+    align-items: center; justify-content: flex-start; padding: 215px 64px 360px 64px;
     gap: 24px; opacity: 0;
   }
   .path-kicker {
@@ -159,7 +165,7 @@
   }
   .cycle-card {
     position: relative; display: flex; align-items: center; justify-content: space-between;
-    padding: 24px 32px; border-radius: 24px;
+    padding: 24px 30px; border-radius: 24px;
     background: rgba(11, 23, 51, 0.86); border: 2px solid rgba(148, 163, 184, 0.22);
     opacity: 0.35;
   }
@@ -179,9 +185,17 @@
   .cycle-card.done .cycle-num { background: #2563EB; }
   .cycle-title { font-size: 40px; font-weight: 900; letter-spacing: 0.5px; color: #FFFFFF; }
   .cycle-sub { font-size: 24px; font-weight: 600; color: #DBEAFE; }
+  .cycle-chk {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.14); opacity: 0;
+  }
+  .cycle-card.done .cycle-chk { background: #2563EB; opacity: 1; }
+  .cycle-card.active .cycle-chk { background: rgba(255, 255, 255, 0.24); opacity: 1; }
 
-  /* Scene 3: Authentic Skillify Platform UI (Streaming, Delivery, Progress) */
-  .s3-wrap {
+  /* Scene 4: Authentic Skillify Platform UI (Streaming, Delivery, Progress) */
+  .s4-wrap {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 90px 52px 350px 52px;
   }
@@ -266,12 +280,12 @@
     border: 4px solid #38BDF8; pointer-events: none; z-index: 19; opacity: 0;
   }
 
-  /* Scene 4 & 5: Learners & Creators */
+  /* Scene 5 & 6: Learners & Creators (Zero empty card gaps!) */
   .audience-card {
-    width: 100%; padding: 28px 34px; border-radius: 28px;
+    width: 100%; padding: 26px 32px; border-radius: 28px;
     background: rgba(2, 11, 31, 0.90); border: 2px solid rgba(56, 189, 248, 0.50);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px;
     opacity: 0;
   }
   .aud-tag {
@@ -280,30 +294,35 @@
   }
   .aud-tag.cyan { background: #0B1733; border: 2px solid #38BDF8; color: #38BDF8; }
   .aud-title { font-size: 46px; font-weight: 900; line-height: 1.12; color: #FFFFFF; }
-  .aud-pills { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; opacity: 0; }
+  .aud-pills { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .aud-sub-pill {
-    padding: 10px 22px; border-radius: 16px; background: rgba(37, 99, 235, 0.25);
-    border: 1.5px solid rgba(96, 165, 250, 0.55); font-size: 25px; font-weight: 700; color: #DBEAFE;
+    padding: 10px 22px; border-radius: 16px; background: rgba(37, 99, 235, 0.22);
+    border: 1.5px solid rgba(96, 165, 250, 0.45); font-size: 24px; font-weight: 700; color: #DBEAFE;
+  }
+  .aud-sub-pill.lit {
+    background: #2563EB; border-color: #93C5FD; color: #FFFFFF;
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.55);
   }
 
-  /* Scene 6: Comeback Finale + Signature Logo Reveal + CTA */
-  .s6-sub1 {
+  /* Scene 7: Comeback Finale + Signature Logo Reveal + CTA */
+  .s7-sub1 {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 0 64px 160px 64px;
     text-align: center; gap: 22px;
   }
-  .s6-kicker { font-size: 48px; font-weight: 800; letter-spacing: 2px; color: #38BDF8; }
-  .s6-hero {
+  .s7-kicker { font-size: 48px; font-weight: 800; letter-spacing: 2px; color: #38BDF8; }
+  .s7-hero {
     font-size: 90px; font-weight: 900; line-height: 1.02; color: #FFFFFF;
     padding: 24px 44px; border-radius: 30px; background: #2563EB;
     box-shadow: 0 28px 86px rgba(37, 99, 235, 0.68);
   }
-  .s6-underline {
-    height: 8px; width: 0%; border-radius: 999px;
+  .s7-underline {
+    height: 8px; width: 0px; border-radius: 999px;
     background: linear-gradient(90deg, #38BDF8, #FFFFFF);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
   }
 
-  .s6-finale {
+  .s7-finale {
     position: relative; z-index: 4; width: 100%; height: 100%;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 0 64px; gap: 38px; text-align: center; opacity: 0;
@@ -392,66 +411,79 @@
     </div>
   </div>
 
-  <!-- SCENE 1: WHY BUILDING -->
+  <!-- SCENE 1: SILENT BUILD -->
   <div id="scene-1" class="scene">
     <div class="stock-scrim"></div>
     <div class="top-overlay-zone">
       <div class="glass-pill blue-pill" id="s1-pill">REBUILDING LEARNING</div>
-      <div class="contrast-row" id="s1-contrast">
+      <div class="sub-focus-pill" id="s1-sub">A Better Way to Learn</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: PASSIVE TRAP -->
+  <div id="scene-2" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="contrast-row" id="s2-contrast">
         <span class="strike-x">✕</span>
         <span>Passively Watching Tutorials</span>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 2: PHILOSOPHY CYCLE -->
-  <div id="scene-2" class="scene">
-    <div class="s2-sub1" id="s2-sub1">
-      <div class="s2-muted-line">Passive Watching</div>
-      <div class="s2-big-turn">≠ LEARNING</div>
+  <!-- SCENE 3: PHILOSOPHY CYCLE -->
+  <div id="scene-3" class="scene">
+    <div class="s3-sub1" id="s3-sub1">
+      <div class="s3-muted-line">Passive Watching</div>
+      <div class="s3-big-turn">≠ LEARNING</div>
     </div>
-    <div class="s2-sub2" id="s2-sub2">
+    <div class="s3-sub2" id="s3-sub2">
       <div class="path-kicker">THE SKILLIFY LEARNING CYCLE</div>
       <div class="cycle-list">
-        <div class="cycle-track"><div class="cycle-track-fill" id="s2-track-fill"></div></div>
+        <div class="cycle-track"><div class="cycle-track-fill" id="s3-track-fill"></div></div>
         <div class="cycle-card" id="cyc-0">
           <div class="cycle-left">
             <div class="cycle-num">01</div>
             <div><div class="cycle-title">LEARN</div><div class="cycle-sub">Clear core concepts</div></div>
           </div>
+          <div class="cycle-chk" id="cyc-chk-0">✓</div>
         </div>
         <div class="cycle-card" id="cyc-1">
           <div class="cycle-left">
             <div class="cycle-num">02</div>
             <div><div class="cycle-title">PRACTICE</div><div class="cycle-sub">Hands-on application</div></div>
           </div>
+          <div class="cycle-chk" id="cyc-chk-1">✓</div>
         </div>
         <div class="cycle-card" id="cyc-2">
           <div class="cycle-left">
             <div class="cycle-num">03</div>
             <div><div class="cycle-title">BUILD</div><div class="cycle-sub">Create real projects</div></div>
           </div>
+          <div class="cycle-chk" id="cyc-chk-2">✓</div>
         </div>
         <div class="cycle-card" id="cyc-3">
           <div class="cycle-left">
             <div class="cycle-num">04</div>
             <div><div class="cycle-title">IMPROVE</div><div class="cycle-sub">Refine your craft</div></div>
           </div>
+          <div class="cycle-chk" id="cyc-chk-3">✓</div>
         </div>
         <div class="cycle-card" id="cyc-4">
           <div class="cycle-left">
             <div class="cycle-num">05</div>
             <div><div class="cycle-title">SUCCEED</div><div class="cycle-sub">Real-world readiness</div></div>
           </div>
+          <div class="cycle-chk" id="cyc-chk-4">★</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 3: VERIFIED MILESTONES UI -->
-  <div id="scene-3" class="scene">
-    <div class="s3-wrap">
-      <div class="ui-shell" id="s3-shell">
+  <!-- SCENE 4: VERIFIED MILESTONES UI -->
+  <div id="scene-4" class="scene">
+    <div class="s4-wrap">
+      <div class="ui-shell" id="s4-shell">
         <div class="ui-topbar">
           <img src="../output/_work/skillify-wordmark.png" alt="Skillify" />
           <div class="ui-env-badge">PLATFORM CORE</div>
@@ -459,15 +491,15 @@
         <div class="player-frame">
           <div class="player-head">
             <div class="player-title">Skillify Course Player</div>
-            <div class="quality-pill" id="s3-qpill">ADAPTIVE • AUTO</div>
+            <div class="quality-pill" id="s4-qpill">ADAPTIVE • AUTO</div>
           </div>
           <div class="player-canvas">
-            <div class="play-btn" id="s3-play-btn">
+            <div class="play-btn" id="s4-play-btn">
               <svg width="30" height="34" viewBox="0 0 30 34">
                 <path d="M4 2 L28 17 L4 32 Z" fill="#FFFFFF"/>
               </svg>
             </div>
-            <div class="wave-bars" id="s3-waves">
+            <div class="wave-bars" id="s4-waves">
               <div class="wave-bar" style="height:28px;"></div>
               <div class="wave-bar" style="height:54px;"></div>
               <div class="wave-bar" style="height:76px;"></div>
@@ -512,70 +544,70 @@
               </div>
               <div class="m-status" id="ms-2">0%</div>
             </div>
-            <div class="m-prog-track"><div class="m-prog-fill" id="s3-prog"></div></div>
+            <div class="m-prog-track"><div class="m-prog-fill" id="s4-prog"></div></div>
           </div>
         </div>
 
-        <div class="click-ripple" id="s3-ripple"></div>
-        <svg class="sim-cursor" id="s3-cursor" viewBox="0 0 32 32">
+        <div class="click-ripple" id="s4-ripple"></div>
+        <svg class="sim-cursor" id="s4-cursor" viewBox="0 0 32 32">
           <path d="M4 2 L26 14 L16 17 L13 27 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
         </svg>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 4: FOR LEARNERS -->
-  <div id="scene-4" class="scene">
-    <div class="stock-scrim"></div>
-    <div class="top-overlay-zone">
-      <div class="audience-card" id="s4-card">
-        <div class="aud-tag">FOR LEARNERS</div>
-        <div class="aud-title">Real, Practical Skills</div>
-        <div class="aud-pills" id="s4-pills">
-          <span class="aud-sub-pill">Clear Paths</span>
-          <span class="aud-sub-pill">Hands-On Progress</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCENE 5: FOR CREATORS -->
+  <!-- SCENE 5: FOR LEARNERS -->
   <div id="scene-5" class="scene">
     <div class="stock-scrim"></div>
     <div class="top-overlay-zone">
       <div class="audience-card" id="s5-card">
-        <div class="aud-tag cyan">FOR CREATORS</div>
-        <div class="aud-title">Share What You Know</div>
+        <div class="aud-tag">FOR LEARNERS</div>
+        <div class="aud-title">Real, Practical Skills</div>
         <div class="aud-pills" id="s5-pills">
-          <span class="aud-sub-pill">Upload</span>
-          <span class="aud-sub-pill">Teach</span>
-          <span class="aud-sub-pill">Zero Hassle</span>
+          <span class="aud-sub-pill" id="s5-p0">Clear Paths</span>
+          <span class="aud-sub-pill" id="s5-p1">Hands-On Progress</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- SCENE 6: COMEBACK FINALE & CTA -->
+  <!-- SCENE 6: FOR CREATORS -->
   <div id="scene-6" class="scene">
-    <div class="s6-sub1" id="s6-sub1">
-      <div class="s6-kicker">SKILLIFY IS</div>
-      <div class="s6-hero">JUST GETTING<br/>STARTED.</div>
-      <div class="s6-underline" id="s6-underline"></div>
-    </div>
-    <div class="s6-finale" id="s6-finale">
-      <div class="logo-reveal-stage">
-        <div class="logo-halo-ring" id="s6-halo"></div>
-        <div class="end-card-surface" id="s6-logo">
-          <img id="s6-logo-img" src="../output/_work/skillify-wordmark.png" alt="Skillify" />
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="audience-card" id="s6-card">
+        <div class="aud-tag cyan">FOR CREATORS</div>
+        <div class="aud-title">Share What You Know</div>
+        <div class="aud-pills" id="s6-pills">
+          <span class="aud-sub-pill" id="s6-p0">Upload</span>
+          <span class="aud-sub-pill" id="s6-p1">Teach</span>
+          <span class="aud-sub-pill" id="s6-p2">Zero Hassle</span>
         </div>
       </div>
-      <div class="end-tagline" id="s6-tag">
+    </div>
+  </div>
+
+  <!-- SCENE 7: COMEBACK FINALE & CTA -->
+  <div id="scene-7" class="scene">
+    <div class="s7-sub1" id="s7-sub1">
+      <div class="s7-kicker">SKILLIFY IS</div>
+      <div class="s7-hero">JUST GETTING<br/>STARTED.</div>
+      <div class="s7-underline" id="s7-underline"></div>
+    </div>
+    <div class="s7-finale" id="s7-finale">
+      <div class="logo-reveal-stage">
+        <div class="logo-halo-ring" id="s7-halo"></div>
+        <div class="end-card-surface" id="s7-logo">
+          <img id="s7-logo-img" src="../output/_work/skillify-wordmark.png" alt="Skillify" />
+        </div>
+      </div>
+      <div class="end-tagline" id="s7-tag">
         <span class="tag-word" id="tw-learn">Learn.</span>
         <span class="tag-word" id="tw-grow">Grow.</span>
         <span class="tag-word accent" id="tw-succeed">SUCCEED.</span>
       </div>
-      <div class="end-cta-box" id="s6-cta">
-        <div class="cta-sheen" id="s6-sheen"></div>
+      <div class="end-cta-box" id="s7-cta">
+        <div class="cta-sheen" id="s7-sheen"></div>
         <div class="end-cta-main">FOLLOW @team_skillify 👇</div>
         <div class="end-cta-sub">For What's Coming Next</div>
       </div>
@@ -613,7 +645,7 @@ window.initTimeline = function(data) { TIMELINE = data; };
 window.setFrame = function(t) {
   if (!TIMELINE) return;
   const beats = TIMELINE.beats;
-  const sceneEls = [0, 1, 2, 3, 4, 5, 6].map(i => document.getElementById('scene-' + i));
+  const sceneEls = [0, 1, 2, 3, 4, 5, 6, 7].map(i => document.getElementById('scene-' + i));
   sceneEls.forEach(el => { el.style.opacity = '0'; el.style.transform = 'none'; });
 
   let activeIdx = beats.length - 1;
@@ -623,8 +655,8 @@ window.setFrame = function(t) {
   const b = beats[activeIdx];
   const localT = Math.max(0, t - b.start);
 
-  // Stock scenes: 0, 1, 4, 5 | Living motion scenes: 2, 3, 6
-  const isStockScene = (activeIdx === 0 || activeIdx === 1 || activeIdx === 4 || activeIdx === 5);
+  // Stock scenes: 0, 1, 2, 5, 6 | Living motion scenes: 3, 4, 7
+  const isStockScene = (activeIdx === 0 || activeIdx === 1 || activeIdx === 2 || activeIdx === 5 || activeIdx === 6);
   document.getElementById('living-bg').style.opacity = isStockScene ? '0' : '1';
 
   // Continuous living motion background (60 FPS deterministic)
@@ -675,37 +707,46 @@ window.setFrame = function(t) {
 
     const barWrap = document.getElementById('s0-bar-wrap');
     barWrap.style.opacity = clamp01((t - buildT) / 0.16);
-    document.getElementById('s0-bar-fill').style.width = `${Math.round(100 * easeInOut((t - buildT) / 0.85))}%`;
+    document.getElementById('s0-bar-fill').style.width = `${Math.round(100 * easeInOut((t - buildT) / 0.80))}%`;
 
   } else if (activeIdx === 1) {
-    // SCENE 1: Stock-First 0.34s Lead-In -> Rebuilding Learning vs Passive Tutorials
+    // SCENE 1: Silent Build (0.32s stock-first lead-in)
     sceneEls[1].style.opacity = '1';
-    const leadIn = b.start + 0.34;
+    const leadIn = b.start + 0.32;
     const pillEl = document.getElementById('s1-pill');
-    const p1 = easeOutBack((t - leadIn) / 0.28);
+    const p1 = easeOutBack((t - leadIn) / 0.26);
     pillEl.style.opacity = clamp01((t - leadIn) / 0.14);
-    pillEl.style.transform = `translateY(${26 * (1 - p1)}px) scale(${0.92 + 0.08 * p1})`;
+    pillEl.style.transform = `translateY(${24 * (1 - p1)}px) scale(${0.92 + 0.08 * p1})`;
 
-    const passT = Math.max(leadIn + 0.20, findWordStart(b.words, 'passively', b.start + b.duration * 0.62));
-    const cP = easeOutBack((t - passT) / 0.26);
-    const conEl = document.getElementById('s1-contrast');
-    conEl.style.opacity = clamp01((t - passT) / 0.14);
-    conEl.style.transform = `translateY(${24 * (1 - cP)}px) scale(${0.92 + 0.08 * cP})`;
+    const buildWordT = Math.max(leadIn + 0.18, findWordStart(b.words, 'building', b.start + b.duration * 0.45));
+    const subEl = document.getElementById('s1-sub');
+    const sp = easeOutBack((t - buildWordT) / 0.24);
+    subEl.style.opacity = clamp01((t - buildWordT) / 0.14);
+    subEl.style.transform = `translateY(${18 * (1 - sp)}px)`;
 
   } else if (activeIdx === 2) {
-    // SCENE 2: Passive Watching != Learning -> 5-Stage Skillify Path
+    // SCENE 2: Passive Watching Trap (0.30s stock-first lead-in)
     sceneEls[2].style.opacity = '1';
+    const leadIn = b.start + 0.30;
+    const cP = easeOutBack((t - leadIn) / 0.26);
+    const conEl = document.getElementById('s2-contrast');
+    conEl.style.opacity = clamp01((t - leadIn) / 0.14);
+    conEl.style.transform = `translateY(${24 * (1 - cP)}px) scale(${0.92 + 0.08 * cP})`;
+
+  } else if (activeIdx === 3) {
+    // SCENE 3: Passive Watching != Learning -> 5-Stage Skillify Path
+    sceneEls[3].style.opacity = '1';
     const learnT = findWordStart(b.words, 'learn', b.start + b.duration * 0.42);
     const switchT = learnT - 0.28;
 
     const sub1Vis = 1 - clamp01((t - switchT) / 0.20);
-    const sub1El = document.getElementById('s2-sub1');
+    const sub1El = document.getElementById('s3-sub1');
     sub1El.style.opacity = sub1Vis;
     const enter1 = easeOut(localT / 0.24);
     sub1El.style.transform = `translateY(${28 * (1 - enter1) - 30 * (1 - sub1Vis)}px) scale(${0.94 + 0.06 * enter1})`;
 
     const sub2Vis = clamp01((t - (switchT + 0.10)) / 0.22);
-    const sub2El = document.getElementById('s2-sub2');
+    const sub2El = document.getElementById('s3-sub2');
     sub2El.style.opacity = sub2Vis;
     sub2El.style.transform = `translateY(${32 * (1 - easeOut((t - switchT) / 0.28))}px)`;
 
@@ -728,71 +769,73 @@ window.setFrame = function(t) {
       card.style.transform = i === currentStage ? `scale(${0.96 + 0.05 * pop})` : 'scale(1)';
     }
     const trackP = currentStage < 0 ? 0 : clamp01((t - stageTimes[0]) / Math.max(0.4, stageTimes[4] - stageTimes[0]));
-    document.getElementById('s2-track-fill').style.height = `${Math.round(100 * easeInOut(trackP))}%`;
+    document.getElementById('s3-track-fill').style.height = `${Math.round(100 * easeInOut(trackP))}%`;
 
-  } else if (activeIdx === 3) {
-    // SCENE 3: Authentic Skillify Platform UI (Streaming, Protected Delivery, Progress)
-    sceneEls[3].style.opacity = '1';
+  } else if (activeIdx === 4) {
+    // SCENE 4: Authentic Skillify Platform UI (Streaming, Protected Delivery, Monotonic 100% Progress)
+    sceneEls[4].style.opacity = '1';
     const enterP = easeOutBack(localT / 0.30);
-    document.getElementById('s3-shell').style.transform = `translateY(${48 * (1 - enterP)}px) scale(${0.93 + 0.07 * enterP})`;
+    document.getElementById('s4-shell').style.transform = `translateY(${48 * (1 - enterP)}px) scale(${0.93 + 0.07 * enterP})`;
 
     const streamT = findWordStart(b.words, 'streaming', b.start + b.duration * 0.32);
     const protT = findWordStart(b.words, 'protected', b.start + b.duration * 0.56);
-    const progT = findWordStart(b.words, 'progress', b.start + b.duration * 0.78);
+    const progT = findWordStart(b.words, 'progress', b.start + b.duration * 0.76);
 
     const streamOn = t >= streamT;
     const protOn = t >= protT;
-    const progOn = t >= progT;
 
-    document.getElementById('s3-qpill').classList.toggle('live', streamOn);
-    document.getElementById('s3-qpill').textContent = streamOn ? '720p HD • STREAMING' : 'ADAPTIVE • AUTO';
+    document.getElementById('s4-qpill').classList.toggle('live', streamOn);
+    document.getElementById('s4-qpill').textContent = streamOn ? '720p HD • STREAMING' : 'ADAPTIVE • AUTO';
     document.getElementById('rt-360').classList.toggle('on', localT > 0.25);
     document.getElementById('rt-480').classList.toggle('on', localT > 0.55);
     document.getElementById('rt-720').classList.toggle('on', streamOn);
 
-    // Animated waveform bars inside Skillify Player
-    const waveBars = document.getElementById('s3-waves').children;
+    const waveBars = document.getElementById('s4-waves').children;
     for (let i = 0; i < waveBars.length; i++) {
       const amp = streamOn ? (28 + 54 * Math.abs(Math.sin(t * 5.2 + i * 0.65))) : (18 + 20 * Math.abs(Math.sin(t * 1.8 + i)));
       waveBars[i].style.height = `${Math.round(amp)}px`;
     }
 
-    // Milestone Row 0: Adaptive Streaming
     document.getElementById('mr-0').classList.toggle('verified', streamOn);
     document.getElementById('ms-0').textContent = streamOn ? 'TESTED ✓' : 'READY';
 
-    // Milestone Row 1: Protected Delivery
     document.getElementById('mr-1').classList.toggle('verified', protOn);
     document.getElementById('ms-1').textContent = protOn ? 'VERIFIED ✓' : 'LOCKED';
 
-    // Milestone Row 2: Course Progress Tracking (0% -> 100%)
-    const progP = progOn ? easeInOut((t - progT) / Math.max(0.55, b.end - progT - 0.15)) : clamp01(localT / Math.max(1.0, progT - b.start)) * 0.22;
-    const pct = Math.round(progP * 100);
-    document.getElementById('s3-prog').style.width = `${pct}%`;
+    // Monotonic progress bar: 0->14% leading up to 'progress', then smoothly 14%->100% finishing 0.45s before beat ends
+    let progP = 0;
+    if (t < progT) {
+      progP = 0.14 * clamp01(localT / Math.max(0.5, progT - b.start));
+    } else {
+      const finishT = Math.max(progT + 0.55, b.end - 0.45);
+      progP = 0.14 + 0.86 * easeInOut((t - progT) / (finishT - progT));
+    }
+    const pct = Math.min(100, Math.round(progP * 100));
+    document.getElementById('s4-prog').style.width = `${pct}%`;
     document.getElementById('mr-2').classList.toggle('verified', pct >= 90);
-    document.getElementById('ms-2').textContent = pct >= 99 ? '100% ✓' : `${pct}%`;
+    document.getElementById('ms-2').textContent = pct >= 100 ? '100% ✓' : `${pct}%`;
 
-    // Animated Blue Skillify Cursor moving from Play button -> Protected -> Progress
-    const cur = document.getElementById('s3-cursor');
+    // Cursor cleanly avoids covering badge text
+    const cur = document.getElementById('s4-cursor');
     const c1 = clamp01((t - b.start) / Math.max(0.4, streamT - b.start));
     const c2 = clamp01((t - streamT) / Math.max(0.4, protT - streamT));
     const c3 = clamp01((t - protT) / Math.max(0.4, progT - protT));
     let cx = 640 - 508 * easeInOut(c1);
     let cy = 190 + 88 * easeInOut(c1);
     if (t >= streamT) {
-      cx = 132 + 628 * easeInOut(c2);
-      cy = 278 + 342 * easeInOut(c2);
+      cx = 132 + 713 * easeInOut(c2);
+      cy = 278 + 357 * easeInOut(c2);
     }
     if (t >= protT) {
-      cx = 760 + 20 * easeInOut(c3);
-      cy = 620 + 105 * easeInOut(c3);
+      cx = 845 + 15 * easeInOut(c3);
+      cy = 635 + 100 * easeInOut(c3);
     }
     const clickDip = (Math.abs(t - streamT) < 0.10 || Math.abs(t - protT) < 0.10) ? 0.82 : 1.0;
     cur.style.left = `${cx}px`;
     cur.style.top = `${cy}px`;
     cur.style.transform = `scale(${clickDip})`;
 
-    const rip = document.getElementById('s3-ripple');
+    const rip = document.getElementById('s4-ripple');
     const ripP = clamp01((t - streamT) / 0.30);
     if (ripP > 0 && ripP < 1) {
       rip.style.opacity = (1 - ripP) * 0.85;
@@ -803,55 +846,59 @@ window.setFrame = function(t) {
       rip.style.opacity = '0';
     }
 
-  } else if (activeIdx === 4) {
-    // SCENE 4: For Learners (0.32s stock-first lead-in)
-    sceneEls[4].style.opacity = '1';
-    const leadT = b.start + 0.32;
-    const cP = easeOutBack((t - leadT) / 0.28);
-    const card = document.getElementById('s4-card');
-    card.style.opacity = clamp01((t - leadT) / 0.14);
-    card.style.transform = `translateY(${28 * (1 - cP)}px) scale(${0.93 + 0.07 * cP})`;
-
-    const pracT = Math.max(leadT + 0.25, findWordStart(b.words, 'practical', b.start + b.duration * 0.55));
-    document.getElementById('s4-pills').style.opacity = clamp01((t - pracT) / 0.20);
-
   } else if (activeIdx === 5) {
-    // SCENE 5: For Creators (0.32s stock-first lead-in)
+    // SCENE 5: For Learners (0.30s stock-first lead-in, pills visible immediately with card!)
     sceneEls[5].style.opacity = '1';
-    const leadT = b.start + 0.32;
-    const cP = easeOutBack((t - leadT) / 0.28);
+    const leadT = b.start + 0.30;
+    const cP = easeOutBack((t - leadT) / 0.26);
     const card = document.getElementById('s5-card');
     card.style.opacity = clamp01((t - leadT) / 0.14);
-    card.style.transform = `translateY(${28 * (1 - cP)}px) scale(${0.93 + 0.07 * cP})`;
+    card.style.transform = `translateY(${24 * (1 - cP)}px) scale(${0.93 + 0.07 * cP})`;
 
-    const shareT = Math.max(leadT + 0.25, findWordStart(b.words, 'share', b.start + b.duration * 0.45));
-    document.getElementById('s5-pills').style.opacity = clamp01((t - shareT) / 0.20);
+    const pracT = Math.max(leadT + 0.25, findWordStart(b.words, 'practical', b.start + b.duration * 0.52));
+    document.getElementById('s5-p0').classList.toggle('lit', t >= leadT + 0.20);
+    document.getElementById('s5-p1').classList.toggle('lit', t >= pracT);
+
+  } else if (activeIdx === 6) {
+    // SCENE 6: For Creators (0.30s stock-first lead-in, pills visible immediately with card!)
+    sceneEls[6].style.opacity = '1';
+    const leadT = b.start + 0.30;
+    const cP = easeOutBack((t - leadT) / 0.26);
+    const card = document.getElementById('s6-card');
+    card.style.opacity = clamp01((t - leadT) / 0.14);
+    card.style.transform = `translateY(${24 * (1 - cP)}px) scale(${0.93 + 0.07 * cP})`;
+
+    const shareT = Math.max(leadT + 0.20, findWordStart(b.words, 'share', b.start + b.duration * 0.42));
+    const techT = Math.max(shareT + 0.30, findWordStart(b.words, 'without', b.start + b.duration * 0.72));
+    document.getElementById('s6-p0').classList.toggle('lit', t >= leadT + 0.16);
+    document.getElementById('s6-p1').classList.toggle('lit', t >= shareT);
+    document.getElementById('s6-p2').classList.toggle('lit', t >= techT);
 
   } else {
-    // SCENE 6: Comeback Finale ("Skillify is just getting started." -> Logo Reveal + Learn. Grow. SUCCEED. + Follow @team_skillify)
-    sceneEls[6].style.opacity = '1';
+    // SCENE 7: Comeback Finale
+    sceneEls[7].style.opacity = '1';
     const learnT = findWordStart(b.words, 'learn', b.start + b.duration * 0.36);
 
     const sub1Vis = 1 - clamp01((t - (learnT - 0.18)) / 0.18);
-    const sub1El = document.getElementById('s6-sub1');
+    const sub1El = document.getElementById('s7-sub1');
     sub1El.style.opacity = sub1Vis;
     const s1Enter = easeOutBack(localT / 0.28);
     sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter}) translateY(${-28 * (1 - sub1Vis)}px)`;
-    document.getElementById('s6-underline').style.width = `${Math.round(62 * easeInOut((localT - 0.35) / 0.50))}%`;
+    document.getElementById('s7-underline').style.width = `${Math.round(520 * easeInOut((localT - 0.12) / 0.48))}px`;
 
     const finT = learnT - 0.05;
-    const finEl = document.getElementById('s6-finale');
+    const finEl = document.getElementById('s7-finale');
     finEl.style.opacity = clamp01((t - finT) / 0.18);
     const finLocal = Math.max(0, t - finT);
 
     const eCard = easeOutBack(finLocal / 0.34);
-    document.getElementById('s6-logo').style.transform = `translateY(${32 * (1 - eCard)}px) scale(${0.90 + 0.10 * eCard})`;
+    document.getElementById('s7-logo').style.transform = `translateY(${32 * (1 - eCard)}px) scale(${0.90 + 0.10 * eCard})`;
 
     const wipeP = easeInOut(finLocal / 0.38);
-    document.getElementById('s6-logo-img').style.clipPath = `inset(0 ${Math.round(84 * (1 - wipeP))}% 0 0)`;
+    document.getElementById('s7-logo-img').style.clipPath = `inset(0 ${Math.round(84 * (1 - wipeP))}% 0 0)`;
 
     const haloP = easeOut(finLocal / 0.55);
-    const haloEl = document.getElementById('s6-halo');
+    const haloEl = document.getElementById('s7-halo');
     haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.28 : 0));
     haloEl.style.transform = `scale(${0.76 + 0.34 * haloP})`;
 
@@ -868,18 +915,18 @@ window.setFrame = function(t) {
 
     const followT = findWordStart(b.words, 'follow', tSucceed + 0.45);
     const ctaP = easeOutBack((t - followT) / 0.32);
-    const ctaEl = document.getElementById('s6-cta');
+    const ctaEl = document.getElementById('s7-cta');
     ctaEl.style.opacity = clamp01((t - followT) / 0.18);
     ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP})`;
 
     const sheenP = clamp01((t - (followT + 0.25)) / 0.70);
-    document.getElementById('s6-sheen').style.left = `${-180 + 1140 * easeInOut(sheenP)}px`;
+    document.getElementById('s7-sheen').style.left = `${-180 + 1140 * easeInOut(sheenP)}px`;
   }
 
-  // Word-highlighted captions (hidden cleanly once closing Logo & CTA take over inside Scene 6)
+  // Word-highlighted captions (hidden once closing Logo & CTA take over inside Scene 7)
   const capZone = document.getElementById('caption-zone');
   const capBox = document.getElementById('caption-box');
-  const hideCaptions = (activeIdx === 6) && (t >= findWordStart(b.words, 'learn', b.start + b.duration * 0.36) - 0.12);
+  const hideCaptions = (activeIdx === 7) && (t >= findWordStart(b.words, 'learn', b.start + b.duration * 0.36) - 0.12);
   if (hideCaptions) {
     capZone.style.opacity = '0';
   } else {
