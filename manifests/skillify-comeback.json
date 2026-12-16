@@ -1,8 +1,8 @@
 {
   "id": "skillify-comeback",
   "project_folder": "Skillify Comeback",
-  "version_folder": "V2 (2026-12-16)",
-  "output_filename": "Skillify_Comeback_Were_Not_Gone_V2_9x16.mp4",
+  "version_folder": "V3 (2026-12-16)",
+  "output_filename": "Skillify_Comeback_Were_Not_Gone_V3_9x16.mp4",
   "title": "We're Not Gone. We're Building.",
   "template": "templates/comeback_scene.html",
   "custom_pipeline_mode": true,
