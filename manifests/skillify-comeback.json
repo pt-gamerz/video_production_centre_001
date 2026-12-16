@@ -1,0 +1,137 @@
+{
+  "id": "skillify-comeback",
+  "project_folder": "Skillify Comeback",
+  "version_folder": "V1 (2026-12-16)",
+  "output_filename": "Skillify_Comeback_Were_Not_Gone_V1_9x16.mp4",
+  "title": "We're Not Gone. We're Building.",
+  "template": "templates/comeback_scene.html",
+  "custom_pipeline_mode": true,
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "video_bitrate": "22M",
+  "min_duration_sec": 30.0,
+  "max_duration_sec": 40.0,
+  "exclude_stock_ids": [
+    "pexels:6803592",
+    "pexels:6913257",
+    "pexels:12893579",
+    "pexels:12908966",
+    "pexels:7989667"
+  ],
+  "brand": {
+    "primary_blue": "#2563EB",
+    "accent_cyan": "#38BDF8",
+    "dark_navy": "#020B1F",
+    "navy_surface": "#0B1733",
+    "text_white": "#F8FAFC",
+    "tagline": "Learn. Grow. SUCCEED.",
+    "cta_headline": "FOLLOW @team_skillify",
+    "cta_sub": "For What's Coming Next"
+  },
+  "drive_assets": {
+    "wordmark_id": "1dX2tOMFdhJ6wyUGmuvzwlVZ7I9WxhBuK",
+    "bgm_id": "1EnbCDayKv1r6lJuV_uezjVctNxonx3uN",
+    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx"
+  },
+  "voiceover": {
+    "provider": "elevenlabs_premade",
+    "allow_cloning": false,
+    "preferred_voices": ["Charlie", "Liam", "Adam", "Chris", "Will", "Brian"],
+    "speed": 1.07,
+    "beats": [
+      {
+        "id": "hook_comeback",
+        "scene": "hook_comeback",
+        "pause_after": 0.10,
+        "text": "We've been quiet. But we haven't been standing still.",
+        "stock_queries": [
+          "developer working laptop late night",
+          "focused person typing laptop dark room",
+          "programmer coding night desk"
+        ],
+        "camera_motion": "push_in_strong",
+        "color_grade": "moody"
+      },
+      {
+        "id": "why_building",
+        "scene": "why_building",
+        "pause_after": 0.10,
+        "text": "While things looked silent, we were building a better way to learn—beyond passively watching tutorials.",
+        "stock_queries": [
+          "tired student studying laptop desk",
+          "person overwhelmed watching laptop screen",
+          "student thinking desk notebook laptop"
+        ],
+        "camera_motion": "pull_back",
+        "color_grade": "moody"
+      },
+      {
+        "id": "philosophy_loop",
+        "scene": "philosophy_loop",
+        "pause_after": 0.12,
+        "text": "Real skill comes from one clear path: Learn, Practice, Build, Improve, Succeed."
+      },
+      {
+        "id": "milestone_streaming",
+        "scene": "milestone_streaming",
+        "pause_after": 0.12,
+        "text": "We built and tested smooth adaptive video streaming, protected lesson delivery, and course progress tracking."
+      },
+      {
+        "id": "for_learners",
+        "scene": "for_learners",
+        "pause_after": 0.08,
+        "text": "Built for learners chasing real, practical skills—",
+        "stock_queries": [
+          "happy student learning laptop modern desk",
+          "young developer smiling coding laptop",
+          "designer working laptop creative desk"
+        ],
+        "camera_motion": "push_in",
+        "color_grade": "warm"
+      },
+      {
+        "id": "for_creators",
+        "scene": "for_creators",
+        "pause_after": 0.14,
+        "text": "and creators ready to share their knowledge without technical hassle.",
+        "stock_queries": [
+          "content creator recording video microphone desk",
+          "online teacher speaking camera laptop",
+          "educator presenting workshop laptop"
+        ],
+        "camera_motion": "pull_back",
+        "color_grade": "warm"
+      },
+      {
+        "id": "comeback_finale",
+        "scene": "comeback_finale",
+        "pause_after": 0.90,
+        "text": "Skillify is just getting started. Learn. Grow. Succeed. Follow team skillify for what's coming next."
+      }
+    ]
+  },
+  "sfx_cues": [
+    {"beat_id": "hook_comeback", "at": "start", "offset": 0.02, "sfx": "impact", "volume": 0.68, "trim": 0.30},
+    {"beat_id": "hook_comeback", "word": "standing", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "why_building", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.34, "trim": 0.45},
+    {"beat_id": "why_building", "word": "passively", "offset": 0.0, "sfx": "pop", "volume": 0.65, "trim": 0.08},
+    {"beat_id": "philosophy_loop", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.48},
+    {"beat_id": "philosophy_loop", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.10},
+    {"beat_id": "philosophy_loop", "word": "succeed", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "milestone_streaming", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.48},
+    {"beat_id": "milestone_streaming", "word": "streaming", "offset": 0.0, "sfx": "click", "volume": 0.48, "trim": 0.35},
+    {"beat_id": "milestone_streaming", "word": "protected", "offset": 0.0, "sfx": "pop", "volume": 0.70, "trim": 0.08},
+    {"beat_id": "milestone_streaming", "word": "tracking", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.10},
+    {"beat_id": "for_learners", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.34, "trim": 0.45},
+    {"beat_id": "for_learners", "word": "learners", "offset": 0.0, "sfx": "pop", "volume": 0.65, "trim": 0.08},
+    {"beat_id": "for_creators", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.34, "trim": 0.45},
+    {"beat_id": "for_creators", "word": "creators", "offset": 0.0, "sfx": "pop", "volume": 0.65, "trim": 0.08},
+    {"beat_id": "comeback_finale", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.50},
+    {"beat_id": "comeback_finale", "word": "learn", "offset": -0.75, "sfx": "riser", "volume": 0.45, "trim": 0.90},
+    {"beat_id": "comeback_finale", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.10},
+    {"beat_id": "comeback_finale", "word": "follow", "offset": 0.0, "sfx": "pop", "volume": 0.75, "trim": 0.08}
+  ]
+}
