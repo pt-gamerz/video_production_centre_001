@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V3 Master
-- Verified brand logo & Editor Kit BGM + whoosh/click from private Drive 01_Assets_and_Brand
-- Smooth BGM ducking envelope + crisp modern pop/bloop SFX (no anime shine)
-- Pre-built ElevenLabs voiceover with word timestamps (NO voice cloning)
-- 4 unique unwatermarked Pexels/Pixabay clips trimmed past fade-in & padded (+0.5s) with eof_action=repeat
-- Playwright img.naturalWidth > 0 pre-render QA gate + FFmpeg 60fps composite & ffprobe QA
+Skillify Cloud Video Production Pipeline V4
+- Implements approved A (stronger hook camera motion), B (motion graphics), C (logo/CTA reveal)
+- Preserves V3_Master narration, storyline, audio mix, and 4 unique unwatermarked stock clips
 """
 
 import asyncio
@@ -359,7 +356,7 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
         (assets["whoosh"], max(0.0, beats[3]["start"] - 0.12), 0.34, 0.50),
         (assets["bloop"], find_word_start(beats[3]["words"], "doing", beats[3]["start"] + 1.2), 0.85, 0.10),
         (assets["pop"], beats[4]["start"] + 0.02, 0.70, 0.08),
-        (assets["click"], beats[4]["start"] + 0.55, 0.45, 0.35),
+        (assets["click"], beats[4]["start"] + 0.68 * (beats[4]["stock_window_start"] - beats[4]["start"]), 0.45, 0.35),
         (assets["bloop"], beats[5]["start"] + 0.04, 0.75, 0.10),
         (assets["pop"], find_word_start(beats[5]["words"], "follow", beats[5]["start"] + 1.0), 0.72, 0.08),
     ]
@@ -445,12 +442,26 @@ def main():
         attributions.append(meta)
         raw_dur = probe_duration(raw_p)
         skip_s = 0.65 if raw_dur > 2.5 else 0.0
-        # Pad +0.6s extra so overlay never runs out of frames before t1!
         clip_dur = max(0.6, (t1 - t0) + 0.60)
+
+        # A. Stronger Hook & B. Purposeful camera push-in / pull-back on stock clips
+        if slot_idx == 0:
+            # 1.00 -> 1.10 smooth camera push-in during opening hook
+            cam_vf = "scale='1080*(1+0.10*min(1,t/3.8))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+        elif slot_idx in (1, 4):
+            cam_vf = "scale='1080*(1+0.06*min(1,t/3.0))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+        else:
+            cam_vf = "scale='1080*(1.06-0.06*min(1,t/2.0))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+
+        vf = (
+            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+            f"fps=60,{cam_vf},eq=saturation=0.95:brightness=0.02:contrast=1.06,"
+            f"tpad=stop_mode=clone:stop_duration=1.0,format=yuv420p"
+        )
         run_cmd([
             "ffmpeg", "-y", "-stream_loop", "-1", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
             "-t", f"{clip_dur:.3f}",
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=60,eq=saturation=0.95:brightness=0.02:contrast=1.06,tpad=stop_mode=clone:stop_duration=1.0,format=yuv420p",
+            "-vf", vf,
             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
         ])
         norm_clips.append((t0, t1, norm_p))
