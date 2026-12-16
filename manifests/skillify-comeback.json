@@ -1,11 +1,13 @@
 {
   "id": "skillify-comeback",
   "project_folder": "Skillify Comeback",
-  "version_folder": "V3 (2026-12-16)",
-  "output_filename": "Skillify_Comeback_Were_Not_Gone_V3_9x16.mp4",
+  "version_folder": "V4 (2026-12-16)",
+  "output_filename": "Skillify_Comeback_Were_Not_Gone_V4_9x16.mp4",
   "title": "We're Not Gone. We're Building.",
   "template": "templates/comeback_scene.html",
   "custom_pipeline_mode": true,
+  "bgm_narration_vol": 0.095,
+  "bgm_outro_vol": 0.21,
   "aspect_ratio": "9:16",
   "width": 1080,
   "height": 1920,
@@ -41,7 +43,7 @@
     "provider": "elevenlabs_premade",
     "allow_cloning": false,
     "preferred_voices": ["Charlie", "Liam", "Adam", "Chris", "Will", "Brian"],
-    "speed": 1.10,
+    "speed": 1.12,
     "beats": [
       {
         "id": "hook_comeback",
@@ -136,6 +138,7 @@
     {"beat_id": "passive_trap", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
     {"beat_id": "passive_trap", "word": "passively", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
     {"beat_id": "philosophy_loop", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.48},
+    {"beat_id": "philosophy_loop", "word": "comes", "offset": -0.04, "sfx": "pop", "volume": 0.62, "trim": 0.08},
     {"beat_id": "philosophy_loop", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.10},
     {"beat_id": "philosophy_loop", "word": "succeed", "offset": 0.0, "sfx": "pop", "volume": 0.74, "trim": 0.08},
     {"beat_id": "milestone_streaming", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.48},
