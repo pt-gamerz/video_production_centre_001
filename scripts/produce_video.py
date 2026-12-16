@@ -391,17 +391,26 @@ def find_word_start(words: list[dict], needle: str, fallback: float) -> float:
 def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, work_dir: Path, manifest: dict | None = None) -> Path:
     total_dur = timeline["total_duration"]
     beats = timeline["beats"]
+    custom_mode = bool(manifest and manifest.get("custom_pipeline_mode", False))
+    last_words = beats[-1].get("words") or []
 
-    if manifest and manifest.get("sfx_cues"):
+    if custom_mode and last_words:
+        end_t = float(last_words[-1]["end"]) + 0.06
+    elif manifest and manifest.get("sfx_cues"):
         end_t = find_word_start(beats[-1]["words"], "learn", beats[-1]["start"])
     else:
         end_t = beats[-1]["start"]
 
+    bgm_vo = float((manifest or {}).get("bgm_narration_vol", 0.095 if custom_mode else 0.21))
+    bgm_out = float((manifest or {}).get("bgm_outro_vol", 0.21 if custom_mode else 0.27))
+    bgm_delta = max(0.0, bgm_out - bgm_vo)
+    fade_out_d = 0.45 if custom_mode else 0.80
+
     inputs = ["-i", str(assets["bgm"])]
     filters = [
         f"[0:a]atrim=0:{total_dur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"afade=t=in:st=0:d=0.30,afade=t=out:st={max(0, total_dur-0.8):.3f}:d=0.8,"
-        f"volume='if(lt(t,{end_t:.2f}),0.21,min(0.27,0.21+0.06*(t-{end_t:.2f})/0.5))':eval=frame[bgm]"
+        f"afade=t=in:st=0:d=0.30,afade=t=out:st={max(0, total_dur-fade_out_d):.3f}:d={fade_out_d:.2f},"
+        f"volume='if(lt(t,{end_t:.2f}),{bgm_vo:.3f},min({bgm_out:.3f},{bgm_vo:.3f}+{bgm_delta:.3f}*(t-{end_t:.2f})/0.45))':eval=frame[bgm]"
     ]
     mix_labels = ["[bgm]"]
 
