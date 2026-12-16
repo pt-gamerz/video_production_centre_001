@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
-<title>Skillify Motion Engine V4</title>
+<title>Skillify Motion Engine V4 Final</title>
 <style>
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
   @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
@@ -20,7 +20,6 @@
   .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
   .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; will-change: opacity, transform; }
 
-  /* Living Motion Background */
   .motion-bg-layer { position: absolute; inset: 0; background: #020B1F; overflow: hidden; }
   .orb { position: absolute; border-radius: 50%; will-change: transform; }
   .orb-1 {
@@ -50,7 +49,7 @@
     background: linear-gradient(180deg, rgba(2, 11, 31, 0.58) 0%, rgba(2, 11, 31, 0.14) 46%, rgba(2, 11, 31, 0.80) 100%);
   }
 
-  /* A. Stronger Opening Hook (0-4s) */
+  /* A. Opening Hook (0-4s) */
   .hook-wrap {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: flex-start; padding: 112px 60px 0 60px; gap: 20px;
@@ -85,11 +84,9 @@
     position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
     background: rgba(148, 163, 184, 0.22);
   }
-  .mini-bar-fill {
-    height: 100%; width: 0%; background: #EF4444;
-  }
+  .mini-bar-fill { height: 100%; width: 0%; background: #EF4444; }
 
-  /* Scene 1 & Scene 2: Pure Stock Clips + Animated Ring/Progress Badges */
+  /* Scene 1 & Scene 2 */
   .top-pill-wrap {
     position: absolute; top: 150px; left: 64px; right: 64px;
     display: flex; flex-direction: column; align-items: center; gap: 20px;
@@ -122,7 +119,7 @@
     box-shadow: 0 20px 60px rgba(220, 38, 38, 0.5); opacity: 0;
   }
 
-  /* B. Scene 3: Sophisticated Kinetic Typography ("Watching isn't learning" preserved verbatim!) */
+  /* B. Scene 3: Kinetic Typography */
   .s3-center {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 0 72px 140px 72px; text-align: center; gap: 36px;
@@ -141,7 +138,7 @@
     box-shadow: 0 0 24px rgba(56, 189, 248, 0.8);
   }
 
-  /* B. Scene 4: Upgraded Interactive Skillify UI + Projects Stock */
+  /* B. Scene 4: Interactive Skillify UI + Projects Stock */
   .s4-ui-wrap {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 110px 56px 380px 56px;
@@ -178,7 +175,7 @@
   .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .cat-card {
     padding: 18px; border-radius: 20px; background: #F1F5F9; border: 2px solid #E2E8F0;
-    display: flex; flex-direction: column; gap: 8px; transition: none;
+    display: flex; flex-direction: column; gap: 8px;
   }
   .cat-card.selected {
     background: #EFF6FF; border-color: #2563EB; box-shadow: 0 12px 28px rgba(37, 99, 235, 0.22);
@@ -213,7 +210,7 @@
     box-shadow: 0 24px 70px rgba(37, 99, 235, 0.65); opacity: 0;
   }
 
-  /* C. Improved Logo Reveal and CTA Animation */
+  /* C. Polished Logo Reveal & Centered Staggered Tagline & CTA */
   .s5-wrap {
     position: relative; z-index: 4; width: 100%; height: 100%;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -232,9 +229,9 @@
   .end-card-surface img { width: 420px; height: auto; display: block; }
   .end-tagline {
     font-size: 56px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.5px;
-    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    display: flex; gap: 16px; justify-content: center; flex-wrap: nowrap;
   }
-  .tag-word { display: inline-block; opacity: 0; }
+  .tag-word { display: inline-block; opacity: 0.16; }
   .tag-word.accent { color: #38BDF8; }
   .end-cta-box {
     position: relative; overflow: hidden;
@@ -250,7 +247,7 @@
   .end-cta-main { position: relative; z-index: 2; font-size: 38px; font-weight: 900; letter-spacing: 0.5px; color: #FFFFFF; }
   .end-cta-sub { position: relative; z-index: 2; font-size: 25px; font-weight: 600; color: #DBEAFE; }
 
-  /* Word-Synced Captions */
+  /* Captions */
   .caption-zone {
     position: absolute; left: 56px; right: 56px; bottom: 230px;
     display: flex; justify-content: center; align-items: center; min-height: 150px; z-index: 30;
@@ -280,7 +277,7 @@
     <div class="light-streak" id="bg-streak2"></div>
   </div>
 
-  <!-- SCENE 0: STRONGER OPENING HOOK (0-4s) -->
+  <!-- SCENE 0: HOOK -->
   <div id="scene-0" class="scene">
     <div class="stock-scrim"></div>
     <div class="hook-wrap">
@@ -304,7 +301,7 @@
     </div>
   </div>
 
-  <!-- SCENE 1: PAIN WATCHED (with animated circular time-ring) -->
+  <!-- SCENE 1: PAIN WATCHED -->
   <div id="scene-1" class="scene">
     <div class="stock-scrim"></div>
     <div class="top-pill-wrap">
@@ -333,7 +330,7 @@
     </div>
   </div>
 
-  <!-- SCENE 3: TRUTH TURN ("Watching isn't learning" preserved verbatim) -->
+  <!-- SCENE 3: TRUTH TURN -->
   <div id="scene-3" class="scene">
     <div class="s3-center">
       <div class="truth-line-wrap">
@@ -346,7 +343,7 @@
     </div>
   </div>
 
-  <!-- SCENE 4: UPGRADED INTERACTIVE SKILLIFY UI -> BUILDER STOCK -->
+  <!-- SCENE 4: INTERACTIVE SKILLIFY UI -> BUILDER STOCK -->
   <div id="scene-4" class="scene">
     <div class="s4-ui-wrap" id="s4-ui-wrap">
       <div class="skillify-shell" id="s4-shell">
@@ -393,7 +390,7 @@
     </div>
   </div>
 
-  <!-- SCENE 5: IMPROVED LOGO REVEAL & CTA ANIMATION -->
+  <!-- SCENE 5: POLISHED LOGO REVEAL & CTA -->
   <div id="scene-5" class="scene">
     <div class="s5-wrap">
       <div class="logo-reveal-stage">
@@ -478,7 +475,6 @@ window.setFrame = function(t) {
   s2.style.transform = 'rotate(11deg)';
 
   if (activeIdx === 0) {
-    // A. Stronger Opening Hook (0-4s): whip zoom-in, rapid counter, staggered cards + bars, spring zero stamp
     sceneEls[0].style.opacity = '1';
     const whip = easeOut(localT / 0.18);
     sceneEls[0].style.transform = `scale(${1.06 - 0.06 * whip})`;
@@ -490,13 +486,14 @@ window.setFrame = function(t) {
     document.getElementById('s0-num').textContent = Math.round(63 * countP);
     document.getElementById('s0-big').style.transform = `scale(${0.92 + 0.08 * easeOutBack(localT / 0.30)})`;
 
+    // Tighter stagger (0.04s, 0.10s, 0.16s) so all 3 tutorial cards land crisply inside 0.35s
     for (let i = 0; i < 3; i++) {
       const cardEl = document.getElementById('mt-' + i);
       const barEl = document.getElementById('mb-' + i);
-      const st = easeOut((localT - (0.12 + i * 0.14)) / 0.24);
+      const st = easeOut((localT - (0.04 + i * 0.06)) / 0.20);
       cardEl.style.opacity = st;
-      cardEl.style.transform = `translateX(${(1 - st) * (i % 2 === 0 ? -48 : 48)}px)`;
-      const barP = easeInOut((localT - (0.35 + i * 0.12)) / 0.55);
+      cardEl.style.transform = `translateX(${(1 - st) * (i % 2 === 0 ? -42 : 42)}px)`;
+      const barP = easeInOut((localT - (0.22 + i * 0.08)) / 0.50);
       barEl.style.width = `${Math.round(100 * barP)}%`;
     }
 
@@ -506,7 +503,6 @@ window.setFrame = function(t) {
     zEl.style.opacity = clamp01((t - zeroT) / 0.12);
     zEl.style.transform = `scale(${1.35 - 0.35 * zP}) rotate(-1.5deg)`;
 
-    // Dim stack slightly when "0 FINISHED" hits for visual focus
     const stackDim = clamp01((t - zeroT) / 0.20);
     document.getElementById('s0-stack').style.opacity = 1 - 0.25 * stackDim;
     document.getElementById('s0-stack').style.transform = `translateY(${-28 * easeInOut(p)}px) scale(${1 - 0.03 * stackDim})`;
@@ -532,7 +528,6 @@ window.setFrame = function(t) {
     fEl.style.opacity = clamp01((t - frozeT) / 0.12);
     fEl.style.transform = `scale(${1.22 - 0.22 * fP})`;
   } else if (activeIdx === 3) {
-    // B. Stronger Kinetic Typography ("Watching isn't learning" preserved verbatim)
     sceneEls[3].style.opacity = '1';
     const watchT = findWordStart(b.words, 'watching', b.start + 0.1);
     const doingT = findWordStart(b.words, 'doing', b.start + b.duration * 0.62);
@@ -553,19 +548,16 @@ window.setFrame = function(t) {
     const uP = easeInOut((t - (doingT + 0.14)) / 0.35);
     document.getElementById('s3-underline').style.width = `${Math.round(88 * uP)}%`;
   } else if (activeIdx === 4) {
-    // B. Natural UI Entrance, Sliding Tab Pill, Cursor Click Ripple & Projects Checkmark
     sceneEls[4].style.opacity = '1';
     const pracT = findWordStart(b.words, 'practice', b.start + b.duration * 0.35);
     const projT = findWordStart(b.words, 'projects', pracT + 0.5);
     const swStart = b.stock_window_start || projT;
     const inStock = (t >= swStart);
 
-    const uiFadeOut = inStock ? 0 : 1;
-    document.getElementById('s4-ui-wrap').style.opacity = uiFadeOut;
+    document.getElementById('s4-ui-wrap').style.opacity = inStock ? 0 : 1;
     const actEl = document.getElementById('s4-action');
     actEl.style.opacity = inStock ? 1 : 0;
 
-    // Stock establishes cleanly first (0.38s), then REAL PROJECTS + animated SVG checkmark stroke
     const wordEl = document.getElementById('s4-action-word');
     const textT = swStart + 0.38;
     const textP = easeOutBack((t - textT) / 0.24);
@@ -579,7 +571,6 @@ window.setFrame = function(t) {
     const shellEnter = easeOutBack(localT / 0.30);
     document.getElementById('s4-shell').style.transform = `translateY(${48 * (1 - shellEnter)}px) scale(${0.93 + 0.07 * shellEnter})`;
 
-    // Smooth sliding indicator across 3 tabs (0 -> 1 -> 2)
     let tabPos = 0;
     if (uiP < 0.33) tabPos = 0;
     else if (uiP < 0.66) tabPos = easeInOut((uiP - 0.33) / 0.16);
@@ -598,7 +589,6 @@ window.setFrame = function(t) {
     document.getElementById('s4-prog').style.width = `${pct}%`;
     document.getElementById('s4-pct').textContent = `${pct}%`;
 
-    // Cursor glides cleanly onto Step 2 -> Projects card with click ripple
     const curX = 240 + 440 * easeInOut(uiP);
     const curY = 270 + 230 * easeInOut(uiP);
     const clickDip = (uiP > 0.66 && uiP < 0.76) ? 0.84 : 1.0;
@@ -618,35 +608,34 @@ window.setFrame = function(t) {
       rip.style.opacity = '0';
     }
   } else {
-    // C. Improved Logo Reveal & CTA Animation
+    // C. Polished Logo Reveal (zero empty box!) & Centered Word-Synced Tagline & CTA
     sceneEls[5].style.opacity = '1';
-    const eCard = easeOutBack(localT / 0.36);
+    const eCard = easeOutBack(localT / 0.34);
     const cardEl = document.getElementById('s5-logo');
-    cardEl.style.opacity = clamp01(localT / 0.18);
-    cardEl.style.transform = `translateY(${36 * (1 - eCard)}px) scale(${0.88 + 0.12 * eCard})`;
+    cardEl.style.opacity = clamp01(localT / 0.12);
+    cardEl.style.transform = `translateY(${32 * (1 - eCard)}px) scale(${0.90 + 0.10 * eCard})`;
 
-    // Signature horizontal wipe reveal of the Skillify wordmark inside the card
-    const wipeP = easeInOut((localT - 0.10) / 0.42);
-    document.getElementById('s5-logo-img').style.clipPath = `inset(0 ${Math.round(100 * (1 - wipeP))}% 0 0)`;
+    // Start signature wipe immediately at localT=0 with 15% initial lead so box never looks empty
+    const wipeP = easeInOut(localT / 0.36);
+    document.getElementById('s5-logo-img').style.clipPath = `inset(0 ${Math.round(85 * (1 - wipeP))}% 0 0)`;
 
-    // Expanding subtle halo ring behind logo card
-    const haloP = easeOut((localT - 0.05) / 0.55);
+    const haloP = easeOut(localT / 0.55);
     const haloEl = document.getElementById('s5-halo');
     haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.75 + (haloP > 0.5 ? 0.25 : 0));
     haloEl.style.transform = `scale(${0.75 + 0.35 * haloP})`;
 
-    // Tagline words stagger in exact sync with "Learn.", "Grow.", "Succeed."
+    // Tagline stays dead-center from frame 1 (0.16 -> 1.0 pop per spoken word, zero left-hang!)
     const tLearn = findWordStart(b.words, 'learn', b.start + 0.05);
     const tGrow = findWordStart(b.words, 'grow', b.start + 0.55);
     const tSucceed = findWordStart(b.words, 'succeed', b.start + 1.05);
     [['tw-learn', tLearn], ['tw-grow', tGrow], ['tw-succeed', tSucceed]].forEach(([id, wt]) => {
       const wp = easeOutBack((t - wt) / 0.24);
+      const vis = clamp01((t - wt) / 0.12);
       const wEl = document.getElementById(id);
-      wEl.style.opacity = clamp01((t - wt) / 0.14);
-      wEl.style.transform = `translateY(${22 * (1 - wp)}px)`;
+      wEl.style.opacity = 0.18 + 0.82 * vis;
+      wEl.style.transform = `translateY(${14 * (1 - wp)}px) scale(${0.94 + 0.06 * wp})`;
     });
 
-    // Smooth CTA entrance + diagonal light sheen sweep
     const followT = findWordStart(b.words, 'follow', b.start + 1.65);
     const ctaP = easeOutBack((t - followT) / 0.32);
     const ctaEl = document.getElementById('s5-cta');
@@ -657,7 +646,6 @@ window.setFrame = function(t) {
     document.getElementById('s5-sheen').style.left = `${-180 + 1100 * easeInOut(sheenP)}px`;
   }
 
-  // Word-Synced Captions
   const capZone = document.getElementById('caption-zone');
   const capBox = document.getElementById('caption-box');
   if (activeIdx === 5) {
