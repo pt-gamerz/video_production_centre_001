@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V4+
+Skillify Cloud Video Production Pipeline V4+ (Strict Portrait & Zero-Stutter Stock Selection)
 - Preserves V4 watch-later-graveyard behavior cleanly
-- Supports custom_pipeline_mode (dynamic stock windows, camera motion, color grades, manifest sfx_cues, template selection, duration QA)
+- Supports custom_pipeline_mode (5+ dynamic stock windows, min_duration no-loop guard, true portrait aspect preference, fps>=23 guard, sfx_cues, template selection)
 """
 
 import asyncio
@@ -51,6 +51,19 @@ def probe_duration(media_path: Path) -> float:
         "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)
     ])
     return float(res.stdout.strip())
+
+
+def probe_video_fps(media_path: Path) -> float:
+    res = run_cmd([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=r_frame_rate",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)
+    ])
+    rate = res.stdout.strip()
+    if "/" in rate:
+        num, den = rate.split("/", 1)
+        return float(num) / max(1.0, float(den))
+    return float(rate or 0.0)
 
 
 def ensure_fonts():
@@ -133,10 +146,10 @@ def generate_sfx_bank(work_dir: Path) -> dict[str, Path]:
     impact, phase = [], 0.0
     for k in range(n_imp):
         u = k / n_imp
-        freq = 115.0 * math.exp(-2.8 * u) + 38.0
+        freq = 120.0 * math.exp(-2.8 * u) + 38.0
         phase += 2.0 * math.pi * freq / sr
-        env = min(1.0, u / 0.03) * math.exp(-6.5 * u)
-        impact.append(0.64 * env * (0.82 * math.sin(phase) + 0.18 * math.sin(2.0 * phase)))
+        env = min(1.0, u / 0.02) * math.exp(-6.2 * u)
+        impact.append(0.72 * env * (0.80 * math.sin(phase) + 0.20 * math.sin(2.0 * phase)))
     impact_p = work_dir / "sfx_impact.wav"
     write_wav_mono(impact_p, impact, sr)
 
@@ -144,12 +157,12 @@ def generate_sfx_bank(work_dir: Path) -> dict[str, Path]:
     riser, phase = [], 0.0
     for k in range(n_riser):
         u = k / n_riser
-        freq = 160.0 + 340.0 * (u ** 1.6)
+        freq = 220.0 + 440.0 * (u ** 1.55)
         phase += 2.0 * math.pi * freq / sr
-        fade_in = (u ** 1.4)
+        fade_in = (u ** 1.35)
         fade_out = 1.0 if u < 0.92 else max(0.0, (1.0 - u) / 0.08)
         env = fade_in * fade_out
-        riser.append(0.40 * env * (0.75 * math.sin(phase) + 0.25 * math.sin(2.0 * phase)))
+        riser.append(0.55 * env * (0.72 * math.sin(phase) + 0.28 * math.sin(2.0 * phase)))
     riser_p = work_dir / "sfx_riser.wav"
     write_wav_mono(riser_p, riser, sr)
 
@@ -276,17 +289,15 @@ def synthesize_edge_tts(beats: list[dict], out_dir: Path) -> tuple[list[dict], s
     return results, "edge-tts:en-US-AndrewNeural"
 
 
-def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
+def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set, min_duration: float = 5.0) -> dict:
     pexels_key = os.environ.get("PEXELS_API_KEY", "").strip()
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
 
     if pexels_key:
-        for orient in ("portrait", None):
+        for strict_portrait in (True, False):
             for q in queries:
                 try:
-                    params = {"query": q, "per_page": 15}
-                    if orient:
-                        params["orientation"] = orient
+                    params = {"query": q, "per_page": 20, "orientation": "portrait"}
                     r = requests.get(
                         "https://api.pexels.com/videos/search",
                         headers={"Authorization": pexels_key},
@@ -296,19 +307,29 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                     if r.status_code == 200:
                         for v in r.json().get("videos", []):
                             vid_key = f"pexels:{v.get('id')}"
-                            if vid_key in used_ids or (v.get("duration") or 0) < 3:
+                            if vid_key in used_ids or (v.get("duration") or 0) < min_duration:
                                 continue
-                            files = [
+                            candidates = [
                                 vf for vf in v.get("video_files", [])
                                 if vf.get("file_type") == "video/mp4"
-                                and ((vf.get("width") or 0) >= 720 or (vf.get("height") or 0) >= 720)
+                                and ((vf.get("width") or 0) >= 720 and (vf.get("height") or 0) >= 720)
                             ]
-                            if not files:
+                            if strict_portrait:
+                                candidates = [vf for vf in candidates if (vf.get("height") or 0) > (vf.get("width") or 0)]
+                            if not candidates:
                                 continue
-                            files.sort(key=lambda x: abs((x.get("width") or 0) - 1080))
-                            dl = requests.get(files[0]["link"], timeout=60)
+                            # Rank true portrait files closest to 1080x1920 highest
+                            candidates.sort(key=lambda x: (
+                                0 if (x.get("height") or 0) > (x.get("width") or 0) else 1,
+                                abs((x.get("width") or 0) - 1080) + abs((x.get("height") or 0) - 1920),
+                            ))
+                            chosen_f = candidates[0]
+                            dl = requests.get(chosen_f["link"], timeout=60)
                             if dl.status_code == 200 and len(dl.content) > 100_000:
                                 out_raw.write_bytes(dl.content)
+                                raw_fps = probe_video_fps(out_raw)
+                                if raw_fps < 23.0:
+                                    continue
                                 used_ids.add(vid_key)
                                 return {
                                     "provider": "Pexels",
@@ -317,19 +338,21 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                                     "creator": (v.get("user") or {}).get("name"),
                                     "license": "Pexels Free License (unwatermarked, commercial use permitted)",
                                     "query": q,
-                                    "orientation": orient or "any",
+                                    "source_dims": f"{chosen_f.get('width')}x{chosen_f.get('height')}",
+                                    "source_fps": round(raw_fps, 2),
+                                    "source_duration": v.get("duration"),
                                 }
                 except Exception as e:
-                    print(f"[stock] Pexels '{q}' ({orient}) failed: {e}", flush=True)
+                    print(f"[stock] Pexels '{q}' (portrait={strict_portrait}) failed: {e}", flush=True)
 
     if pixabay_key:
         for q in queries:
             try:
-                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 15}, timeout=20)
+                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 20}, timeout=20)
                 if r.status_code == 200:
                     for hit in r.json().get("hits", []):
                         vid_key = f"pixabay:{hit.get('id')}"
-                        if vid_key in used_ids or (hit.get("duration") or 0) < 3:
+                        if vid_key in used_ids or (hit.get("duration") or 0) < min_duration:
                             continue
                         vids = hit.get("videos") or {}
                         chosen = vids.get("large") or vids.get("medium")
@@ -337,6 +360,9 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                             dl = requests.get(chosen["url"], timeout=60)
                             if dl.status_code == 200 and len(dl.content) > 100_000:
                                 out_raw.write_bytes(dl.content)
+                                raw_fps = probe_video_fps(out_raw)
+                                if raw_fps < 23.0:
+                                    continue
                                 used_ids.add(vid_key)
                                 return {
                                     "provider": "Pixabay",
@@ -345,6 +371,8 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                                     "creator": hit.get("user"),
                                     "license": "Pixabay Content License (unwatermarked, commercial use permitted)",
                                     "query": q,
+                                    "source_fps": round(raw_fps, 2),
+                                    "source_duration": hit.get("duration"),
                                 }
             except Exception as e:
                 print(f"[stock] Pixabay '{q}' failed: {e}", flush=True)
@@ -509,12 +537,13 @@ def main():
     for slot_idx, t0, t1, queries, cam_mode, grade_mode in stock_windows:
         raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
         norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
-        meta = fetch_stock_clip(queries, raw_p, used_ids)
+        needed_dur = (t1 - t0) + 1.5
+        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(5.0, needed_dur))
         meta["beat_index"] = slot_idx
         meta["window"] = [round(t0, 3), round(t1, 3)]
         attributions.append(meta)
         raw_dur = probe_duration(raw_p)
-        skip_s = 0.65 if raw_dur > 2.5 else 0.0
+        skip_s = 0.65 if raw_dur > (t1 - t0) + 1.1 else 0.0
         clip_dur = max(0.6, (t1 - t0) + 0.60)
 
         if cam_mode == "push_in_strong":
@@ -531,13 +560,13 @@ def main():
             f"tpad=stop_mode=clone:stop_duration=1.0,format=yuv420p"
         )
         run_cmd([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
+            "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
             "-t", f"{clip_dur:.3f}",
             "-vf", vf,
             "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
         ])
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} (skip={skip_s}s, pad_dur={clip_dur:.2f}s)", flush=True)
+        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} ({meta.get('source_dims', '')}, {meta.get('source_fps')}fps, dur={raw_dur:.1f}s)", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
