@@ -1,8 +1,8 @@
 {
   "id": "skillify-comeback",
   "project_folder": "Skillify Comeback",
-  "version_folder": "V4 (2026-12-16)",
-  "output_filename": "Skillify_Comeback_Were_Not_Gone_V4_9x16.mp4",
+  "version_folder": "V5 (2026-12-17)",
+  "output_filename": "Skillify_Comeback_Were_Not_Gone_V5_9x16.mp4",
   "title": "We're Not Gone. We're Building.",
   "template": "templates/comeback_scene.html",
   "custom_pipeline_mode": true,
@@ -37,7 +37,12 @@
   "drive_assets": {
     "wordmark_id": "1dX2tOMFdhJ6wyUGmuvzwlVZ7I9WxhBuK",
     "bgm_id": "1EnbCDayKv1r6lJuV_uezjVctNxonx3uN",
-    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx"
+    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx",
+    "extra_drive_files": {
+      "screen_1.webp": "1Tpb7akbdFdBo86eCSZm04RmtgjqvWUof",
+      "screen_2.webp": "1zUuBvMQ9jaD75eisY2mS84i0wNMFMhoz",
+      "screen_5.webp": "1EZUXFlf7Ta5jZ1SQkDx1tB91tufnD7pQ"
+    }
   },
   "voiceover": {
     "provider": "elevenlabs_premade",
@@ -100,27 +105,13 @@
         "id": "for_learners",
         "scene": "for_learners",
         "pause_after": 0.06,
-        "text": "Built for learners chasing real, practical skills—",
-        "stock_queries": [
-          "happy student learning laptop modern desk",
-          "young developer smiling coding laptop",
-          "student writing notebook laptop"
-        ],
-        "camera_motion": "push_in",
-        "color_grade": "warm"
+        "text": "Built for learners chasing real, practical skills—"
       },
       {
         "id": "for_creators",
         "scene": "for_creators",
         "pause_after": 0.12,
-        "text": "and creators ready to share their knowledge without technical hassle.",
-        "stock_queries": [
-          "educator speaking camera studio",
-          "young man talking microphone podcast desk",
-          "person teaching online laptop camera"
-        ],
-        "camera_motion": "pull_back",
-        "color_grade": "warm"
+        "text": "and creators ready to share their knowledge without technical hassle."
       },
       {
         "id": "comeback_finale",
@@ -147,8 +138,10 @@
     {"beat_id": "milestone_streaming", "word": "tracking", "offset": 0.0, "sfx": "bloop", "volume": 0.82, "trim": 0.10},
     {"beat_id": "for_learners", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
     {"beat_id": "for_learners", "word": "learners", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "for_learners", "word": "practical", "offset": 0.0, "sfx": "click", "volume": 0.48, "trim": 0.32},
     {"beat_id": "for_creators", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
     {"beat_id": "for_creators", "word": "creators", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "for_creators", "word": "share", "offset": 0.0, "sfx": "click", "volume": 0.48, "trim": 0.32},
     {"beat_id": "comeback_finale", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.50},
     {"beat_id": "comeback_finale", "word": "learn", "offset": -0.82, "sfx": "riser", "volume": 0.62, "trim": 0.90},
     {"beat_id": "comeback_finale", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.84, "trim": 0.10},
