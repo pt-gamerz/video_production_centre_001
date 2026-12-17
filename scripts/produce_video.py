@@ -3,6 +3,7 @@
 Skillify Cloud Video Production Pipeline V4+ (Strict Portrait & Zero-Stutter Stock Selection)
 - Preserves V4 watch-later-graveyard behavior cleanly
 - Supports custom_pipeline_mode (5+ dynamic stock windows, min_duration no-loop guard, true portrait aspect preference, fps>=23 guard, sfx_cues, template selection)
+- Supports extra_drive_files inside drive_assets for verified screenshot/brand overlays
 """
 
 import asyncio
@@ -180,6 +181,11 @@ def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
     download_drive_file(token, assets_cfg["wordmark_id"], logo_path)
     download_drive_file(token, assets_cfg["bgm_id"], bgm_path)
     download_drive_file(token, assets_cfg["sfx_zip_id"], sfx_zip)
+
+    for fname, fid in (assets_cfg.get("extra_drive_files") or {}).items():
+        dst_p = work_dir / fname
+        download_drive_file(token, fid, dst_p)
+        print(f"[assets] Downloaded {fname} ({dst_p.stat().st_size} bytes)", flush=True)
 
     with zipfile.ZipFile(sfx_zip, "r") as z:
         z.extractall(work_dir)
