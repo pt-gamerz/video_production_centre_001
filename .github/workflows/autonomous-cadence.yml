@@ -1,0 +1,106 @@
+name: Autonomous 5-Day Skillify Cadence
+
+on:
+  schedule:
+    # Daily check at 10:00 AM IST (04:30 UTC); executes only on every 5th day after 2026-12-20
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      manifest_override:
+        description: "Optional manifest path override (e.g., manifests/skillify-comeback.json)"
+        required: false
+        default: ""
+      force_run:
+        description: "Force run even on non-cycle days (false/true)"
+        required: false
+        default: "false"
+
+jobs:
+  cadence-check-and-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine 5-day alternating cadence slot
+        id: cycle
+        shell: python
+        run: |
+          from datetime import datetime, timedelta, timezone, date
+          import os, pathlib
+
+          ist = timezone(timedelta(hours=5, minutes=30))
+          today = datetime.now(ist).date()
+          anchor = date(2026, 12, 20)
+          delta = (today - anchor).days
+          override = "${{ github.event.inputs.manifest_override }}".strip()
+          force = "${{ github.event.inputs.force_run }}".strip().lower() == "true"
+
+          is_due = force or (delta > 0 and delta % 5 == 0)
+          cycle_day = max(5, delta if delta > 0 else 5)
+          is_long = (cycle_day % 10) == 0
+          fmt = "long" if is_long else "short"
+
+          manifest = override
+          if not manifest:
+              exact_candidate = pathlib.Path(f"manifests/day-{cycle_day:02d}-{fmt}.json")
+              if exact_candidate.exists():
+                  manifest = str(exact_candidate)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"today={today.isoformat()}\n")
+              out.write(f"cycle_day={cycle_day}\n")
+              out.write(f"format={fmt}\n")
+              out.write(f"is_due={'true' if is_due else 'false'}\n")
+              out.write(f"manifest={manifest}\n")
+          print(f"[cycle] IST={today} delta={delta} due={is_due} format={fmt} manifest={manifest}")
+
+      - name: Set up Python & Playwright (when due and manifest staged)
+        if: steps.cycle.outputs.is_due == 'true' && steps.cycle.outputs.manifest != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install runtime dependencies
+        if: steps.cycle.outputs.is_due == 'true' && steps.cycle.outputs.manifest != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          pip install requests playwright edge-tts
+          playwright install chromium --with-deps
+
+      - name: Capture fresh Option B Skillify app screens (if SKILLIFY_APP_URL configured)
+        if: steps.cycle.outputs.is_due == 'true' && steps.cycle.outputs.manifest != ''
+        env:
+          SKILLIFY_APP_URL: ${{ secrets.SKILLIFY_APP_URL }}
+          SKILLIFY_DEMO_EMAIL: ${{ secrets.SKILLIFY_DEMO_EMAIL }}
+          SKILLIFY_DEMO_PASSWORD: ${{ secrets.SKILLIFY_DEMO_PASSWORD }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          python scripts/capture_app_screens.py
+
+      - name: Render scheduled video & custom thumbnail
+        if: steps.cycle.outputs.is_due == 'true' && steps.cycle.outputs.manifest != ''
+        env:
+          ELEVEN_LABS_API: ${{ secrets.ELEVEN_LABS_API }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          python scripts/produce_video.py "${{ steps.cycle.outputs.manifest }}"
+
+      - name: Upload video to Google Drive 03_Ready_for_Review (triggers Zapier Review Email)
+        if: steps.cycle.outputs.is_due == 'true' && steps.cycle.outputs.manifest != ''
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          python scripts/upload_gdrive.py "${{ steps.cycle.outputs.manifest }}"
