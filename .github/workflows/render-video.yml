@@ -39,7 +39,18 @@ jobs:
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
         run: |
-          python scripts/produce_video.py "${{ inputs.manifest }}"
+          mkdir -p output
+          set -o pipefail
+          python -u scripts/produce_video.py "${{ inputs.manifest }}" 2>&1 | tee output/runner_tail.log
+
+      - name: Upload failure telemetry on error
+        if: failure()
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+        run: |
+          python scripts/upload_gdrive.py --debug "${{ inputs.manifest }}" || true
 
       - name: Upload to Google Drive (03_Ready_for_Review)
         env:
@@ -58,4 +69,5 @@ jobs:
             output/*.mp4
             output/*.png
             output/*.json
+            output/*.log
           retention-days: 14
