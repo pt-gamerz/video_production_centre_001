@@ -11,7 +11,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -30,7 +30,7 @@ jobs:
           pip install requests playwright edge-tts
           playwright install chromium --with-deps
 
-      - name: Produce 9:16 60fps video and run QA
+      - name: Produce video and run QA
         env:
           ELEVEN_LABS_API: ${{ secrets.ELEVEN_LABS_API }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
@@ -56,5 +56,6 @@ jobs:
           name: skillify-video-output
           path: |
             output/*.mp4
+            output/*.png
             output/*.json
           retention-days: 14
