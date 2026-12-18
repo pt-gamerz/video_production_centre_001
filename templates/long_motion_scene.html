@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080" />
+  <title>Skillify Long-Form Documentary Engine (16:9)</title>
+  <style>
+    @font-face { font-family: "Poppins"; font-weight: 500; src: url("/assets/fonts/Poppins-Medium.ttf") format("truetype"); }
+    @font-face { font-family: "Poppins"; font-weight: 600; src: url("/assets/fonts/Poppins-SemiBold.ttf") format("truetype"); }
+    @font-face { font-family: "Poppins"; font-weight: 700; src: url("/assets/fonts/Poppins-Bold.ttf") format("truetype"); }
+    @font-face { font-family: "Poppins"; font-weight: 800; src: url("/assets/fonts/Poppins-ExtraBold.ttf") format("truetype"); }
+    @font-face { font-family: "Poppins"; font-weight: 900; src: url("/assets/fonts/Poppins-Black.ttf") format("truetype"); }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      font-family: "Poppins", system-ui, sans-serif;
+      background: #020B1F; color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.transparent-bg { background: transparent !important; }
+
+    /* Seamless 12.0s periodic living motion background */
+    #living-bg {
+      position: absolute; inset: 0; overflow: hidden; z-index: 0;
+      background: radial-gradient(circle at 20% 25%, #0C255A 0%, #051332 48%, #020B1F 100%);
+    }
+    .bg-orb { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+    .bg-orb.a { width: 780px; height: 780px; background: rgba(37, 99, 235, 0.28); left: -120px; top: -180px; }
+    .bg-orb.b { width: 680px; height: 680px; background: rgba(56, 189, 248, 0.16); right: -100px; bottom: -180px; }
+    .bg-orb.c { width: 520px; height: 520px; background: rgba(37, 99, 235, 0.14); left: 720px; top: 320px; }
+    .bg-grid {
+      position: absolute; inset: -140px;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+      background-size: 96px 96px;
+      will-change: transform;
+    }
+    .bg-beam {
+      position: absolute; width: 2400px; height: 2px; left: -240px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.34), transparent);
+      transform: rotate(-11deg); opacity: 0.5;
+    }
+    .bg-particles { position: absolute; inset: 0; pointer-events: none; }
+    .pt {
+      position: absolute; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.7);
+    }
+
+    /* Safe stage keeping bottom 210px clear for captions */
+    #stage {
+      position: absolute; left: 0; top: 0; width: 1920px; height: 870px;
+      z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 36px 96px 20px 96px;
+    }
+
+    .eyebrow {
+      font-size: 18px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
+      color: #38BDF8; padding: 9px 22px; border-radius: 999px;
+      background: rgba(37, 99, 235, 0.16); border: 1.5px solid rgba(56, 189, 248, 0.38);
+      margin-bottom: 24px;
+    }
+    .hero-xl {
+      font-size: 74px; font-weight: 900; line-height: 1.08; text-align: center;
+      letter-spacing: -0.025em; max-width: 1520px;
+      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+    .hero-lg {
+      font-size: 62px; font-weight: 900; line-height: 1.12; text-align: center;
+      letter-spacing: -0.02em; max-width: 1480px;
+    }
+    .sub-lead {
+      font-size: 27px; font-weight: 600; color: #CBD5E1; text-align: center;
+      max-width: 1200px; line-height: 1.42; margin-top: 20px;
+    }
+    .blue-pill {
+      display: inline-block; background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #FFFFFF; padding: 6px 24px; border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45);
+    }
+    .cyan-text { color: #38BDF8; }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(11, 23, 51, 0.90), rgba(5, 13, 34, 0.92));
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      border-radius: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      padding: 36px 42px;
+    }
+
+    /* Separate Strike Object (Rule 15) */
+    .strike-wrap { position: relative; display: inline-block; }
+    .strike-bar {
+      position: absolute; left: -3%; top: 52%; height: 9px; border-radius: 999px;
+      background: linear-gradient(90deg, #EF4444, #F87171);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.85);
+      transform: translateY(-50%) rotate(-1.4deg);
+      width: 0%; opacity: 0;
+    }
+
+    /* Matrices & Cards */
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; width: 1460px; margin-top: 24px; }
+    .col-card {
+      border-radius: 24px; padding: 34px 36px; display: flex; flex-direction: column; gap: 18px;
+      background: rgba(11, 23, 51, 0.84); border: 1.5px solid rgba(148, 163, 184, 0.22);
+    }
+    .col-card.active-blue {
+      background: linear-gradient(160deg, rgba(37, 99, 235, 0.25), rgba(11, 23, 51, 0.95));
+      border: 2px solid #2563EB; box-shadow: 0 0 42px rgba(37, 99, 235, 0.34);
+    }
+    .col-head { font-size: 28px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
+    .row-item {
+      padding: 16px 20px; border-radius: 14px; font-size: 23px; font-weight: 600;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; gap: 14px; color: #E2E8F0;
+    }
+    .row-item.lit {
+      background: rgba(37, 99, 235, 0.26); border-color: rgba(56, 189, 248, 0.55); color: #FFFFFF;
+    }
+
+    /* 5-Stage Orbital Cycle */
+    .loop-row { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 30px; }
+    .loop-node {
+      width: 245px; padding: 26px 20px; border-radius: 22px; text-align: center;
+      background: rgba(11, 23, 51, 0.88); border: 2px solid rgba(56, 189, 248, 0.22);
+    }
+    .loop-node.lit {
+      background: linear-gradient(180deg, rgba(37, 99, 235, 0.42), rgba(11, 23, 51, 0.96));
+      border-color: #38BDF8; box-shadow: 0 0 40px rgba(37, 99, 235, 0.58);
+      transform: translateY(-10px) scale(1.04);
+    }
+    .loop-num { font-size: 16px; font-weight: 800; color: #38BDF8; letter-spacing: 0.16em; }
+    .loop-name { font-size: 32px; font-weight: 900; color: #FFFFFF; margin-top: 6px; }
+    .loop-desc { font-size: 17px; font-weight: 500; color: #CBD5E1; margin-top: 8px; line-height: 1.35; }
+    .loop-arrow { font-size: 34px; font-weight: 900; color: #38BDF8; opacity: 0.75; }
+
+    /* Authentic Prototype UI Stage + Non-Overlapping Top Bar */
+    .ui-topbar {
+      width: 1420px; display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .ui-topbar .eyebrow { margin-bottom: 0; }
+    .ui-disclaimer-pill {
+      padding: 10px 20px; border-radius: 12px;
+      background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: #E2E8F0; font-size: 15px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .ui-frame {
+      width: 1420px; height: 640px; border-radius: 24px; overflow: hidden;
+      border: 2.5px solid rgba(56, 189, 248, 0.42);
+      background: #07142E; position: relative;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.70), 0 0 50px rgba(37, 99, 235, 0.25);
+    }
+    .ui-blur { filter: blur(1.6px) saturate(1.06); will-change: transform; }
+
+    /* Subtle clean halo pad so blue wordmark reads cleanly over dark navy */
+    .wordmark-plate {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 16px 38px; border-radius: 24px;
+      background: rgba(248, 250, 252, 0.94);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 18px 50px rgba(37, 99, 235, 0.35), 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Animated Skillify Cursor */
+    #cursor-svg {
+      position: absolute; width: 44px; height: 44px; z-index: 50; pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Stock HUD overlay */
+    #hud-card {
+      position: absolute; top: 38px; left: 52px; z-index: 20;
+      padding: 18px 28px; border-radius: 18px;
+      background: rgba(2, 11, 31, 0.84); border: 1.5px solid rgba(56, 189, 248, 0.36);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+    .hud-ey { font-size: 14px; font-weight: 800; letter-spacing: 0.20em; color: #38BDF8; text-transform: uppercase; }
+    .hud-ti { font-size: 28px; font-weight: 800; color: #FFFFFF; margin-top: 3px; }
+
+    /* Bottom Caption Strip (1920x220 at y=860) */
+    #caption-layer {
+      position: absolute; left: 0; top: 860px; width: 1920px; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 60; padding: 0 140px;
+    }
+    .cap-pill {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 6px 12px; max-width: 1460px;
+      padding: 18px 34px; border-radius: 22px;
+      background: rgba(2, 11, 31, 0.86);
+      border: 1.5px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.58);
+    }
+    .cap-word {
+      font-size: 40px; font-weight: 800; line-height: 1.25; color: #F8FAFC;
+      padding: 3px 10px; border-radius: 12px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    .cap-word.active {
+      background: #2563EB; color: #FFFFFF;
+      box-shadow: 0 0 24px rgba(37, 99, 235, 0.78);
+    }
+    .cap-word.past { color: #E2E8F0; }
+  </style>
+</head>
+<body>
+  <div id="living-bg">
+    <div class="bg-orb a" id="orbA"></div>
+    <div class="bg-orb b" id="orbB"></div>
+    <div class="bg-orb c" id="orbC"></div>
+    <div class="bg-grid" id="bgGrid"></div>
+    <div class="bg-beam" style="top:240px;"></div>
+    <div class="bg-beam" style="top:690px; transform:rotate(-8deg);"></div>
+    <div class="bg-particles" id="particles"></div>
+  </div>
+
+  <div id="stage"></div>
+  <div id="hud-card" style="display:none;"><div class="hud-ey" id="hudEy"></div><div class="hud-ti" id="hudTi"></div></div>
+  <div id="caption-layer" style="display:none;"></div>
+
+  <!-- Clean inline vector blue cursor -->
+  <svg id="cursor-svg" viewBox="0 0 32 32" style="display:none;">
+    <path d="M5 3L26 15.5L16.2 18.2L12.2 27.5L5 3Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg>
+
+  <script>
+    const P_CYCLE = 12.0;
+    const pts = [];
+    const pWrap = document.getElementById("particles");
+    for (let i = 0; i < 24; i++) {
+      const el = document.createElement("div");
+      el.className = "pt";
+      const sz = 4 + (i % 4) * 2.5;
+      el.style.width = sz + "px";
+      el.style.height = sz + "px";
+      const x0 = ((i * 197) % 1840) + 40;
+      const y0 = ((i * 131) % 980) + 40;
+      pWrap.appendChild(el);
+      pts.push({ el, x0, y0, r: 16 + (i % 5) * 9, phase: (i / 24) * Math.PI * 2 });
+    }
+
+    function updateBg(globalSec) {
+      const u = ((globalSec % P_CYCLE) / P_CYCLE) * Math.PI * 2;
+      document.getElementById("orbA").style.transform = `translate(${Math.sin(u) * 55}px, ${Math.cos(u) * 35}px)`;
+      document.getElementById("orbB").style.transform = `translate(${-Math.cos(u) * 65}px, ${Math.sin(u) * 40}px)`;
+      document.getElementById("orbC").style.transform = `translate(${Math.sin(u * 2) * 30}px, ${Math.cos(u * 2) * 25}px)`;
+      document.getElementById("bgGrid").style.transform = `translate(${(Math.sin(u) * 28).toFixed(2)}px, ${(Math.cos(u) * 18).toFixed(2)}px)`;
+      for (const p of pts) {
+        const dx = Math.cos(u + p.phase) * p.r;
+        const dy = Math.sin(u + p.phase) * p.r;
+        p.el.style.left = (p.x0 + dx) + "px";
+        p.el.style.top = (p.y0 + dy) + "px";
+        p.el.style.opacity = (0.28 + 0.32 * (0.5 + 0.5 * Math.sin(u * 2 + p.phase))).toFixed(2);
+      }
+    }
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function easeOut(x) { const c = clamp01(x); return 1 - Math.pow(1 - c, 3); }
+    function findWordRel(words, needle, fallback) {
+      const clean = needle.toLowerCase();
+      for (const w of words || []) {
+        const norm = (w.word || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (norm.includes(clean)) return w.rel_start;
+      }
+      return fallback;
+    }
+
+    let CFG = { mode: "bg", scene: "", start_sec: 0, duration: 10, words: [], assets: {}, brand: {} };
+
+    function buildSceneDom(cfg) {
+      const st = document.getElementById("stage");
+      const sc = cfg.scene || "";
+      const a = cfg.assets || {};
+      const brand = cfg.brand || {};
+      st.innerHTML = "";
+
+      if (sc === "thumbnail") {
+        st.innerHTML = `
+          <div style="width:1760px;height:940px;display:grid;grid-template-columns:1.08fr 0.92fr;gap:48px;align-items:center;padding:30px 40px;">
+            <div>
+              <div class="eyebrow" style="font-size:21px;display:inline-block;">SKILLIFY • PRACTICAL LEARNING</div>
+              <div style="font-size:88px;font-weight:900;line-height:1.02;letter-spacing:-0.03em;margin-top:16px;">
+                HOW EFFECTIVE<br/><span class="blue-pill" style="margin-top:10px;">SKILL LEARNING</span><br/>CHANGES YOUR LIFE
+              </div>
+              <div style="font-size:32px;font-weight:700;color:#38BDF8;margin-top:28px;">Stop Passive Watching → Build Real Proof</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:24px;">
+              <div class="ui-frame" style="width:760px;height:465px;">
+                <img src="${a.screen_5 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;"/>
+                <div style="position:absolute;bottom:14px;right:14px;padding:7px 14px;border-radius:10px;background:rgba(2,11,31,0.88);border:1px solid rgba(56,189,248,0.45);font-size:14px;font-weight:700;color:#E2E8F0;">Preview Prototype</div>
+              </div>
+              <div class="wordmark-plate" style="padding:12px 30px;">
+                <img src="${a.wordmark || ''}" style="height:56px;width:auto;"/>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "hook_open") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">THE LEARNING PARADOX</div>
+          <div id="scTi" class="hero-xl">
+            Hours Of Watching.<br/><span class="blue-pill" style="margin-top:12px;">Zero Momentum</span> On Day One.
+          </div>
+          <div id="hkCard" class="glass-card" style="width:1280px;margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:34px;">
+            <div>
+              <div style="font-size:18px;font-weight:800;color:#94A3B8;letter-spacing:0.14em;">WATCHING PASSIVELY</div>
+              <div id="hkHrs" style="font-size:52px;font-weight:900;color:#FFFFFF;margin-top:8px;">0+ Hours Viewed</div>
+              <div style="height:14px;background:rgba(255,255,255,0.1);border-radius:999px;margin-top:14px;overflow:hidden;">
+                <div id="hkBar" style="height:100%;width:0%;background:linear-gradient(90deg,#64748B,#94A3B8);border-radius:999px;"></div>
+              </div>
+            </div>
+            <div style="border-left:1.5px solid rgba(56,189,248,0.22);padding-left:34px;">
+              <div style="font-size:18px;font-weight:800;color:#38BDF8;letter-spacing:0.14em;">WHEN OPENING A BLANK PROJECT</div>
+              <div id="hkState" style="font-size:52px;font-weight:900;color:#FFFFFF;margin-top:8px;">Waiting To Start...</div>
+              <div style="font-size:22px;font-weight:600;color:#CBD5E1;margin-top:12px;">Notes full. Confidence empty.</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "illusion_cut") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">REALITY CHECK</div>
+          <div id="scTi" class="hero-xl">
+            <span class="strike-wrap">PASSIVE CONSUMPTION<div id="ilStrike" class="strike-bar"></div></span>
+          </div>
+          <div id="ilSub" class="hero-lg" style="margin-top:24px;"><span class="blue-pill">≠ REAL SKILL BUILDING</span></div>
+          <div id="ilRow" style="display:flex;gap:22px;margin-top:42px;">
+            ${["Confidence", "Career Leverage", "Independence", "Freedom"].map(t => `
+              <div class="glass-card" style="padding:20px 30px;font-size:26px;font-weight:800;color:#FFFFFF;border-color:#2563EB;">
+                <span class="cyan-text">◆</span> &nbsp;${t}
+              </div>`).join("")}
+          </div>`;
+        return;
+      }
+
+      if (sc === "ch2_title" || sc === "ch3_title") {
+        const isCh2 = sc === "ch2_title";
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">${isCh2 ? "CHAPTER 02 • THE MENTAL TRAP" : "CHAPTER 03 • WHY SKILLS COMPOUND"}</div>
+          <div id="scTi" class="hero-xl">${isCh2 ? 'The <span class="blue-pill">Illusion</span> Of Competence' : 'How Learning One Skill <span class="blue-pill">Unlocks Everything</span>'}</div>
+          <div id="scLead" class="sub-lead">${isCh2 ? "Why recognizing concepts on screen tricks your brain into thinking you already mastered them." : "A practical skill is never just one line on a resume—it rewires how fast you solve every future problem."}</div>`;
+        return;
+      }
+
+      if (sc === "recognition_matrix") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">SIDE-BY-SIDE COMPARISON</div>
+          <div id="scTi" class="hero-lg">Comfort vs. <span class="blue-pill">Capability</span></div>
+          <div class="split-2">
+            <div id="rmLeft" class="col-card">
+              <div class="col-head" style="color:#F87171;">✕ Passive Learning</div>
+              <div class="row-item">Nodding along to polished videos</div>
+              <div class="row-item">Saving playlists you rarely revisit</div>
+              <div class="row-item">Optimizing to avoid feeling confused</div>
+            </div>
+            <div id="rmRight" class="col-card">
+              <div class="col-head" style="color:#38BDF8;">✓ Effective Skill Building</div>
+              <div class="row-item rm-row">Testing recall before you feel ready</div>
+              <div class="row-item rm-row">Spotting gaps through real mistakes</div>
+              <div class="row-item rm-row">Building lasting muscle memory</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "leverage_compound") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">THE COMPOUND EFFECT OF MASTERY</div>
+          <div id="scTi" class="hero-lg">Skill Leverage <span class="blue-pill">Compounds</span> Over Time</div>
+          <div class="glass-card" style="width:1380px;height:470px;margin-top:26px;padding:30px 44px;position:relative;">
+            <svg width="1290" height="390" viewBox="0 0 1290 390">
+              <line x1="60" y1="330" x2="1230" y2="330" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
+              <line x1="60" y1="40" x2="60" y2="330" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
+              <text x="1150" y="362" fill="#94A3B8" font-family="Poppins" font-size="16" font-weight="700">TIME</text>
+              <text x="78" y="54" fill="#94A3B8" font-family="Poppins" font-size="16" font-weight="700">CAREER LEVERAGE</text>
+              <path d="M 70 305 Q 450 280 1210 260" fill="none" stroke="#64748B" stroke-width="5" stroke-dasharray="12 10"/>
+              <path id="lvGlow" d="M 70 305 C 320 295, 560 245, 760 155 C 930 78, 1080 56, 1210 46" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-dasharray="1350" stroke-dashoffset="1350"/>
+              <path id="lvLine" d="M 70 305 C 320 295, 560 245, 760 155 C 930 78, 1080 56, 1210 46" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-dasharray="1350" stroke-dashoffset="1350"/>
+              <circle id="lvPt1" cx="460" cy="259" r="9" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" opacity="0"/>
+              <circle id="lvPt2" cx="760" cy="155" r="10" fill="#2563EB" stroke="#FFFFFF" stroke-width="3" opacity="0"/>
+              <circle id="lvPt3" cx="1050" cy="63" r="11" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" opacity="0"/>
+              <text x="860" y="242" fill="#94A3B8" font-family="Poppins" font-size="22" font-weight="700">Scattered Tutorials</text>
+              <text x="150" y="112" fill="#38BDF8" font-family="Poppins" font-size="27" font-weight="800">Structured Skill Loop</text>
+              <text x="150" y="144" fill="#CBD5E1" font-family="Poppins" font-size="20" font-weight="600">Each real skill unlocks your 2nd &amp; 3rd skills faster</text>
+            </svg>
+          </div>`;
+        return;
+      }
+
+      if (sc === "ch4_loop_intro") {
+        const names = ["LEARN", "PRACTICE", "BUILD", "IMPROVE", "SUCCEED"];
+        const descs = ["One intent per lesson", "Apply within 15 min", "Ship real output", "Fix with feedback", "Earn real leverage"];
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">CHAPTER 04 • THE PRACTICAL SYSTEM</div>
+          <div id="scTi" class="hero-lg">The <span class="blue-pill">5-Stage</span> Mastery Loop</div>
+          <div class="loop-row">
+            ${names.map((n, i) => `
+              ${i > 0 ? '<div class="loop-arrow">→</div>' : ''}
+              <div id="lpNode${i}" class="loop-node">
+                <div class="loop-num">STAGE 0${i + 1}</div>
+                <div class="loop-name">${n}</div>
+                <div class="loop-desc">${descs[i]}</div>
+              </div>`).join("")}
+          </div>`;
+        return;
+      }
+
+      if (sc === "immediate_practice") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">STAGE 02 • THE 24-HOUR LOCK-IN RULE</div>
+          <div id="scTi" class="hero-lg">Immediate Practice <span class="blue-pill">Anchors</span> Memory</div>
+          <div class="split-2">
+            <div class="col-card">
+              <div class="col-head" style="color:#94A3B8;">Binge Watching Only</div>
+              <div class="row-item">Lesson 1 → Lesson 2 → Lesson 5 back-to-back</div>
+              <div class="row-item" style="color:#F87171;">High dopamine tonight — fades rapidly by morning</div>
+            </div>
+            <div id="ipRight" class="col-card active-blue">
+              <div class="col-head" style="color:#38BDF8;">8-Min Learn + 12-Min Drill</div>
+              <div class="row-item lit">Watch ONE core mechanism cleanly</div>
+              <div class="row-item lit">Pause &amp; recreate immediately with your own hands</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "ch5_build_cards") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">CHAPTER 05 • WHERE REAL GROWTH HAPPENS</div>
+          <div id="scTi" class="hero-lg">The <span class="blue-pill">Build &amp; Improve</span> Flywheel</div>
+          <div class="split-2">
+            <div id="c5B" class="col-card active-blue">
+              <div class="col-head" style="color:#38BDF8;">03 • BUILD REAL PROJECTS</div>
+              <div class="row-item lit">Step outside sanitized tutorial instructions</div>
+              <div class="row-item lit">Handle real messy edge cases yourself</div>
+              <div class="row-item lit">Finish tangible proof you can show</div>
+            </div>
+            <div id="c5I" class="col-card active-blue">
+              <div class="col-head" style="color:#38BDF8;">04 • IMPROVE WITH FEEDBACK</div>
+              <div class="row-item lit">Version 1 is raw clay, not final identity</div>
+              <div class="row-item lit">Seek direct, honest critique early</div>
+              <div class="row-item lit">Refine the weakest link in Version 2</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "imperfection_rule") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">THE GOLDEN MINDSET SHIFT</div>
+          <div id="scTi" class="hero-xl">
+            PERFECTION <span class="strike-wrap">ON DAY ONE<div id="impStrike" class="strike-bar"></div></span>
+          </div>
+          <div id="impSub" class="hero-lg" style="margin-top:26px;">
+            <span class="blue-pill">10 HONEST ITERATIONS</span> ALWAYS WIN
+          </div>`;
+        return;
+      }
+
+      if (sc === "ch6_succeed_dual") {
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">CHAPTER 06 • STAGE 05: SUCCEED</div>
+          <div id="scTi" class="hero-lg">Built For <span class="blue-pill">Learners</span> &amp; <span class="blue-pill">Creators</span></div>
+          <div class="split-2">
+            <div class="col-card active-blue">
+              <div class="col-head" style="color:#38BDF8;">PATH A • FOR LEARNERS</div>
+              <div class="row-item lit">Replace forgotten theory with real capability</div>
+              <div class="row-item lit">Bring demonstrable proof into interviews &amp; projects</div>
+            </div>
+            <div id="c6R" class="col-card active-blue">
+              <div class="col-head" style="color:#38BDF8;">PATH B • FOR CREATORS</div>
+              <div class="row-item lit">Turn hard-earned mastery into clear courses</div>
+              <div class="row-item lit">Teach practical outcomes &amp; earn from expertise</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "ui_disclaimer_player") {
+        st.innerHTML = `
+          <div class="ui-topbar" id="uiTop">
+            <div class="eyebrow">CHAPTER 07 • SKILLIFY PROTOTYPE TOUR</div>
+            <div class="ui-disclaimer-pill">Preview prototype UI • Placeholder sample data — designs may evolve before launch</div>
+          </div>
+          <div id="scTi" class="hero-lg" style="font-size:44px;margin-bottom:16px;">Structured Lessons &amp; <span class="blue-pill">100% Progress Tracking</span></div>
+          <div id="uiBox1" class="ui-frame" style="height:600px;">
+            <img id="uiImg5" src="${a.screen_5 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;"/>
+          </div>`;
+        return;
+      }
+
+      if (sc === "ui_catalog_creator") {
+        st.innerHTML = `
+          <div class="ui-topbar" id="uiTop">
+            <div class="eyebrow">PRACTICAL TRACKS &amp; CREATOR STUDIO</div>
+            <div class="ui-disclaimer-pill">Preview prototype UI • Placeholder sample data — designs may evolve before launch</div>
+          </div>
+          <div id="uiGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;width:1420px;">
+            <div id="uiLeftCard" class="ui-frame" style="width:100%;height:610px;">
+              <img id="uiImg2" src="${a.screen_2 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;object-position:50% 0%;"/>
+            </div>
+            <div id="uiRightCard" class="ui-frame" style="width:100%;height:610px;">
+              <img id="uiImg1" src="${a.screen_1 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;object-position:50% 54%;"/>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "checklist_3step") {
+        const items = [
+          "01 • Pick ONE meaningful skill &amp; close the extra 20 tabs",
+          "02 • Practice within 15 minutes of every single lesson",
+          "03 • Run the loop: Learn → Practice → Build → Improve → Succeed"
+        ];
+        st.innerHTML = `
+          <div id="scEy" class="eyebrow">YOUR NEXT 30 DAYS</div>
+          <div id="scTi" class="hero-lg">The <span class="blue-pill">3-Step</span> Daily Reset</div>
+          <div class="glass-card" style="width:1280px;margin-top:26px;display:flex;flex-direction:column;gap:20px;">
+            ${items.map((txt, idx) => `
+              <div id="ckItem${idx}" class="row-item">
+                <span id="ckBox${idx}" style="color:#38BDF8;font-weight:900;">☐</span> ${txt}
+              </div>`).join("")}
+          </div>`;
+        return;
+      }
+
+      if (sc === "final_outro") {
+        const waitlist = brand.waitlist_url || "https://forms.gle/ChULvYW7LUECCuLo6";
+        st.innerHTML = `
+          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px;">
+            <div id="outLogoWrap" class="wordmark-plate">
+              <img id="outLogo" src="${a.wordmark || ''}" style="height:102px;width:auto;"/>
+            </div>
+            <div id="outTag" class="hero-xl" style="font-size:66px;">Learn. Grow. <span class="blue-pill">SUCCEED.</span></div>
+            <div id="outCta" class="glass-card" style="padding:26px 46px;border-color:#2563EB;">
+              <div style="font-size:28px;font-weight:800;color:#FFFFFF;">Join The Official Waitlist: <span class="cyan-text">${waitlist}</span></div>
+              <div style="font-size:22px;font-weight:600;color:#CBD5E1;margin-top:8px;">Link in Description &amp; Pinned Comment &nbsp;•&nbsp; Follow <span style="color:#38BDF8;font-weight:800;">@team_skillify</span></div>
+            </div>
+          </div>`;
+      }
+    }
+
+    window.initConfig = function(cfg) {
+      CFG = cfg;
+      const transparentModes = ["hud", "caption"];
+      document.body.classList.toggle("transparent-bg", transparentModes.includes(cfg.mode));
+      document.getElementById("living-bg").style.display = transparentModes.includes(cfg.mode) ? "none" : "block";
+      const stageEl = document.getElementById("stage");
+      const showStage = (cfg.mode === "motion" || cfg.mode === "ui" || cfg.mode === "thumbnail");
+      stageEl.style.display = showStage ? "flex" : "none";
+      stageEl.style.height = cfg.mode === "thumbnail" ? "1080px" : "870px";
+      document.getElementById("hud-card").style.display = cfg.mode === "hud" ? "block" : "none";
+      document.getElementById("caption-layer").style.display = cfg.mode === "caption" ? "flex" : "none";
+      document.getElementById("cursor-svg").style.display = "none";
+
+      if (cfg.mode === "hud") {
+        document.getElementById("hudEy").textContent = cfg.hud_eyebrow || "SKILLIFY";
+        document.getElementById("hudTi").textContent = cfg.hud_title || "";
+      }
+      if (showStage) {
+        buildSceneDom(cfg);
+      } else {
+        stageEl.innerHTML = "";
+      }
+    };
+
+    window.setCaptionWords = function(chunkWords, activeIdx) {
+      const layer = document.getElementById("caption-layer");
+      if (!chunkWords || chunkWords.length === 0) {
+        layer.innerHTML = "";
+        return;
+      }
+      const html = chunkWords.map((w, idx) => {
+        const cls = idx === activeIdx ? "cap-word active" : (idx < activeIdx ? "cap-word past" : "cap-word");
+        return `<span class="${cls}">${w.replace(/</g, "&lt;")}</span>`;
+      }).join("");
+      layer.innerHTML = `<div class="cap-pill">${html}</div>`;
+    };
+
+    window.setSceneFrame = function(localT) {
+      if (CFG.mode === "bg") {
+        updateBg(localT);
+        return;
+      }
+      if (CFG.mode !== "motion" && CFG.mode !== "ui" && CFG.mode !== "thumbnail") return;
+
+      updateBg((CFG.start_sec || 0) + localT);
+      const cur = document.getElementById("cursor-svg");
+      const sc = CFG.scene;
+      const d = CFG.duration || 10;
+      const words = CFG.words || [];
+      cur.style.display = "none";
+
+      if (sc === "thumbnail") return;
+
+      if (sc === "hook_open") {
+        const p1 = easeOut(localT / 0.55);
+        const p2 = easeOut((localT - findWordRel(words, "watch", 3.5)) / 0.65);
+        const p3 = easeOut((localT - findWordRel(words, "quiet", Math.max(8, d * 0.65))) / 0.70);
+        document.getElementById("scEy").style.opacity = p1;
+        const ti = document.getElementById("scTi");
+        ti.style.opacity = p1;
+        ti.style.transform = `translateY(${((1 - p1) * 28).toFixed(1)}px)`;
+        document.getElementById("hkCard").style.opacity = easeOut(localT - 0.8);
+        document.getElementById("hkHrs").textContent = `${Math.round(p2 * 40)}+ Hours Viewed`;
+        document.getElementById("hkBar").style.width = `${(p2 * 86).toFixed(1)}%`;
+        const stEl = document.getElementById("hkState");
+        stEl.style.color = p3 > 0.5 ? "#F87171" : "#FFFFFF";
+        stEl.textContent = p3 > 0.4 ? "Complete Freeze" : "Waiting To Start...";
+        return;
+      }
+
+      if (sc === "illusion_cut") {
+        const cleanReveal = easeOut(localT / 0.5);
+        const cutT = findWordRel(words, "passive", 0.55) + 0.55;
+        const cutP = easeOut((localT - cutT) / 0.45);
+        const badgeT = findWordRel(words, "confidence", d * 0.48);
+        const bP = easeOut((localT - badgeT) / 0.55);
+        document.getElementById("scEy").style.opacity = cleanReveal;
+        document.getElementById("scTi").style.opacity = cleanReveal;
+        const bar = document.getElementById("ilStrike");
+        bar.style.opacity = cutP > 0 ? "1" : "0";
+        bar.style.width = `${(cutP * 106).toFixed(1)}%`;
+        document.getElementById("ilSub").style.opacity = easeOut((localT - cutT - 0.15) / 0.45);
+        const row = document.getElementById("ilRow");
+        row.style.opacity = bP;
+        row.style.transform = `translateY(${((1 - bP) * 20).toFixed(1)}px)`;
+        return;
+      }
+
+      if (sc === "ch2_title" || sc === "ch3_title") {
+        const p = easeOut(localT / 0.6);
+        const c2 = easeOut((localT - 1.8) / 0.6);
+        document.getElementById("scEy").style.opacity = p;
+        const ti = document.getElementById("scTi");
+        ti.style.opacity = p;
+        ti.style.transform = `translateY(${((1 - p) * 24).toFixed(1)}px)`;
+        const lead = document.getElementById("scLead");
+        lead.style.opacity = c2;
+        lead.style.transform = `translateY(${((1 - c2) * 18).toFixed(1)}px)`;
+        return;
+      }
+
+      if (sc === "recognition_matrix") {
+        const p = easeOut(localT / 0.5);
+        const litT = findWordRel(words, "effective", d * 0.48);
+        const rLit = localT >= litT;
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        document.getElementById("rmLeft").style.opacity = rLit ? "0.58" : "1";
+        document.getElementById("rmRight").classList.toggle("active-blue", rLit);
+        document.querySelectorAll(".rm-row").forEach(el => el.classList.toggle("lit", rLit));
+        return;
+      }
+
+      if (sc === "leverage_compound") {
+        const p = easeOut(localT / 0.55);
+        const drawP = clamp01((localT - 0.8) / Math.max(4.0, d * 0.55));
+        const glowEl = document.getElementById("lvGlow");
+        const lineEl = document.getElementById("lvLine");
+        const pathLen = glowEl.getTotalLength ? glowEl.getTotalLength() : 1220;
+        const off = ((1 - drawP) * pathLen).toFixed(1);
+        glowEl.setAttribute("stroke-dasharray", pathLen.toFixed(1));
+        lineEl.setAttribute("stroke-dasharray", pathLen.toFixed(1));
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        glowEl.setAttribute("stroke-dashoffset", off);
+        lineEl.setAttribute("stroke-dashoffset", off);
+        document.getElementById("lvPt1").setAttribute("opacity", drawP > 0.32 ? "1" : "0");
+        document.getElementById("lvPt2").setAttribute("opacity", drawP > 0.58 ? "1" : "0");
+        document.getElementById("lvPt3").setAttribute("opacity", drawP > 0.82 ? "1" : "0");
+        return;
+      }
+
+      if (sc === "ch4_loop_intro") {
+        const p = easeOut(localT / 0.5);
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        const times = [
+          findWordRel(words, "learn", 4.0),
+          findWordRel(words, "practice", 5.2),
+          findWordRel(words, "build", 6.2),
+          findWordRel(words, "improve", 7.2),
+          findWordRel(words, "succeed", 8.2),
+        ];
+        times.forEach((tMark, i) => {
+          document.getElementById(`lpNode${i}`).classList.toggle("lit", localT >= tMark);
+        });
+        return;
+      }
+
+      if (sc === "immediate_practice") {
+        const p = easeOut(localT / 0.55);
+        const lockT = findWordRel(words, "instead", d * 0.48);
+        const lockP = easeOut((localT - lockT) / 0.8);
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        document.getElementById("ipRight").style.opacity = (0.45 + 0.55 * lockP).toFixed(3);
+        return;
+      }
+
+      if (sc === "ch5_build_cards") {
+        const p = easeOut(localT / 0.55);
+        const pB = easeOut((localT - 1.5) / 0.55);
+        const pI = easeOut((localT - 3.5) / 0.55);
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        const bEl = document.getElementById("c5B");
+        bEl.style.opacity = pB;
+        bEl.style.transform = `translateY(${((1 - pB) * 24).toFixed(1)}px)`;
+        const iEl = document.getElementById("c5I");
+        iEl.style.opacity = pI;
+        iEl.style.transform = `translateY(${((1 - pI) * 24).toFixed(1)}px)`;
+        return;
+      }
+
+      if (sc === "imperfection_rule") {
+        const p = easeOut(localT / 0.5);
+        const cutT = findWordRel(words, "myth", 2.4) + 0.25;
+        const cutP = easeOut((localT - cutT) / 0.45);
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        const bar = document.getElementById("impStrike");
+        bar.style.opacity = cutP > 0 ? "1" : "0";
+        bar.style.width = `${(cutP * 106).toFixed(1)}%`;
+        document.getElementById("impSub").style.opacity = easeOut((localT - cutT - 0.15) / 0.5);
+        return;
+      }
+
+      if (sc === "ch6_succeed_dual") {
+        const p = easeOut(localT / 0.55);
+        const pR = easeOut((localT - 3.2) / 0.65);
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        document.getElementById("c6R").style.opacity = (0.45 + 0.55 * pR).toFixed(3);
+        return;
+      }
+
+      if (sc === "ui_disclaimer_player") {
+        const p = easeOut(localT / 0.6);
+        const pan = clamp01((localT - 2.0) / Math.max(4.0, d - 3.0));
+        const tx = -pan * 170;
+        const ty = -pan * 85;
+        const scale = 1.04 + 0.15 * Math.sin(pan * Math.PI);
+        document.getElementById("uiTop").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        const box = document.getElementById("uiBox1");
+        box.style.opacity = p;
+        document.getElementById("uiImg5").style.transform = `scale(${scale.toFixed(3)}) translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
+        cur.style.display = "block";
+        cur.style.left = (960 + 260 * Math.sin(pan * Math.PI * 1.4)) + "px";
+        cur.style.top = (450 - 100 * Math.cos(pan * Math.PI)) + "px";
+        return;
+      }
+
+      if (sc === "ui_catalog_creator") {
+        const p = easeOut(localT / 0.55);
+        const rightFocus = localT >= findWordRel(words, "creators", d * 0.45);
+        const scrollLeft = clamp01(localT / (d * 0.48)) * 42;
+        const scrollRight = 54 + clamp01((localT - d * 0.40) / (d * 0.55)) * 24;
+        document.getElementById("uiTop").style.opacity = p;
+        document.getElementById("uiGrid").style.opacity = p;
+        const lCard = document.getElementById("uiLeftCard");
+        const rCard = document.getElementById("uiRightCard");
+        lCard.style.borderColor = !rightFocus ? "#38BDF8" : "rgba(56,189,248,0.28)";
+        lCard.style.boxShadow = !rightFocus ? "0 0 46px rgba(37,99,235,0.5)" : "none";
+        rCard.style.borderColor = rightFocus ? "#38BDF8" : "rgba(56,189,248,0.28)";
+        rCard.style.boxShadow = rightFocus ? "0 0 46px rgba(37,99,235,0.5)" : "none";
+        document.getElementById("uiImg2").style.objectPosition = `50% ${scrollLeft.toFixed(1)}%`;
+        document.getElementById("uiImg1").style.objectPosition = `50% ${scrollRight.toFixed(1)}%`;
+        cur.style.display = "block";
+        cur.style.left = rightFocus ? "1280px" : "790px";
+        cur.style.top = rightFocus ? "560px" : "460px";
+        return;
+      }
+
+      if (sc === "checklist_3step") {
+        const p = easeOut(localT / 0.5);
+        const marks = [
+          localT >= findWordRel(words, "one", 2.0),
+          localT >= findWordRel(words, "two", 6.5),
+          localT >= findWordRel(words, "three", 11.5),
+        ];
+        document.getElementById("scEy").style.opacity = p;
+        document.getElementById("scTi").style.opacity = p;
+        marks.forEach((lit, idx) => {
+          document.getElementById(`ckItem${idx}`).classList.toggle("lit", lit);
+          document.getElementById(`ckBox${idx}`).textContent = lit ? "☑" : "☐";
+        });
+        cur.style.display = "block";
+        cur.style.left = "354px";
+        cur.style.top = marks[2] ? "606px" : (marks[1] ? "511px" : "416px");
+        return;
+      }
+
+      if (sc === "final_outro") {
+        const pLogo = easeOut((localT - 1.5) / 0.8);
+        const pCta = easeOut((localT - findWordRel(words, "waitlist", d * 0.40)) / 0.75);
+        const lw = document.getElementById("outLogoWrap");
+        lw.style.opacity = pLogo;
+        lw.style.transform = `scale(${(0.92 + 0.08 * pLogo).toFixed(3)})`;
+        document.getElementById("outTag").style.opacity = pLogo;
+        const cta = document.getElementById("outCta");
+        cta.style.opacity = pCta;
+        cta.style.transform = `translateY(${((1 - pCta) * 20).toFixed(1)}px)`;
+      }
+    };
+  </script>
+</body>
+</html>
