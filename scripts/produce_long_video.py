@@ -561,6 +561,7 @@ def render_bg_chunk_worker(args: tuple) -> tuple[int, str]:
     chunk_idx, port, template_url, start_f, end_f, out_path_str, width, height, fps = args
     n_frames = end_f - start_f
     out_path = Path(out_path_str)
+    log_p = out_path.with_suffix(".ffmpeg.log")
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=CHROMIUM_ARGS)
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
@@ -573,15 +574,17 @@ def render_bg_chunk_worker(args: tuple) -> tuple[int, str]:
             "-vframes", str(n_frames), "-c:v", "libx264", "-preset", "ultrafast", "-crf", "11",
             "-g", "15", "-pix_fmt", "yuv420p", "-r", str(fps), str(out_path),
         ]
-        ff = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        for f_idx in range(start_f, end_f):
-            page.evaluate("t => window.setSceneFrame(t)", f_idx / fps)
-            res = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": 95, "optimizeForSpeed": True, "fromSurface": True})
-            ff.stdin.write(base64.b64decode(res["data"]))
-        ff.stdin.close()
-        _, err = ff.communicate()
-        if ff.returncode != 0:
-            raise RuntimeError(f"BG chunk {chunk_idx} failed: {err.decode(errors='ignore')[-800:]}")
+        with open(log_p, "wb") as lf:
+            ff = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=lf)
+            for f_idx in range(start_f, end_f):
+                page.evaluate("t => window.setSceneFrame(t)", f_idx / fps)
+                res = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": 95, "optimizeForSpeed": True, "fromSurface": True})
+                ff.stdin.write(base64.b64decode(res["data"]))
+            ff.stdin.close()
+            ret = ff.wait()
+        if ret != 0:
+            raise RuntimeError(f"BG chunk {chunk_idx} failed ({ret}): {log_p.read_text(errors='ignore')[-800:]}")
+        log_p.unlink(missing_ok=True)
         browser.close()
     return chunk_idx, str(out_path)
 
