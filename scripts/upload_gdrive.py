@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 import requests
 
+FACTORY_ROOT_ID = "1aUVM0yK03g-aPwl0iNSuTama8M_4LszJ"
 REVIEW_ROOT_ID = "1U0MxR6wzglQ5G_LTiPLY2D3LzaeTHPOe"
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT / "output"
@@ -59,6 +60,9 @@ def upload_file(access_token: str, local_path: Path, folder_id: str) -> dict:
     mime_type, _ = mimetypes.guess_type(str(local_path))
     mime_type = mime_type or "application/octet-stream"
     file_size = local_path.stat().st_size
+    if file_size == 0:
+        local_path.write_text("(empty log)\n", encoding="utf-8")
+        file_size = local_path.stat().st_size
     metadata = {"name": local_path.name, "parents": [folder_id]}
 
     init = requests.post(
@@ -116,16 +120,28 @@ def main():
         print("[gdrive] Skipping CI upload: GDRIVE_REFRESH_TOKEN not configured.")
         return
 
-    manifest_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "manifests" / "watch-later-graveyard.json"
+    args = sys.argv[1:]
+    debug_mode = "--debug" in args
+    pos_args = [a for a in args if not a.startswith("--")]
+    manifest_path = Path(pos_args[0]) if pos_args else ROOT / "manifests" / "watch-later-graveyard.json"
     if not manifest_path.is_absolute():
         manifest_path = ROOT / manifest_path
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    token = get_access_token(cid, csec, rtok)
+
+    if debug_mode:
+        log_dir_id = get_or_create_folder(token, "04_Pipeline_Logs", FACTORY_ROOT_ID)
+        for fname in ["debug_status.json", "error_trace.json", "runner_tail.log"]:
+            p = OUTPUT_DIR / fname
+            if p.exists():
+                res = upload_file(token, p, log_dir_id)
+                print(f"[gdrive-debug] Uploaded {fname} -> id={res.get('id')}", flush=True)
+        return
 
     project_folder = manifest.get("project_folder", manifest["title"])
     version_folder = manifest.get("version_folder", "Latest")
     video_name = manifest.get("output_filename", f"{manifest['id']}.mp4")
 
-    token = get_access_token(cid, csec, rtok)
     proj_id = get_or_create_folder(token, project_folder, REVIEW_ROOT_ID)
     ver_id = get_or_create_folder(token, version_folder, proj_id)
     print(f"[gdrive] Target folder: 03_Ready_for_Review/{project_folder}/{version_folder} (id={ver_id})", flush=True)
