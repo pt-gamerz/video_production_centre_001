@@ -1,0 +1,419 @@
+{
+  "id": "effective-skill-learning-long",
+  "long_form_mode": true,
+  "project_folder": "How Learning Skills Effectively Can Change Your Life",
+  "version_folder": "V1 (2026-12-18)",
+  "output_filename": "How_Learning_Skills_Effectively_Changes_Your_Life_V1_16x9.mp4",
+  "title": "How Learning Skills Effectively Can Change Your Life",
+  "template": "templates/long_motion_scene.html",
+  "aspect_ratio": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "video_bitrate": "22M",
+  "min_duration_sec": 540.0,
+  "max_duration_sec": 660.0,
+  "thumbnail_sec": 212.0,
+  "bgm_narration_vol": 0.092,
+  "bgm_outro_vol": 0.22,
+  "exclude_stock_ids": [
+    "pexels:6803592",
+    "pexels:6913257",
+    "pexels:12893579",
+    "pexels:12908966",
+    "pexels:7989667",
+    "pexels:8086502",
+    "pexels:6952830"
+  ],
+  "brand": {
+    "primary_blue": "#2563EB",
+    "accent_cyan": "#38BDF8",
+    "dark_navy": "#020B1F",
+    "navy_surface": "#0B1733",
+    "text_white": "#F8FAFC",
+    "tagline": "Learn. Grow. SUCCEED.",
+    "waitlist_url": "https://forms.gle/ChULvYW7LUECCuLo6",
+    "cta_handle": "@team_skillify"
+  },
+  "drive_assets": {
+    "wordmark_id": "1dX2tOMFdhJ6wyUGmuvzwlVZ7I9WxhBuK",
+    "bgm_id": "1EnbCDayKv1r6lJuV_uezjVctNxonx3uN",
+    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx",
+    "extra_drive_files": {
+      "bgm_tension.mp3": "1QiLtVEPxCPC95SqIouSk2Ajc6ClGv_yd",
+      "bgm_ambient.mp3": "1UQRIQnMuysvNAM-8YwejL6qIVlP-P8km",
+      "screen_1.webp": "1Tpb7akbdFdBo86eCSZm04RmtgjqvWUof",
+      "screen_2.webp": "1zUuBvMQ9jaD75eisY2mS84i0wNMFMhoz",
+      "screen_5.webp": "1EZUXFlf7Ta5jZ1SQkDx1tB91tufnD7pQ"
+    },
+    "extra_http_files": {
+      "bgm_tech.mp3": "https://assets.mixkit.co/music/623/623.mp3",
+      "bgm_uplifting.mp3": "https://assets.mixkit.co/music/32/32.mp3"
+    }
+  },
+  "bgm_chapters": [
+    {"start_beat": "hook_open", "file": "bgm_tension.mp3", "vol_mult": 0.95},
+    {"start_beat": "ch2_title", "file": "bgm_ambient.mp3", "vol_mult": 1.00},
+    {"start_beat": "ch4_loop_intro", "file": "bgm_tech.mp3", "vol_mult": 0.92},
+    {"start_beat": "ch6_succeed_dual", "file": "bgm_uplifting.mp3", "vol_mult": 1.00},
+    {"start_beat": "final_outro", "file": "bgm_beast_mode.mp3", "vol_mult": 1.05}
+  ],
+  "voiceover": {
+    "provider": "edge_or_elevenlabs_full_budget",
+    "allow_cloning": false,
+    "preferred_voices": ["Charlie", "Liam", "Adam", "Chris", "Brian"],
+    "edge_voice": "en-US-AndrewMultilingualNeural",
+    "edge_rate": "+2%",
+    "elevenlabs_speed": 1.02,
+    "beats": [
+      {
+        "id": "hook_open",
+        "mode": "motion",
+        "scene": "hook_open",
+        "pause_after": 0.30,
+        "text": "Have you ever noticed something strange about how most of us try to learn a new skill? You clear your desk, open a fresh playlist, watch hours of smart explanations, take clean notes, and go to sleep feeling genuinely productive. Yet a week later, when you finally face a real blank project on your own, your mind goes completely quiet."
+      },
+      {
+        "id": "hook_paradox",
+        "mode": "stock",
+        "scene": "hook_paradox",
+        "pause_after": 0.35,
+        "hud_eyebrow": "CHAPTER 01 • THE HIDDEN TRAP",
+        "hud_title": "Busy Studying vs. True Capability",
+        "stock_shots": [
+          {
+            "queries": ["student tired laptop night studying dark desk", "person stressed computer late night"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "moody"
+          },
+          {
+            "queries": ["person staring blank laptop screen thinking", "frustrated developer monitor desk"],
+            "camera_motion": "pull_back",
+            "color_grade": "moody"
+          }
+        ],
+        "text": "You remember the buzzwords. You recognize the concepts when someone else says them out loud. But the moment you need to apply that skill without a video playing beside you, everything stalls. Most people assume this happens because they lack discipline, talent, or enough time. In reality, the problem is almost never effort. It is the system they are using to learn."
+      },
+      {
+        "id": "illusion_cut",
+        "mode": "motion",
+        "scene": "illusion_cut",
+        "pause_after": 0.45,
+        "text": "When you confuse passive consumption with actual skill building, you end up exhausted without real momentum. Changing how you learn does not just help you finish one more course. Learning skills effectively changes your confidence, your career leverage, your independence, and the kind of life you are able to build. Let us break down exactly why the old way fails, and what actually works."
+      },
+      {
+        "id": "ch2_title",
+        "mode": "motion",
+        "scene": "ch2_title",
+        "pause_after": 0.30,
+        "text": "Chapter two: the illusion of competence. Why does watching a clear tutorial feel so satisfying, even when nothing actually sticks? Because your brain is remarkably good at mistaking familiarity for mastery."
+      },
+      {
+        "id": "familiarity_trap",
+        "mode": "stock",
+        "scene": "familiarity_trap",
+        "pause_after": 0.35,
+        "hud_eyebrow": "CHAPTER 02 • THE ILLUSION OF COMPETENCE",
+        "hud_title": "Recognition Is Not Fluency",
+        "stock_shots": [
+          {
+            "queries": ["young man watching laptop headphones desk", "student online lecture notes home"],
+            "camera_motion": "push_in",
+            "color_grade": "moody"
+          },
+          {
+            "queries": ["many browser tabs screen scrolling overload", "person overwhelmed notebook laptop desk"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "moody"
+          }
+        ],
+        "text": "When an experienced instructor walks smoothly through steps on screen, every transition feels logical. You nod along and think, yes, that makes sense, I could do that too. Psychologists call that feeling recognition, not recall. You followed someone else driving the car, sat calmly in the passenger seat, and convinced yourself you now know the route in the dark."
+      },
+      {
+        "id": "recognition_matrix",
+        "mode": "motion",
+        "scene": "recognition_matrix",
+        "pause_after": 0.45,
+        "text": "Notice the difference between passive learning and effective skill building. Passive learning optimizes for comfort: watching smoothly, highlighting clean definitions, collecting bookmarks, and feeling smart without ever risking a mistake. Effective skill learning accepts temporary friction: testing yourself early, making small errors in public or private, figuring out why something broke, and building muscle memory that stays with you months later."
+      },
+      {
+        "id": "ch3_title",
+        "mode": "motion",
+        "scene": "ch3_title",
+        "pause_after": 0.30,
+        "text": "Chapter three: why learning effectively changes your life. It is easy to think of a skill as just one line on a resume. But the deeper shift is what happens to your mindset and options once you prove to yourself that you can genuinely acquire hard abilities from scratch."
+      },
+      {
+        "id": "confidence_shift",
+        "mode": "stock",
+        "scene": "confidence_shift",
+        "pause_after": 0.30,
+        "hud_eyebrow": "CHAPTER 03 • LIFE LEVERAGE",
+        "hud_title": "From Hesitation To Real Proof",
+        "stock_shots": [
+          {
+            "queries": ["confident designer working creative studio monitor", "software engineer writing code smoothly office"],
+            "camera_motion": "push_in",
+            "color_grade": "warm"
+          },
+          {
+            "queries": ["two teammates collaborating laptop modern desk", "person presenting work calmly studio"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "Think about what changes when you actually master a useful skill—whether that is coding software, designing interfaces, writing persuasively, managing finances, editing video, or speaking with clarity. First, anxiety drops because your confidence stops resting on empty encouragement and starts resting on real proof of work. You know you have built real things before, so unfamiliar problems stop intimidating you."
+      },
+      {
+        "id": "leverage_compound",
+        "mode": "motion",
+        "scene": "leverage_compound",
+        "pause_after": 0.40,
+        "text": "Second, effective skill learning compounds like interest. The first useful skill feels slow because you are also learning how to focus, break down complex problems, and push past early frustration. But once you master how to learn, your second and third skills unlock faster. Suddenly you stop waiting for permission from a single degree or title, because tangible skill speaks clearly in every room."
+      },
+      {
+        "id": "life_pillars",
+        "mode": "stock",
+        "scene": "life_pillars",
+        "pause_after": 0.45,
+        "hud_eyebrow": "BEYOND THE RESUME",
+        "hud_title": "Autonomy, Adaptability & Choice",
+        "stock_shots": [
+          {
+            "queries": ["person working cafe laptop freedom focused", "architect builder sketching plan modern table"],
+            "camera_motion": "push_in",
+            "color_grade": "warm"
+          },
+          {
+            "queries": ["creative professional reviewing project sunlit studio", "young developer collaborating clean desk window"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "Think of how cross-skill leverage shows up in everyday work. A developer who understands visual design builds products people actually enjoy using. A designer who understands clear writing turns confusing screens into intuitive journeys. Technology and industries evolve faster every year, so memorized facts expire quickly. The ability to sit down with an unfamiliar tool, dissect how it works, build something meaningful, and refine it—that capability protects your future more reliably than almost anything else you could own."
+      },
+      {
+        "id": "ch4_loop_intro",
+        "mode": "motion",
+        "scene": "ch4_loop_intro",
+        "pause_after": 0.35,
+        "text": "Chapter four: the practical system. If passive binge-watching leaves people stuck, what does an effective learning system actually look like? It comes down to one clear, repeatable cycle built on five stages: Learn, Practice, Build, Improve, and Succeed. Let us walk through how to run every single stage in your daily life."
+      },
+      {
+        "id": "learn_intent",
+        "mode": "stock",
+        "scene": "learn_intent",
+        "pause_after": 0.30,
+        "hud_eyebrow": "STAGE 01 • LEARN WITH INTENT",
+        "hud_title": "Smaller Lessons. Clearer Focus.",
+        "stock_shots": [
+          {
+            "queries": ["person writing focused notes notebook laptop desk", "student concentrated learning desk lamp"],
+            "camera_motion": "push_in",
+            "color_grade": "moody"
+          },
+          {
+            "queries": ["close up hands taking notes notebook pen", "developer reading documentation cleanly screen"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "Stage one is Learn, but learn with strict intent. Stop starting three-hour courses hoping motivation carries you to the end. Before pressing play on any lesson, ask one simple question: what exact problem will I be able to solve in the next twenty minutes? Use a simple twenty-minute split: study eight minutes to grasp one clear mechanism, jot brief notes in your own words, then pause intentionally and spend the next twelve minutes applying it right away."
+      },
+      {
+        "id": "immediate_practice",
+        "mode": "motion",
+        "scene": "immediate_practice",
+        "pause_after": 0.35,
+        "text": "That brings us straight to stage two: Practice before you move on. This is where nearly everyone breaks the cycle. Watching five lessons back-to-back creates a rush of novelty, while the first lesson quietly fades from memory overnight. Instead, treat every single lesson like a physical workout: five to fifteen minutes of deliberate hands-on repetition right after watching locks the concept in far deeper than three extra hours of passive viewing."
+      },
+      {
+        "id": "practice_action",
+        "mode": "stock",
+        "scene": "practice_action",
+        "pause_after": 0.40,
+        "hud_eyebrow": "STAGE 02 • DELIBERATE PRACTICE",
+        "hud_title": "Put Hands On The Skill Immediately",
+        "stock_shots": [
+          {
+            "queries": ["hands typing fast keyboard coding close up", "graphic designer working stylus tablet screen"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "warm"
+          },
+          {
+            "queries": ["person practicing guitar or craft focus studio", "young programmer debugging code terminal monitor"],
+            "camera_motion": "push_in",
+            "color_grade": "moody"
+          }
+        ],
+        "text": "Practice without peeking at the tutorial every three seconds. Recreate the example from memory, change the inputs, break something on purpose, and fix it yourself. That tiny uncomfortable struggle—searching for what comes next—is the exact moment real neural pathways strengthen. If it feels slightly effortful, that does not mean you are bad at the skill. It means learning is finally happening."
+      },
+      {
+        "id": "ch5_build_cards",
+        "mode": "motion",
+        "scene": "ch5_build_cards",
+        "pause_after": 0.35,
+        "text": "Chapter five: stages three and four, Build and Improve. Structured practice prepares your tools, yet real transformation happens when you step away from exercises altogether and build something real of your own."
+      },
+      {
+        "id": "build_real",
+        "mode": "stock",
+        "scene": "build_real",
+        "pause_after": 0.30,
+        "hud_eyebrow": "STAGE 03 • BUILD REAL PROJECTS",
+        "hud_title": "Replace Theory With Tangible Proof",
+        "stock_shots": [
+          {
+            "queries": ["developer building real application workstation monitor", "creator assembling project desk workshop"],
+            "camera_motion": "push_in",
+            "color_grade": "warm"
+          },
+          {
+            "queries": ["creative team building prototype paper laptop", "video editor timeline workstation studio"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "When you build a small project—even a simple webpage, a clean three-page financial tracker, a short edited reel, or a mini tool for a friend—everything changes. Tutorials hand you tidy, sanitized paths where nothing unexpected goes wrong. Real building forces you to connect pieces together, handle messy edge cases, manage scope, and finish something tangible you can actually show the world."
+      },
+      {
+        "id": "improve_feedback",
+        "mode": "stock",
+        "scene": "improve_feedback",
+        "pause_after": 0.45,
+        "hud_eyebrow": "STAGE 04 • IMPROVE THROUGH FEEDBACK",
+        "hud_title": "Shorten Every Iteration Loop",
+        "stock_shots": [
+          {
+            "queries": ["mentor reviewing laptop work student coaching", "colleagues reviewing design screen discussing cleanly"],
+            "camera_motion": "push_in",
+            "color_grade": "warm"
+          },
+          {
+            "queries": ["designer adjusting color palette laptop screen close up", "developer testing code clean office desk"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "Now comes stage four: Improve. Your very first build is almost always rough, slow, or clunky, and that is completely normal. The mistake is either quitting in embarrassment or abandoning version one for a brand new topic. Instead, treat version one as raw clay. Compare what you made honestly against strong real-world examples, ask someone sharper for direct critique, spot the single weakest link, and fix just that piece in version two."
+      },
+      {
+        "id": "imperfection_rule",
+        "mode": "motion",
+        "scene": "imperfection_rule",
+        "pause_after": 0.45,
+        "text": "Perfection on day one is a myth that keeps smart beginners from ever starting. Consistent iteration beats blind repetition every single time. Ten honest cycles of trying, spotting what broke, and refining one specific flaw will take you further than months of polished procrastination."
+      },
+      {
+        "id": "ch6_succeed_dual",
+        "mode": "motion",
+        "scene": "ch6_succeed_dual",
+        "pause_after": 0.35,
+        "text": "Chapter six: stage five, Succeed—and what happens when practical skills turn into opportunity for both learners and creators. Success in skill building is rarely an overnight explosion. It looks like quiet compounding across two paths."
+      },
+      {
+        "id": "creator_bridge",
+        "mode": "stock",
+        "scene": "creator_bridge",
+        "pause_after": 0.40,
+        "hud_eyebrow": "STAGE 05 • SUCCEED & SHARE",
+        "hud_title": "Built For Learners & Knowledge Creators",
+        "stock_shots": [
+          {
+            "queries": ["instructor recording online course camera studio mic", "teacher explaining concept whiteboard workshop"],
+            "camera_motion": "push_in",
+            "color_grade": "warm"
+          },
+          {
+            "queries": ["smiling young person finishing project laptop celebration", "confident entrepreneur morning office window"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "As a learner, you stop chasing certificates that collect dust and start owning real, demonstrable capability you can use immediately in jobs, freelance work, or your own ventures. And for people who have already put in the work to master a skill, teaching and sharing clear practical knowledge becomes another way to grow, help others skip wasted months, and earn from genuine expertise."
+      },
+      {
+        "id": "ui_disclaimer_player",
+        "mode": "ui",
+        "scene": "ui_disclaimer_player",
+        "pause_after": 0.30,
+        "text": "Chapter seven: turning this philosophy into a real environment. That exact five-stage cycle is the entire reason we are building Skillify—not as another cluttered pile of endless videos, but as a structured workspace built around real progress. Inside our early prototype preview, you can see how focused lesson playback, organized modules, and visible course progress tracking are designed to keep your momentum clear from lesson one all the way to completion."
+      },
+      {
+        "id": "ui_catalog_creator",
+        "mode": "ui",
+        "scene": "ui_catalog_creator",
+        "pause_after": 0.40,
+        "text": "Skillify is being built for two groups from day one: learners seeking practical clarity over scattered noise, and creators who want to focus on teaching high-impact skills without wrestling complicated video pipelines. Keep in mind that what you are seeing here is an early preview prototype using placeholder metadata, and details of these designs may evolve as we refine the platform ahead of launch."
+      },
+      {
+        "id": "next_30_days",
+        "mode": "stock",
+        "scene": "next_30_days",
+        "pause_after": 0.30,
+        "hud_eyebrow": "CHAPTER 08 • YOUR NEXT 30 DAYS",
+        "hud_title": "Start Small. Stay Practical.",
+        "stock_shots": [
+          {
+            "queries": ["calm morning desk person opening laptop coffee sunlight", "focused young adult starting work clean desk"],
+            "camera_motion": "push_in",
+            "color_grade": "warm"
+          }
+        ],
+        "text": "Before you click to the next video today, take thirty seconds to choose differently over the next thirty days. You do not need to overhaul your entire life tonight. Just change how you approach the very next hour you spend learning."
+      },
+      {
+        "id": "checklist_3step",
+        "mode": "motion",
+        "scene": "checklist_3step",
+        "pause_after": 0.45,
+        "text": "Here is your three-step reset. Step one: pick one clear skill worth mastering this month and close the twenty extra browser tabs. Step two: apply the fifteen-minute practice rule—never watch a lesson without building or testing something right afterward. Step three: follow the cycle consistently: Learn, Practice, Build, Improve, and Succeed."
+      },
+      {
+        "id": "final_outro",
+        "mode": "motion",
+        "scene": "final_outro",
+        "pause_after": 2.40,
+        "text": "Because one genuinely mastered skill does more than upgrade what you can do at a desk—it reshapes how boldly you move through the world. If you want to follow our journey and be first in line as we build Skillify, join the official waitlist using the link in the pinned comment and description below, and follow team skillify across social platforms. Learn. Grow. Succeed."
+      }
+    ]
+  },
+  "sfx_cues": [
+    {"beat_id": "hook_open", "at": "start", "offset": 0.05, "sfx": "impact", "volume": 0.72, "trim": 0.30},
+    {"beat_id": "hook_paradox", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.48},
+    {"beat_id": "illusion_cut", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.48},
+    {"beat_id": "illusion_cut", "word": "passive", "offset": 0.45, "sfx": "impact", "volume": 0.62, "trim": 0.25},
+    {"beat_id": "ch2_title", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.48},
+    {"beat_id": "familiarity_trap", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "recognition_matrix", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.45},
+    {"beat_id": "recognition_matrix", "word": "effective", "offset": 0.0, "sfx": "bloop", "volume": 0.76, "trim": 0.10},
+    {"beat_id": "ch3_title", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.48},
+    {"beat_id": "confidence_shift", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "leverage_compound", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.45},
+    {"beat_id": "leverage_compound", "word": "compounds", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "life_pillars", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "ch4_loop_intro", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.48},
+    {"beat_id": "ch4_loop_intro", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.10},
+    {"beat_id": "learn_intent", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "immediate_practice", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.45},
+    {"beat_id": "practice_action", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "ch5_build_cards", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.48},
+    {"beat_id": "build_real", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "improve_feedback", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "imperfection_rule", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.45},
+    {"beat_id": "imperfection_rule", "word": "iteration", "offset": 0.0, "sfx": "pop", "volume": 0.70, "trim": 0.08},
+    {"beat_id": "ch6_succeed_dual", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.48},
+    {"beat_id": "creator_bridge", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "ui_disclaimer_player", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.48},
+    {"beat_id": "ui_disclaimer_player", "word": "progress", "offset": 0.0, "sfx": "click", "volume": 0.48, "trim": 0.30},
+    {"beat_id": "ui_catalog_creator", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.45},
+    {"beat_id": "ui_catalog_creator", "word": "learners", "offset": 0.0, "sfx": "click", "volume": 0.48, "trim": 0.30},
+    {"beat_id": "ui_catalog_creator", "word": "creators", "offset": 0.0, "sfx": "click", "volume": 0.48, "trim": 0.30},
+    {"beat_id": "next_30_days", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.35, "trim": 0.45},
+    {"beat_id": "checklist_3step", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.38, "trim": 0.48},
+    {"beat_id": "checklist_3step", "word": "step", "offset": 0.0, "sfx": "click", "volume": 0.50, "trim": 0.28},
+    {"beat_id": "final_outro", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.50},
+    {"beat_id": "final_outro", "word": "waitlist", "offset": -0.70, "sfx": "riser", "volume": 0.58, "trim": 0.85},
+    {"beat_id": "final_outro", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.82, "trim": 0.10}
+  ]
+}

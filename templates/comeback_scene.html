@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Skillify Comeback V5 — We're Not Gone. We're Building.</title>
+<style>
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-ExtraBold.ttf') format('truetype'); font-weight: 800; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Black.ttf') format('truetype'); font-weight: 900; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden; background: transparent;
+    font-family: 'PoppinsLocal', 'Poppins', sans-serif; color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; will-change: opacity, transform; }
+
+  /* Living Motion Background (strictly Navy + #2563EB + #38BDF8) */
+  .motion-bg-layer { position: absolute; inset: 0; background: #020B1F; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; will-change: transform; }
+  .orb-1 {
+    width: 980px; height: 980px; left: -160px; top: -220px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.48) 0%, transparent 68%);
+  }
+  .orb-2 {
+    width: 860px; height: 860px; right: -180px; bottom: 40px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 68%);
+  }
+  .moving-grid {
+    position: absolute; inset: -160px;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.085) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.085) 1.5px, transparent 1.5px);
+    background-size: 80px 80px;
+    will-change: transform;
+  }
+  .light-streak {
+    position: absolute; width: 1500px; height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.68), transparent);
+    transform-origin: center;
+  }
+  .bokeh-dot {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.85) 0%, rgba(37, 99, 235, 0) 70%);
+    pointer-events: none;
+  }
+
+  .stock-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(2, 11, 31, 0.72) 0%, rgba(2, 11, 31, 0.16) 44%, rgba(2, 11, 31, 0.84) 100%);
+  }
+
+  /* Scene 0: Comeback Hook */
+  .s0-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 120px 56px 0 56px; gap: 20px;
+  }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 12px 28px; border-radius: 999px;
+    background: rgba(2, 11, 31, 0.88); border: 2px solid rgba(56, 189, 248, 0.55);
+    font-size: 24px; font-weight: 800; letter-spacing: 1.6px; color: #38BDF8;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  }
+  .pulse-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: #38BDF8;
+    box-shadow: 0 0 18px #38BDF8;
+  }
+  .s0-headline {
+    text-align: center; font-size: 84px; font-weight: 900; line-height: 1.0;
+    letter-spacing: -2px; color: #FFFFFF;
+    text-shadow: 0 14px 40px rgba(0, 0, 0, 0.88);
+  }
+  .s0-build-box {
+    padding: 18px 44px; border-radius: 26px; background: #2563EB;
+    border: 2.5px solid #60A5FA; font-size: 54px; font-weight: 900;
+    letter-spacing: -0.5px; color: #FFFFFF;
+    box-shadow: 0 22px 64px rgba(37, 99, 235, 0.68); opacity: 0;
+  }
+  .s0-bar-wrap {
+    width: 440px; height: 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16); overflow: hidden; opacity: 0;
+  }
+  .s0-bar-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8, #FFFFFF);
+  }
+
+  /* Scene 1 & Scene 2: Stock-First Top Overlays */
+  .top-overlay-zone {
+    position: absolute; top: 136px; left: 56px; right: 56px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .glass-pill {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 18px 34px; border-radius: 24px;
+    background: rgba(2, 11, 31, 0.90); border: 2px solid rgba(56, 189, 248, 0.52);
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.62);
+    font-size: 36px; font-weight: 800; color: #F8FAFC; opacity: 0;
+  }
+  .glass-pill.blue-pill {
+    background: rgba(37, 99, 235, 0.94); border-color: #93C5FD;
+    box-shadow: 0 22px 60px rgba(37, 99, 235, 0.55);
+  }
+  .sub-focus-pill {
+    padding: 12px 28px; border-radius: 18px;
+    background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.45);
+    font-size: 28px; font-weight: 700; color: #DBEAFE; opacity: 0;
+  }
+  .contrast-row {
+    display: flex; align-items: center; gap: 16px; padding: 18px 32px;
+    border-radius: 24px; background: rgba(24, 12, 20, 0.92);
+    border: 2px solid rgba(239, 68, 68, 0.68);
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.62);
+    font-size: 34px; font-weight: 800; color: #FCA5A5; opacity: 0;
+  }
+  .strike-x {
+    width: 44px; height: 44px; border-radius: 50%; background: #EF4444;
+    color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 25px; font-weight: 900; flex-shrink: 0;
+  }
+
+  /* Scene 3: Philosophy Cycle */
+  .s3-sub1 {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 64px 160px 64px;
+    text-align: center; gap: 26px;
+  }
+  .s3-passive-wrap {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    padding: 4px 12px;
+  }
+  .s3-passive-txt { font-size: 56px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.5px; }
+  .s3-cut-line {
+    position: absolute; left: -3%; top: 53%; width: 106%; height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #EF4444 0%, #FCA5A5 88%, #FFFFFF 100%);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.92);
+    transform-origin: left center; transform: translateY(-50%) scaleX(0); opacity: 0;
+  }
+  .s3-big-turn {
+    font-size: 86px; font-weight: 900; line-height: 1.05; color: #FFFFFF;
+    padding: 22px 48px; border-radius: 28px; background: #2563EB;
+    box-shadow: 0 26px 76px rgba(37, 99, 235, 0.62); opacity: 0;
+  }
+  .s3-sub2 {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 215px 64px 360px 64px;
+    gap: 24px; opacity: 0;
+  }
+  .path-kicker {
+    padding: 10px 28px; border-radius: 999px; background: rgba(37, 99, 235, 0.24);
+    border: 2px solid rgba(56, 189, 248, 0.5); font-size: 24px; font-weight: 800;
+    letter-spacing: 2px; color: #38BDF8;
+  }
+  .cycle-list {
+    position: relative; width: 100%; display: flex; flex-direction: column; gap: 20px;
+    padding-left: 36px;
+  }
+  .cycle-track {
+    position: absolute; left: 12px; top: 44px; bottom: 44px; width: 8px;
+    border-radius: 999px; background: rgba(148, 163, 184, 0.22); overflow: hidden;
+  }
+  .cycle-track-fill {
+    width: 100%; height: 0%; border-radius: 999px;
+    background: linear-gradient(180deg, #2563EB, #38BDF8);
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.85);
+  }
+  .cycle-card {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 30px; border-radius: 24px;
+    background: rgba(11, 23, 51, 0.86); border: 2px solid rgba(148, 163, 184, 0.22);
+    opacity: 0.35;
+  }
+  .cycle-card.active {
+    background: #2563EB; border-color: #93C5FD; opacity: 1;
+    box-shadow: 0 18px 50px rgba(37, 99, 235, 0.56);
+  }
+  .cycle-card.done { background: rgba(11, 23, 51, 0.96); border-color: #2563EB; opacity: 1; }
+  .cycle-left { display: flex; align-items: center; gap: 22px; }
+  .cycle-num {
+    width: 54px; height: 54px; border-radius: 16px; background: rgba(255, 255, 255, 0.14);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 900; color: #FFFFFF;
+  }
+  .cycle-card.done .cycle-num { background: #2563EB; }
+  .cycle-title { font-size: 40px; font-weight: 900; letter-spacing: 0.5px; color: #FFFFFF; }
+  .cycle-sub { font-size: 24px; font-weight: 600; color: #DBEAFE; }
+  .cycle-chk {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900; color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.14); opacity: 0;
+  }
+  .cycle-card.done .cycle-chk { background: #2563EB; opacity: 1; }
+  .cycle-card.active .cycle-chk { background: rgba(255, 255, 255, 0.24); opacity: 1; }
+
+  /* Shared Authentic UI Showcase Styles (Scenes 4, 5, 6) */
+  .showcase-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 108px 52px 0 52px; gap: 18px;
+  }
+  .s4-top-bar {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px;
+  }
+  .preview-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 22px; border-radius: 999px;
+    background: rgba(11, 23, 51, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.52);
+    font-size: 21px; font-weight: 800; letter-spacing: 1.4px; color: #38BDF8;
+  }
+  .phase-pill {
+    padding: 10px 24px; border-radius: 999px;
+    background: #2563EB; border: 1.5px solid #93C5FD;
+    font-size: 22px; font-weight: 800; color: #FFFFFF;
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45);
+  }
+  .device-frame {
+    position: relative; width: 100%; border-radius: 28px;
+    background: #0B1733; border: 2px solid rgba(96, 165, 250, 0.52);
+    box-shadow: 0 32px 90px rgba(37, 99, 235, 0.44);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .browser-chrome {
+    height: 50px; background: #071126; border-bottom: 1.5px solid rgba(148, 163, 184, 0.18);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+    flex-shrink: 0;
+  }
+  .chrome-dots { display: flex; gap: 8px; align-items: center; }
+  .cdot { width: 12px; height: 12px; border-radius: 50%; background: rgba(148, 163, 184, 0.36); }
+  .cdot.b { background: #2563EB; }
+  .chrome-url {
+    padding: 5px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(56, 189, 248, 0.25); font-size: 18px; font-weight: 700; color: #93C5FD;
+  }
+  .chrome-brand-txt { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; color: #F8FAFC; }
+  .chrome-brand-txt span { color: #38BDF8; }
+
+  .screen-viewport {
+    position: relative; width: 100%; overflow: hidden; background: #0B1733;
+  }
+  .s4-viewport { height: 846px; }
+  .s56-viewport { height: 910px; }
+
+  .screen-img {
+    display: block; transform-origin: top left; will-change: transform;
+  }
+  /* Slight spoiler-protection blur applied cleanly to raw platform UI captures */
+  .screen-blur-soft { filter: blur(1.9px); }
+  .screen-blur-card { filter: blur(2.1px); }
+
+  .floating-status {
+    position: absolute; right: 24px; bottom: 24px; z-index: 12;
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 24px; border-radius: 18px;
+    background: rgba(2, 11, 31, 0.92); border: 2px solid #38BDF8;
+    font-size: 23px; font-weight: 800; color: #FFFFFF;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  .floating-status .dot {
+    width: 12px; height: 12px; border-radius: 50%; background: #38BDF8;
+    box-shadow: 0 0 14px #38BDF8;
+  }
+
+  .m-strip {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .m-chip {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 15px 12px; border-radius: 18px;
+    background: rgba(11, 23, 51, 0.90); border: 1.5px solid rgba(148, 163, 184, 0.28);
+    font-size: 22px; font-weight: 800; color: #94A3B8; text-align: center;
+  }
+  .m-chip.on {
+    background: #2563EB; border-color: #93C5FD; color: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(37, 99, 235, 0.50);
+  }
+
+  .disclaimer-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 11px 24px; border-radius: 16px;
+    background: rgba(2, 11, 31, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.40);
+    font-size: 20px; font-weight: 600; color: #CBD5E1; text-align: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+  .disclaimer-icon {
+    width: 24px; height: 24px; border-radius: 50%; background: rgba(56, 189, 248, 0.18);
+    border: 1.5px solid #38BDF8; color: #38BDF8;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 900; flex-shrink: 0;
+  }
+
+  /* Compact Audience Header for Scenes 5 & 6 */
+  .audience-head {
+    width: 100%; padding: 18px 26px; border-radius: 24px;
+    background: rgba(11, 23, 51, 0.92); border: 2px solid rgba(56, 189, 248, 0.48);
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55);
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 11px;
+  }
+  .aud-tag {
+    padding: 6px 20px; border-radius: 999px; background: #2563EB;
+    font-size: 21px; font-weight: 800; letter-spacing: 1.4px; color: #FFFFFF;
+  }
+  .aud-tag.cyan { background: #071126; border: 2px solid #38BDF8; color: #38BDF8; }
+  .aud-title { font-size: 42px; font-weight: 900; line-height: 1.1; color: #FFFFFF; }
+  .aud-pills { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .aud-sub-pill {
+    padding: 8px 20px; border-radius: 14px; background: rgba(37, 99, 235, 0.22);
+    border: 1.5px solid rgba(96, 165, 250, 0.42); font-size: 22px; font-weight: 700; color: #DBEAFE;
+  }
+  .aud-sub-pill.lit {
+    background: #2563EB; border-color: #93C5FD; color: #FFFFFF;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.55);
+  }
+
+  .sim-cursor { position: absolute; width: 46px; height: 46px; pointer-events: none; z-index: 25; }
+  .click-ripple {
+    position: absolute; width: 64px; height: 64px; border-radius: 50%;
+    border: 4px solid #38BDF8; pointer-events: none; z-index: 24; opacity: 0;
+  }
+
+  /* Scene 7: Comeback Finale + Signature Logo Reveal + CTA */
+  .s7-sub1 {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 64px 160px 64px;
+    text-align: center; gap: 22px;
+  }
+  .s7-kicker { font-size: 48px; font-weight: 800; letter-spacing: 2px; color: #38BDF8; }
+  .s7-hero {
+    font-size: 90px; font-weight: 900; line-height: 1.02; color: #FFFFFF;
+    padding: 24px 44px; border-radius: 30px; background: #2563EB;
+    box-shadow: 0 28px 86px rgba(37, 99, 235, 0.68);
+  }
+  .s7-underline {
+    height: 8px; width: 0px; border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8, #FFFFFF);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
+  }
+
+  .s7-finale {
+    position: relative; z-index: 4; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 64px; gap: 38px; text-align: center; opacity: 0;
+  }
+  .logo-reveal-stage { position: relative; display: flex; align-items: center; justify-content: center; }
+  .logo-halo-ring {
+    position: absolute; width: 610px; height: 300px; border-radius: 48px;
+    border: 3px solid rgba(56, 189, 248, 0.58);
+    box-shadow: 0 0 74px rgba(37, 99, 235, 0.65); opacity: 0;
+  }
+  .end-card-surface {
+    position: relative; z-index: 2; padding: 42px 68px; border-radius: 34px; background: #FFFFFF;
+    box-shadow: 0 32px 96px rgba(37, 99, 235, 0.58); overflow: hidden;
+  }
+  .end-card-surface img { width: 430px; height: auto; display: block; }
+  .end-tagline {
+    font-size: 58px; font-weight: 900; color: #F8FAFC; letter-spacing: -0.5px;
+    display: flex; gap: 18px; justify-content: center; flex-wrap: nowrap;
+  }
+  .tag-word { display: inline-block; opacity: 0.16; }
+  .tag-word.accent { color: #38BDF8; }
+  .end-cta-box {
+    position: relative; overflow: hidden;
+    padding: 28px 50px; border-radius: 28px; background: #2563EB;
+    border: 2.5px solid #60A5FA; box-shadow: 0 22px 66px rgba(37, 99, 235, 0.66);
+    display: flex; flex-direction: column; gap: 8px; opacity: 0;
+  }
+  .cta-sheen {
+    position: absolute; top: 0; bottom: 0; width: 150px; left: -180px;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+    pointer-events: none;
+  }
+  .end-cta-main { position: relative; z-index: 2; font-size: 40px; font-weight: 900; letter-spacing: 0.5px; color: #FFFFFF; }
+  .end-cta-sub { position: relative; z-index: 2; font-size: 26px; font-weight: 600; color: #DBEAFE; }
+
+  /* Captions */
+  .caption-zone {
+    position: absolute; left: 52px; right: 52px; bottom: 210px;
+    display: flex; justify-content: center; align-items: center; min-height: 150px; z-index: 30;
+  }
+  .caption-box {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 10px 14px; text-align: center; padding: 16px 26px; border-radius: 24px;
+    background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.28);
+  }
+  .cap-word {
+    font-size: 50px; font-weight: 800; line-height: 1.18; color: #F8FAFC;
+    padding: 4px 10px; border-radius: 14px; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+  }
+  .cap-word.active {
+    background: #2563EB; color: #FFFFFF; box-shadow: 0 8px 26px rgba(37, 99, 235, 0.68);
+    transform: scale(1.06);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- LIVING MOTION BACKGROUND -->
+  <div id="living-bg" class="motion-bg-layer">
+    <div class="orb orb-1" id="bg-orb1"></div>
+    <div class="orb orb-2" id="bg-orb2"></div>
+    <div class="moving-grid" id="bg-grid"></div>
+    <div class="light-streak" id="bg-streak1"></div>
+    <div class="light-streak" id="bg-streak2"></div>
+    <div class="bokeh-dot" id="bk-0" style="width:26px;height:26px;"></div>
+    <div class="bokeh-dot" id="bk-1" style="width:18px;height:18px;"></div>
+    <div class="bokeh-dot" id="bk-2" style="width:32px;height:32px;"></div>
+    <div class="bokeh-dot" id="bk-3" style="width:22px;height:22px;"></div>
+    <div class="bokeh-dot" id="bk-4" style="width:16px;height:16px;"></div>
+    <div class="bokeh-dot" id="bk-5" style="width:28px;height:28px;"></div>
+  </div>
+
+  <!-- SCENE 0: HOOK -->
+  <div id="scene-0" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="s0-wrap">
+      <div class="status-chip" id="s0-chip">
+        <span class="pulse-dot" id="s0-dot"></span>
+        <span>SKILLIFY • STATUS UPDATE</span>
+      </div>
+      <div class="s0-headline" id="s0-head">WE'RE NOT GONE.</div>
+      <div class="s0-build-box" id="s0-build">WE'RE BUILDING.</div>
+      <div class="s0-bar-wrap" id="s0-bar-wrap">
+        <div class="s0-bar-fill" id="s0-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 1: SILENT BUILD -->
+  <div id="scene-1" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="glass-pill blue-pill" id="s1-pill">REBUILDING LEARNING</div>
+      <div class="sub-focus-pill" id="s1-sub">A Better Way to Learn</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: PASSIVE TRAP -->
+  <div id="scene-2" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="contrast-row" id="s2-contrast">
+        <span class="strike-x">✕</span>
+        <span>Passively Watching Tutorials</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: PHILOSOPHY CYCLE -->
+  <div id="scene-3" class="scene">
+    <div class="s3-sub1" id="s3-sub1">
+      <div class="s3-passive-wrap" id="s3-passive-wrap">
+        <span class="s3-passive-txt" id="s3-passive-txt">Passive Watching</span>
+        <div class="s3-cut-line" id="s3-cut-line"></div>
+      </div>
+      <div class="s3-big-turn" id="s3-big-turn">≠ LEARNING</div>
+    </div>
+    <div class="s3-sub2" id="s3-sub2">
+      <div class="path-kicker">THE SKILLIFY LEARNING CYCLE</div>
+      <div class="cycle-list">
+        <div class="cycle-track"><div class="cycle-track-fill" id="s3-track-fill"></div></div>
+        <div class="cycle-card" id="cyc-0">
+          <div class="cycle-left">
+            <div class="cycle-num">01</div>
+            <div><div class="cycle-title">LEARN</div><div class="cycle-sub">Clear core concepts</div></div>
+          </div>
+          <div class="cycle-chk" id="cyc-chk-0">✓</div>
+        </div>
+        <div class="cycle-card" id="cyc-1">
+          <div class="cycle-left">
+            <div class="cycle-num">02</div>
+            <div><div class="cycle-title">PRACTICE</div><div class="cycle-sub">Hands-on application</div></div>
+          </div>
+          <div class="cycle-chk" id="cyc-chk-1">✓</div>
+        </div>
+        <div class="cycle-card" id="cyc-2">
+          <div class="cycle-left">
+            <div class="cycle-num">03</div>
+            <div><div class="cycle-title">BUILD</div><div class="cycle-sub">Create real projects</div></div>
+          </div>
+          <div class="cycle-chk" id="cyc-chk-2">✓</div>
+        </div>
+        <div class="cycle-card" id="cyc-3">
+          <div class="cycle-left">
+            <div class="cycle-num">04</div>
+            <div><div class="cycle-title">IMPROVE</div><div class="cycle-sub">Refine your craft</div></div>
+          </div>
+          <div class="cycle-chk" id="cyc-chk-3">✓</div>
+        </div>
+        <div class="cycle-card" id="cyc-4">
+          <div class="cycle-left">
+            <div class="cycle-num">05</div>
+            <div><div class="cycle-title">SUCCEED</div><div class="cycle-sub">Real-world readiness</div></div>
+          </div>
+          <div class="cycle-chk" id="cyc-chk-4">★</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: AUTHENTIC SKILLIFY PLAYER SHOWCASE (IMAGE 5 — ZOOM & PAN WALKTHROUGH) -->
+  <div id="scene-4" class="scene">
+    <div class="showcase-wrap">
+      <div class="s4-top-bar">
+        <div class="preview-kicker">
+          <span class="pulse-dot"></span>
+          <span>PLATFORM PREVIEW</span>
+        </div>
+        <div class="phase-pill" id="s4-phase-pill">ADAPTIVE STREAMING</div>
+      </div>
+
+      <div class="device-frame" id="s4-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+          <div class="chrome-url">skillify • Lesson Player</div>
+          <div class="chrome-brand-txt">Skill<span>ify</span></div>
+        </div>
+        <div class="screen-viewport s4-viewport">
+          <img id="s4-img5" class="screen-img screen-blur-soft" src="../output/_work/screen_5.webp" alt="Skillify Course Player" style="width:1809px;height:846px;" />
+          <div class="floating-status" id="s4-float">
+            <span class="dot"></span>
+            <span id="s4-float-txt">720p HD • STREAMING ✓</span>
+          </div>
+          <div class="click-ripple" id="s4-ripple"></div>
+          <svg class="sim-cursor" id="s4-cursor" viewBox="0 0 32 32">
+            <path d="M4 2 L26 14 L16 17 L13 27 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="m-strip">
+        <div class="m-chip" id="s4-c0">Streaming ✓</div>
+        <div class="m-chip" id="s4-c1">Protected ✓</div>
+        <div class="m-chip" id="s4-c2">100% Progress ✓</div>
+      </div>
+
+      <div class="disclaimer-pill">
+        <span class="disclaimer-icon">i</span>
+        <span>Data shown is placeholder metadata, not real • Designs may change</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5: FOR LEARNERS (IMAGE 2 — BROWSE COURSES PREVIEW) -->
+  <div id="scene-5" class="scene">
+    <div class="showcase-wrap">
+      <div class="audience-head" id="s5-head">
+        <div class="aud-tag">FOR LEARNERS</div>
+        <div class="aud-title">Real, Practical Skills</div>
+        <div class="aud-pills">
+          <span class="aud-sub-pill" id="s5-p0">Clear Paths</span>
+          <span class="aud-sub-pill" id="s5-p1">Hands-On Progress</span>
+        </div>
+      </div>
+
+      <div class="device-frame" id="s5-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+          <div class="chrome-url">skillify • Explore Courses</div>
+          <div class="chrome-brand-txt">Skill<span>ify</span></div>
+        </div>
+        <div class="screen-viewport s56-viewport">
+          <img id="s5-img2" class="screen-img screen-blur-card" src="../output/_work/screen_2.webp" alt="Browse Courses" style="width:976px;height:1163px;" />
+          <div class="floating-status" id="s5-float">
+            <span class="dot"></span>
+            <span>PRACTICAL SKILL PATHS ✓</span>
+          </div>
+          <div class="click-ripple" id="s5-ripple"></div>
+          <svg class="sim-cursor" id="s5-cursor" viewBox="0 0 32 32">
+            <path d="M4 2 L26 14 L16 17 L13 27 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="disclaimer-pill">
+        <span class="disclaimer-icon">i</span>
+        <span>Data shown is placeholder metadata, not real • Designs may change</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 6: FOR CREATORS (IMAGE 1 — EXPERT TEACHING & START SELLING COURSES PREVIEW) -->
+  <div id="scene-6" class="scene">
+    <div class="showcase-wrap">
+      <div class="audience-head" id="s6-head">
+        <div class="aud-tag cyan">FOR CREATORS</div>
+        <div class="aud-title">Share What You Know</div>
+        <div class="aud-pills">
+          <span class="aud-sub-pill" id="s6-p0">Upload</span>
+          <span class="aud-sub-pill" id="s6-p1">Teach</span>
+          <span class="aud-sub-pill" id="s6-p2">Zero Hassle</span>
+        </div>
+      </div>
+
+      <div class="device-frame" id="s6-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+          <div class="chrome-url">skillify • Creator Studio</div>
+          <div class="chrome-brand-txt">Skill<span>ify</span></div>
+        </div>
+        <div class="screen-viewport s56-viewport">
+          <img id="s6-img1" class="screen-img screen-blur-soft" src="../output/_work/screen_1.webp" alt="Learn and Teach on Skillify" style="width:976px;height:1861px;" />
+          <div class="floating-status" id="s6-float">
+            <span class="dot"></span>
+            <span>START SELLING COURSES →</span>
+          </div>
+          <div class="click-ripple" id="s6-ripple"></div>
+          <svg class="sim-cursor" id="s6-cursor" viewBox="0 0 32 32">
+            <path d="M4 2 L26 14 L16 17 L13 27 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="disclaimer-pill">
+        <span class="disclaimer-icon">i</span>
+        <span>Data shown is placeholder metadata, not real • Designs may change</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 7: COMEBACK FINALE & CTA -->
+  <div id="scene-7" class="scene">
+    <div class="s7-sub1" id="s7-sub1">
+      <div class="s7-kicker">SKILLIFY IS</div>
+      <div class="s7-hero">JUST GETTING<br/>STARTED.</div>
+      <div class="s7-underline" id="s7-underline"></div>
+    </div>
+    <div class="s7-finale" id="s7-finale">
+      <div class="logo-reveal-stage">
+        <div class="logo-halo-ring" id="s7-halo"></div>
+        <div class="end-card-surface" id="s7-logo">
+          <img id="s7-logo-img" src="../output/_work/skillify-wordmark.png" alt="Skillify" />
+        </div>
+      </div>
+      <div class="end-tagline" id="s7-tag">
+        <span class="tag-word" id="tw-learn">Learn.</span>
+        <span class="tag-word" id="tw-grow">Grow.</span>
+        <span class="tag-word accent" id="tw-succeed">SUCCEED.</span>
+      </div>
+      <div class="end-cta-box" id="s7-cta">
+        <div class="cta-sheen" id="s7-sheen"></div>
+        <div class="end-cta-main">FOLLOW @team_skillify 👇</div>
+        <div class="end-cta-sub">For What's Coming Next</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption-zone" id="caption-zone">
+    <div class="caption-box" id="caption-box"></div>
+  </div>
+</div>
+
+<script>
+let TIMELINE = null;
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+function easeOut(x) { return 1 - Math.pow(1 - clamp01(x), 3); }
+function easeInOut(x) {
+  const t = clamp01(x);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+function easeOutBack(x) {
+  const t = clamp01(x);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+function findWordStart(words, needle, fallback) {
+  const clean = needle.toLowerCase();
+  for (const w of (words || [])) {
+    if ((w.word || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(clean)) return w.start;
+  }
+  return fallback;
+}
+
+window.initTimeline = function(data) { TIMELINE = data; };
+
+window.setFrame = function(t) {
+  if (!TIMELINE) return;
+  const beats = TIMELINE.beats;
+  const sceneEls = [0, 1, 2, 3, 4, 5, 6, 7].map(i => document.getElementById('scene-' + i));
+  sceneEls.forEach(el => { el.style.opacity = '0'; el.style.transform = 'none'; });
+
+  let activeIdx = beats.length - 1;
+  for (let i = 0; i < beats.length; i++) {
+    if (t >= beats[i].start && t < beats[i].end) { activeIdx = i; break; }
+  }
+  const b = beats[activeIdx];
+  const localT = Math.max(0, t - b.start);
+
+  // Stock scenes: 0, 1, 2 | Living motion scenes: 3, 4, 5, 6, 7
+  const isStockScene = (activeIdx === 0 || activeIdx === 1 || activeIdx === 2);
+  document.getElementById('living-bg').style.opacity = isStockScene ? '0' : '1';
+
+  // Continuous living motion background (60 FPS deterministic)
+  const ox = Math.sin(t * 0.72) * 96;
+  const oy = Math.cos(t * 0.54) * 74;
+  document.getElementById('bg-orb1').style.transform = `translate(${ox}px, ${oy}px) scale(${1 + 0.09 * Math.sin(t * 1.15)})`;
+  document.getElementById('bg-orb2').style.transform = `translate(${-ox * 0.85}px, ${-oy}px)`;
+  document.getElementById('bg-grid').style.transform = `translate(${(t * 32) % 80}px, ${(t * 32) % 80}px)`;
+  const s1 = document.getElementById('bg-streak1');
+  s1.style.top = `${340 + Math.sin(t * 0.9) * 180}px`;
+  s1.style.left = `${-320 + ((t * 280) % 760)}px`;
+  s1.style.transform = 'rotate(-14deg)';
+  const s2 = document.getElementById('bg-streak2');
+  s2.style.top = `${1260 + Math.cos(t * 0.85) * 150}px`;
+  s2.style.left = `${-120 - ((t * 240) % 640)}px`;
+  s2.style.transform = 'rotate(11deg)';
+  const bokehSeeds = [
+    [180, 1600, 58], [460, 1750, 74], [860, 1480, 62],
+    [290, 1180, 48], [720, 1820, 82], [930, 1120, 52]
+  ];
+  bokehSeeds.forEach(([bx, by, spd], idx) => {
+    const el = document.getElementById('bk-' + idx);
+    const yPos = ((by - t * spd) % 2100 + 2100) % 2100 - 90;
+    const xPos = bx + Math.sin(t * 0.9 + idx * 1.4) * 42;
+    el.style.left = `${xPos}px`;
+    el.style.top = `${yPos}px`;
+    el.style.opacity = (0.35 + 0.45 * Math.sin(t * 1.8 + idx)).toFixed(2);
+  });
+
+  if (activeIdx === 0) {
+    sceneEls[0].style.opacity = '1';
+    const whip = easeOut(localT / 0.16);
+    sceneEls[0].style.transform = `scale(${1.05 - 0.05 * whip})`;
+
+    const chipP = easeOutBack(localT / 0.22);
+    document.getElementById('s0-chip').style.transform = `translateY(${-18 * (1 - chipP)}px) scale(${0.90 + 0.10 * chipP})`;
+    document.getElementById('s0-dot').style.opacity = (0.55 + 0.45 * Math.sin(t * 8.0)).toFixed(2);
+
+    const headP = easeOutBack(localT / 0.26);
+    document.getElementById('s0-head').style.transform = `scale(${0.92 + 0.08 * headP})`;
+
+    const buildT = findWordStart(b.words, 'standing', findWordStart(b.words, 'still', b.start + b.duration * 0.56));
+    const bP = easeOutBack((t - buildT) / 0.26);
+    const bEl = document.getElementById('s0-build');
+    bEl.style.opacity = clamp01((t - buildT) / 0.12);
+    bEl.style.transform = `scale(${1.26 - 0.26 * bP})`;
+
+    const barWrap = document.getElementById('s0-bar-wrap');
+    barWrap.style.opacity = clamp01((t - buildT) / 0.16);
+    document.getElementById('s0-bar-fill').style.width = `${Math.round(100 * easeInOut((t - buildT) / 0.80))}%`;
+
+  } else if (activeIdx === 1) {
+    sceneEls[1].style.opacity = '1';
+    const leadIn = b.start + 0.32;
+    const pillEl = document.getElementById('s1-pill');
+    const p1 = easeOutBack((t - leadIn) / 0.26);
+    pillEl.style.opacity = clamp01((t - leadIn) / 0.14);
+    pillEl.style.transform = `translateY(${24 * (1 - p1)}px) scale(${0.92 + 0.08 * p1})`;
+
+    const buildWordT = Math.max(leadIn + 0.18, findWordStart(b.words, 'building', b.start + b.duration * 0.45));
+    const subEl = document.getElementById('s1-sub');
+    const sp = easeOutBack((t - buildWordT) / 0.24);
+    subEl.style.opacity = clamp01((t - buildWordT) / 0.14);
+    subEl.style.transform = `translateY(${18 * (1 - sp)}px)`;
+
+  } else if (activeIdx === 2) {
+    sceneEls[2].style.opacity = '1';
+    const leadIn = b.start + 0.30;
+    const cP = easeOutBack((t - leadIn) / 0.26);
+    const conEl = document.getElementById('s2-contrast');
+    conEl.style.opacity = clamp01((t - leadIn) / 0.14);
+    conEl.style.transform = `translateY(${24 * (1 - cP)}px) scale(${0.92 + 0.08 * cP})`;
+
+  } else if (activeIdx === 3) {
+    sceneEls[3].style.opacity = '1';
+    const learnT = findWordStart(b.words, 'learn', b.start + b.duration * 0.42);
+    const switchT = learnT - 0.28;
+
+    const sub1Vis = 1 - clamp01((t - switchT) / 0.20);
+    const sub1El = document.getElementById('s3-sub1');
+    sub1El.style.opacity = sub1Vis;
+    const enter1 = easeOut(localT / 0.22);
+    sub1El.style.transform = `translateY(${28 * (1 - enter1) - 30 * (1 - sub1Vis)}px) scale(${0.94 + 0.06 * enter1})`;
+
+    const comesT = findWordStart(b.words, 'comes', b.start + 0.65);
+    const sliceStart = Math.max(b.start + 0.36, comesT - 0.06);
+    const sliceP = easeOut((t - sliceStart) / 0.34);
+    const cutEl = document.getElementById('s3-cut-line');
+    cutEl.style.opacity = sliceP > 0 ? '1' : '0';
+    cutEl.style.transform = `translateY(-50%) scaleX(${sliceP.toFixed(4)})`;
+
+    document.getElementById('s3-passive-txt').style.opacity = (1 - 0.38 * sliceP).toFixed(3);
+
+    const turnT = sliceStart + 0.08;
+    const turnP = easeOutBack((t - turnT) / 0.26);
+    const turnEl = document.getElementById('s3-big-turn');
+    turnEl.style.opacity = clamp01((t - turnT) / 0.14);
+    turnEl.style.transform = `scale(${(1.14 - 0.14 * turnP).toFixed(4)})`;
+
+    const sub2Vis = clamp01((t - (switchT + 0.10)) / 0.22);
+    const sub2El = document.getElementById('s3-sub2');
+    sub2El.style.opacity = sub2Vis;
+    sub2El.style.transform = `translateY(${32 * (1 - easeOut((t - switchT) / 0.28))}px)`;
+
+    const stageTimes = [
+      findWordStart(b.words, 'learn', b.start + b.duration * 0.44),
+      findWordStart(b.words, 'practice', b.start + b.duration * 0.56),
+      findWordStart(b.words, 'build', b.start + b.duration * 0.68),
+      findWordStart(b.words, 'improve', b.start + b.duration * 0.80),
+      findWordStart(b.words, 'succeed', b.start + b.duration * 0.90),
+    ];
+    let currentStage = -1;
+    for (let i = 0; i < stageTimes.length; i++) {
+      if (t >= stageTimes[i]) currentStage = i;
+    }
+    for (let i = 0; i < 5; i++) {
+      const card = document.getElementById('cyc-' + i);
+      card.classList.toggle('active', i === currentStage);
+      card.classList.toggle('done', i < currentStage);
+      const pop = i === currentStage ? easeOutBack((t - stageTimes[i]) / 0.22) : 1.0;
+      card.style.transform = i === currentStage ? `scale(${0.96 + 0.05 * pop})` : 'scale(1)';
+    }
+    const trackP = currentStage < 0 ? 0 : clamp01((t - stageTimes[0]) / Math.max(0.4, stageTimes[4] - stageTimes[0]));
+    document.getElementById('s3-track-fill').style.height = `${Math.round(100 * easeInOut(trackP))}%`;
+
+  } else if (activeIdx === 4) {
+    // SCENE 4: Image 5 (Horizontal Lesson Player) — 3-Zone Zoom & Pan Walkthrough
+    sceneEls[4].style.opacity = '1';
+    const enterP = easeOutBack(localT / 0.28);
+    document.getElementById('s4-frame').style.transform = `translateY(${36 * (1 - enterP)}px) scale(${0.94 + 0.06 * enterP})`;
+
+    const streamT = findWordStart(b.words, 'streaming', b.start + b.duration * 0.30);
+    const protT = findWordStart(b.words, 'protected', b.start + b.duration * 0.50);
+    const progT = findWordStart(b.words, 'course', findWordStart(b.words, 'progress', b.start + b.duration * 0.72));
+
+    let sc = 1.04, tx = -18, ty = 0;
+    const transitionD = 0.42;
+    const floatEl = document.getElementById('s4-float');
+    if (t < protT) {
+      const u = easeInOut((t - b.start) / Math.max(0.5, protT - b.start));
+      sc = lerp(1.03, 1.09, u);
+      tx = lerp(-14, -46, u);
+      ty = lerp(0, -10, u);
+      floatEl.style.top = 'auto'; floatEl.style.bottom = '22px';
+      floatEl.style.left = 'auto'; floatEl.style.right = '22px';
+    } else if (t < progT) {
+      const panU = easeInOut((t - protT) / transitionD);
+      const holdU = easeInOut((t - protT) / Math.max(0.5, progT - protT));
+      sc = lerp(1.09, 1.00, panU);
+      tx = lerp(-46, -834, panU) + 6 * holdU;
+      ty = lerp(-10, 0, panU);
+      floatEl.style.top = 'auto'; floatEl.style.bottom = '22px';
+      floatEl.style.left = '22px'; floatEl.style.right = 'auto';
+    } else {
+      const zoomU = easeInOut((t - progT) / transitionD);
+      const sweepU = easeInOut((t - progT) / Math.max(0.5, b.end - progT));
+      sc = lerp(1.00, 1.05, zoomU);
+      tx = lerp(-828, -458, zoomU) - 18 * sweepU;
+      ty = lerp(0, -40, zoomU) - 4 * sweepU;
+      floatEl.style.top = '22px'; floatEl.style.bottom = 'auto';
+      floatEl.style.left = 'auto'; floatEl.style.right = '22px';
+    }
+    document.getElementById('s4-img5').style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+
+    const phaseTxt = t >= progT ? 'PROGRESS • 100% SYNCED' : (t >= protT ? 'PROTECTED DELIVERY' : 'ADAPTIVE STREAMING');
+    document.getElementById('s4-phase-pill').textContent = phaseTxt;
+    const floatTxt = t >= progT ? 'COURSE PROGRESS • 100% ✓' : (t >= protT ? 'PROTECTED ACCESS • VERIFIED ✓' : (t >= streamT ? '720p HD • STREAMING ✓' : 'ADAPTIVE • AUTO'));
+    document.getElementById('s4-float-txt').textContent = floatTxt;
+
+    document.getElementById('s4-c0').classList.toggle('on', t >= b.start + 0.30);
+    document.getElementById('s4-c1').classList.toggle('on', t >= protT);
+    document.getElementById('s4-c2').classList.toggle('on', t >= progT);
+
+    const cur = document.getElementById('s4-cursor');
+    let cx = 640, cy = 480;
+    if (t < protT) {
+      const cu = easeInOut((t - b.start) / Math.max(0.4, streamT - b.start));
+      cx = lerp(520, 42, cu);
+      cy = lerp(260, 588, cu);
+    } else if (t < progT) {
+      const cu = easeInOut((t - protT) / 0.45);
+      cx = lerp(42, 825, cu);
+      cy = lerp(588, 250, cu);
+    } else {
+      const cu = easeInOut((t - progT) / Math.max(0.4, b.end - progT));
+      cx = lerp(240, 895, cu);
+      cy = 768;
+    }
+    cur.style.left = `${Math.round(cx)}px`;
+    cur.style.top = `${Math.round(cy)}px`;
+    const dip = (Math.abs(t - streamT) < 0.10 || Math.abs(t - protT) < 0.10) ? 0.82 : 1.0;
+    cur.style.transform = `scale(${dip})`;
+
+    const rip = document.getElementById('s4-ripple');
+    const ripP = clamp01((t - streamT) / 0.32);
+    if (ripP > 0 && ripP < 1) {
+      rip.style.opacity = (1 - ripP) * 0.85;
+      rip.style.left = '14px'; rip.style.top = '558px';
+      rip.style.transform = `scale(${0.4 + 1.4 * ripP})`;
+    } else {
+      rip.style.opacity = '0';
+    }
+
+  } else if (activeIdx === 5) {
+    // SCENE 5: For Learners — Image 2 (Browse Courses Catalog)
+    sceneEls[5].style.opacity = '1';
+    const enterP = easeOutBack(localT / 0.26);
+    document.getElementById('s5-head').style.transform = `translateY(${16 * (1 - enterP)}px)`;
+    document.getElementById('s5-frame').style.transform = `translateY(${32 * (1 - enterP)}px) scale(${0.95 + 0.05 * enterP})`;
+
+    const pracT = findWordStart(b.words, 'practical', b.start + b.duration * 0.50);
+    document.getElementById('s5-p0').classList.toggle('lit', localT >= 0.22);
+    document.getElementById('s5-p1').classList.toggle('lit', t >= pracT);
+
+    const u = easeInOut(localT / b.duration);
+    const sc = lerp(1.06, 1.18, u);
+    const tx = lerp(-18, -34, u);
+    const ty = lerp(-6, -150, u);
+    document.getElementById('s5-img2').style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+
+    const cur = document.getElementById('s5-cursor');
+    const cU = easeInOut(localT / Math.max(0.5, pracT - b.start));
+    cur.style.left = `${Math.round(lerp(720, 175, cU))}px`;
+    cur.style.top = `${Math.round(lerp(660, 488, cU))}px`;
+    cur.style.transform = `scale(${Math.abs(t - pracT) < 0.10 ? 0.82 : 1.0})`;
+
+    const rip = document.getElementById('s5-ripple');
+    const rp = clamp01((t - pracT) / 0.32);
+    if (rp > 0 && rp < 1) {
+      rip.style.opacity = (1 - rp) * 0.85;
+      rip.style.left = '145px'; rip.style.top = '458px';
+      rip.style.transform = `scale(${0.4 + 1.4 * rp})`;
+    } else {
+      rip.style.opacity = '0';
+    }
+
+  } else if (activeIdx === 6) {
+    // SCENE 6: For Creators — Image 1 (Centered on "Learn Skills from Experts", "Start Selling Courses", and workshop table!)
+    sceneEls[6].style.opacity = '1';
+    const enterP = easeOutBack(localT / 0.26);
+    document.getElementById('s6-head').style.transform = `translateY(${16 * (1 - enterP)}px)`;
+    document.getElementById('s6-frame').style.transform = `translateY(${32 * (1 - enterP)}px) scale(${0.95 + 0.05 * enterP})`;
+
+    const shareT = findWordStart(b.words, 'share', b.start + b.duration * 0.42);
+    const techT = findWordStart(b.words, 'without', b.start + b.duration * 0.72);
+    document.getElementById('s6-p0').classList.toggle('lit', localT >= 0.20);
+    document.getElementById('s6-p1').classList.toggle('lit', t >= shareT);
+    document.getElementById('s6-p2').classList.toggle('lit', t >= techT);
+
+    const u = easeInOut(localT / b.duration);
+    const sc = lerp(1.06, 1.15, u);
+    const tx = lerp(-18, -42, u);
+    const ty = lerp(-640, -705, u);
+    document.getElementById('s6-img1').style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+
+    const cur = document.getElementById('s6-cursor');
+    const cU = easeInOut(localT / Math.max(0.5, shareT - b.start));
+    cur.style.left = `${Math.round(lerp(760, 402, cU))}px`;
+    cur.style.top = `${Math.round(lerp(660, 476, cU))}px`;
+    cur.style.transform = `scale(${Math.abs(t - shareT) < 0.10 ? 0.82 : 1.0})`;
+
+    const rip = document.getElementById('s6-ripple');
+    const rp = clamp01((t - shareT) / 0.32);
+    if (rp > 0 && rp < 1) {
+      rip.style.opacity = (1 - rp) * 0.85;
+      rip.style.left = '372px'; rip.style.top = '446px';
+      rip.style.transform = `scale(${0.4 + 1.4 * rp})`;
+    } else {
+      rip.style.opacity = '0';
+    }
+
+  } else {
+    // SCENE 7: Comeback Finale
+    sceneEls[7].style.opacity = '1';
+    const learnT = findWordStart(b.words, 'learn', b.start + b.duration * 0.36);
+
+    const sub1Vis = 1 - clamp01((t - (learnT - 0.18)) / 0.18);
+    const sub1El = document.getElementById('s7-sub1');
+    sub1El.style.opacity = sub1Vis;
+    const s1Enter = easeOutBack(localT / 0.28);
+    sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter}) translateY(${-28 * (1 - sub1Vis)}px)`;
+    document.getElementById('s7-underline').style.width = `${Math.round(520 * easeInOut((localT - 0.12) / 0.48))}px`;
+
+    const finT = learnT - 0.05;
+    const finEl = document.getElementById('s7-finale');
+    finEl.style.opacity = clamp01((t - finT) / 0.18);
+    const finLocal = Math.max(0, t - finT);
+
+    const eCard = easeOutBack(finLocal / 0.34);
+    document.getElementById('s7-logo').style.transform = `translateY(${32 * (1 - eCard)}px) scale(${0.90 + 0.10 * eCard})`;
+
+    const wipeP = easeInOut(finLocal / 0.38);
+    document.getElementById('s7-logo-img').style.clipPath = `inset(0 ${Math.round(84 * (1 - wipeP))}% 0 0)`;
+
+    const haloP = easeOut(finLocal / 0.55);
+    const haloEl = document.getElementById('s7-halo');
+    haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.28 : 0));
+    haloEl.style.transform = `scale(${0.76 + 0.34 * haloP})`;
+
+    const tLearn = learnT;
+    const tGrow = findWordStart(b.words, 'grow', learnT + 0.45);
+    const tSucceed = findWordStart(b.words, 'succeed', learnT + 0.90);
+    [['tw-learn', tLearn], ['tw-grow', tGrow], ['tw-succeed', tSucceed]].forEach(([id, wt]) => {
+      const wp = easeOutBack((t - wt) / 0.24);
+      const vis = clamp01((t - wt) / 0.12);
+      const wEl = document.getElementById(id);
+      wEl.style.opacity = 0.18 + 0.82 * vis;
+      wEl.style.transform = `translateY(${14 * (1 - wp)}px) scale(${0.94 + 0.06 * wp})`;
+    });
+
+    const followT = findWordStart(b.words, 'follow', tSucceed + 0.45);
+    const ctaP = easeOutBack((t - followT) / 0.32);
+    const ctaEl = document.getElementById('s7-cta');
+    ctaEl.style.opacity = clamp01((t - followT) / 0.18);
+    ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP})`;
+
+    const sheenP = clamp01((t - (followT + 0.25)) / 0.70);
+    document.getElementById('s7-sheen').style.left = `${-180 + 1140 * easeInOut(sheenP)}px`;
+  }
+
+  // Word-highlighted captions
+  const capZone = document.getElementById('caption-zone');
+  const capBox = document.getElementById('caption-box');
+  const hideCaptions = (activeIdx === 7) && (t >= findWordStart(b.words, 'learn', b.start + b.duration * 0.36) - 0.12);
+  if (hideCaptions) {
+    capZone.style.opacity = '0';
+  } else {
+    const words = b.words || [];
+    let activeWordIdx = -1;
+    for (let i = 0; i < words.length; i++) {
+      if (t >= words[i].start && t <= words[i].end + 0.12) activeWordIdx = i;
+    }
+    if (activeWordIdx === -1) {
+      for (let i = words.length - 1; i >= 0; i--) {
+        if (t >= words[i].start) { activeWordIdx = i; break; }
+      }
+      if (activeWordIdx === -1 && words.length > 0) activeWordIdx = 0;
+    }
+    if (words.length === 0) {
+      capZone.style.opacity = '0';
+    } else {
+      capZone.style.opacity = '1';
+      const chunkIdx = Math.floor(activeWordIdx / 4);
+      const chunk = words.slice(chunkIdx * 4, chunkIdx * 4 + 4);
+      capBox.innerHTML = chunk.map((w, idx) => {
+        const globalIdx = chunkIdx * 4 + idx;
+        const cls = globalIdx === activeWordIdx ? 'cap-word active' : 'cap-word';
+        return `<span class="${cls}">${w.word}</span>`;
+      }).join('');
+    }
+  }
+};
+</script>
+</body>
+</html>

@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Upload rendered output files into an organized folder structure under Google Drive 03_Ready_for_Review."""
+"""Upload rendered output files into Google Drive 03_Ready_for_Review using chunked resumable uploads."""
 
 import json
 import mimetypes
 import os
 import sys
+import time
 from pathlib import Path
 import requests
 
 REVIEW_ROOT_ID = "1U0MxR6wzglQ5G_LTiPLY2D3LzaeTHPOe"
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT / "output"
+CHUNK_SIZE = 32 * 1024 * 1024  # 32 MB (multiple of 256 KB required by Drive resumable API)
 
 
 def get_access_token(client_id: str, client_secret: str, refresh_token: str) -> str:
@@ -22,7 +24,7 @@ def get_access_token(client_id: str, client_secret: str, refresh_token: str) -> 
             "refresh_token": refresh_token,
             "grant_type": "refresh_token",
         },
-        timeout=20,
+        timeout=25,
     )
     if r.status_code != 200:
         raise RuntimeError(f"Google OAuth token refresh failed ({r.status_code}): {r.text[:250]}")
@@ -36,7 +38,7 @@ def get_or_create_folder(token: str, name: str, parent_id: str) -> str:
         "https://www.googleapis.com/drive/v3/files",
         headers={"Authorization": f"Bearer {token}"},
         params={"q": q, "fields": "files(id,name)"},
-        timeout=20,
+        timeout=25,
     )
     r.raise_for_status()
     files = r.json().get("files", [])
@@ -47,7 +49,7 @@ def get_or_create_folder(token: str, name: str, parent_id: str) -> str:
         "https://www.googleapis.com/drive/v3/files",
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         json={"name": name, "mimeType": "application/vnd.google-apps.folder", "parents": [parent_id]},
-        timeout=20,
+        timeout=25,
     )
     cr.raise_for_status()
     return cr.json()["id"]
@@ -56,6 +58,7 @@ def get_or_create_folder(token: str, name: str, parent_id: str) -> str:
 def upload_file(access_token: str, local_path: Path, folder_id: str) -> dict:
     mime_type, _ = mimetypes.guess_type(str(local_path))
     mime_type = mime_type or "application/octet-stream"
+    file_size = local_path.stat().st_size
     metadata = {"name": local_path.name, "parents": [folder_id]}
 
     init = requests.post(
@@ -64,7 +67,7 @@ def upload_file(access_token: str, local_path: Path, folder_id: str) -> dict:
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json; charset=UTF-8",
             "X-Upload-Content-Type": mime_type,
-            "X-Upload-Content-Length": str(local_path.stat().st_size),
+            "X-Upload-Content-Length": str(file_size),
         },
         data=json.dumps(metadata),
         timeout=30,
@@ -72,11 +75,37 @@ def upload_file(access_token: str, local_path: Path, folder_id: str) -> dict:
     if init.status_code not in (200, 201):
         raise RuntimeError(f"Drive resumable init failed ({init.status_code}): {init.text[:250]}")
 
+    upload_uri = init.headers["Location"]
+    if file_size <= CHUNK_SIZE:
+        with open(local_path, "rb") as f:
+            up = requests.put(upload_uri, headers={"Content-Type": mime_type}, data=f, timeout=180)
+        if up.status_code not in (200, 201):
+            raise RuntimeError(f"Drive upload failed ({up.status_code}): {up.text[:250]}")
+        return up.json()
+
+    offset = 0
     with open(local_path, "rb") as f:
-        up = requests.put(init.headers["Location"], headers={"Content-Type": mime_type}, data=f, timeout=300)
-    if up.status_code not in (200, 201):
-        raise RuntimeError(f"Drive upload failed ({up.status_code}): {up.text[:250]}")
-    return up.json()
+        while offset < file_size:
+            chunk = f.read(CHUNK_SIZE)
+            end = offset + len(chunk) - 1
+            headers = {
+                "Content-Type": mime_type,
+                "Content-Length": str(len(chunk)),
+                "Content-Range": f"bytes {offset}-{end}/{file_size}",
+            }
+            for attempt in range(4):
+                up = requests.put(upload_uri, headers=headers, data=chunk, timeout=180)
+                if up.status_code in (200, 201):
+                    return up.json()
+                if up.status_code == 308:
+                    break
+                if attempt == 3:
+                    raise RuntimeError(f"Drive chunk upload failed at byte {offset} ({up.status_code}): {up.text[:250]}")
+                time.sleep(2 * (attempt + 1))
+            offset += len(chunk)
+            print(f"[gdrive] {local_path.name}: {offset}/{file_size} bytes uploaded", flush=True)
+
+    raise RuntimeError(f"Upload loop completed without final JSON response for {local_path.name}")
 
 
 def main():
@@ -101,7 +130,7 @@ def main():
     ver_id = get_or_create_folder(token, version_folder, proj_id)
     print(f"[gdrive] Target folder: 03_Ready_for_Review/{project_folder}/{version_folder} (id={ver_id})", flush=True)
 
-    for fname in [video_name, "qa_report.json", "attribution_manifest.json", "timeline.json"]:
+    for fname in [video_name, "thumbnail_720p.png", "qa_report.json", "attribution_manifest.json", "timeline.json"]:
         p = OUTPUT_DIR / fname
         if p.exists():
             res = upload_file(token, p, ver_id)

@@ -381,6 +381,10 @@ def main():
         manifest_path = ROOT / manifest_path
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("long_form_mode"):
+        import produce_long_video
+        produce_long_video.run_pipeline(manifest_path, manifest)
+        return
     if manifest["voiceover"].get("allow_cloning"):
         raise RuntimeError("Voice cloning is disabled until adult review is completed.")
 
