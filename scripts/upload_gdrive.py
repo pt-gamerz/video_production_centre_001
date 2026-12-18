@@ -101,7 +101,7 @@ def main():
     ver_id = get_or_create_folder(token, version_folder, proj_id)
     print(f"[gdrive] Target folder: 03_Ready_for_Review/{project_folder}/{version_folder} (id={ver_id})", flush=True)
 
-    for fname in [video_name, "qa_report.json", "attribution_manifest.json", "timeline.json"]:
+    for fname in [video_name, "thumbnail_720p.png", "qa_report.json", "attribution_manifest.json", "timeline.json"]:
         p = OUTPUT_DIR / fname
         if p.exists():
             res = upload_file(token, p, ver_id)
