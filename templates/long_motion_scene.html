@@ -12,7 +12,11 @@
     @font-face { font-family: "Poppins"; font-weight: 900; src: url("/assets/fonts/Poppins-Black.ttf") format("truetype"); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: transparent;
+    }
+    body {
       width: 1920px; height: 1080px; overflow: hidden;
       font-family: "Poppins", system-ui, sans-serif;
       background: #020B1F; color: #F8FAFC;
@@ -25,10 +29,10 @@
       position: absolute; inset: 0; overflow: hidden; z-index: 0;
       background: radial-gradient(circle at 20% 25%, #0C255A 0%, #051332 48%, #020B1F 100%);
     }
-    .bg-orb { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
-    .bg-orb.a { width: 780px; height: 780px; background: rgba(37, 99, 235, 0.28); left: -120px; top: -180px; }
-    .bg-orb.b { width: 680px; height: 680px; background: rgba(56, 189, 248, 0.16); right: -100px; bottom: -180px; }
-    .bg-orb.c { width: 520px; height: 520px; background: rgba(37, 99, 235, 0.14); left: 720px; top: 320px; }
+    .bg-orb { position: absolute; border-radius: 50%; will-change: transform; pointer-events: none; }
+    .bg-orb.a { width: 1080px; height: 1080px; left: -260px; top: -320px; background: radial-gradient(circle, rgba(37, 99, 235, 0.32) 0%, rgba(37, 99, 235, 0.12) 45%, transparent 72%); }
+    .bg-orb.b { width: 960px; height: 960px; right: -220px; bottom: -300px; background: radial-gradient(circle, rgba(56, 189, 248, 0.20) 0%, rgba(56, 189, 248, 0.07) 45%, transparent 72%); }
+    .bg-orb.c { width: 760px; height: 760px; left: 600px; top: 200px; background: radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, rgba(37, 99, 235, 0.06) 45%, transparent 72%); }
     .bg-grid {
       position: absolute; inset: -140px;
       background-image:
@@ -175,9 +179,8 @@
     #hud-card {
       position: absolute; top: 38px; left: 52px; z-index: 20;
       padding: 18px 28px; border-radius: 18px;
-      background: rgba(2, 11, 31, 0.84); border: 1.5px solid rgba(56, 189, 248, 0.36);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+      background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.40);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
     }
     .hud-ey { font-size: 14px; font-weight: 800; letter-spacing: 0.20em; color: #38BDF8; text-transform: uppercase; }
     .hud-ti { font-size: 28px; font-weight: 800; color: #FFFFFF; margin-top: 3px; }
@@ -551,8 +554,9 @@
     window.initConfig = function(cfg) {
       CFG = cfg;
       const transparentModes = ["hud", "caption"];
-      document.body.classList.toggle("transparent-bg", transparentModes.includes(cfg.mode));
-      document.getElementById("living-bg").style.display = transparentModes.includes(cfg.mode) ? "none" : "block";
+      const hideBg = transparentModes.includes(cfg.mode) || Boolean(cfg.fgOnly);
+      document.body.classList.toggle("transparent-bg", hideBg);
+      document.getElementById("living-bg").style.display = hideBg ? "none" : "block";
       const stageEl = document.getElementById("stage");
       const showStage = (cfg.mode === "motion" || cfg.mode === "ui" || cfg.mode === "thumbnail");
       stageEl.style.display = showStage ? "flex" : "none";
@@ -570,6 +574,25 @@
       } else {
         stageEl.innerHTML = "";
       }
+    };
+
+    window.getBeatKeyframeRuns = function(cfg, nFrames, fps) {
+      window.initConfig(Object.assign({}, cfg, { fgOnly: true }));
+      const st = document.getElementById("stage");
+      const cur = document.getElementById("cursor-svg");
+      const runs = [];
+      let prevSig = null;
+      for (let i = 0; i < nFrames; i++) {
+        window.setSceneFrame(i / fps);
+        const sig = st.innerHTML + "|" + cur.style.cssText;
+        if (sig === prevSig && runs.length > 0) {
+          runs[runs.length - 1][1] += 1;
+        } else {
+          runs.push([i, 1]);
+          prevSig = sig;
+        }
+      }
+      return runs;
     };
 
     window.setCaptionWords = function(chunkWords, activeIdx) {
@@ -592,7 +615,9 @@
       }
       if (CFG.mode !== "motion" && CFG.mode !== "ui" && CFG.mode !== "thumbnail") return;
 
-      updateBg((CFG.start_sec || 0) + localT);
+      if (!CFG.fgOnly) {
+        updateBg((CFG.start_sec || 0) + localT);
+      }
       const cur = document.getElementById("cursor-svg");
       const sc = CFG.scene;
       const d = CFG.duration || 10;
