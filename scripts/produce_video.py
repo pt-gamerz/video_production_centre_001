@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V4+ (Strict Portrait & Zero-Stutter Stock Selection)
-- Preserves V4 watch-later-graveyard behavior cleanly
-- Supports custom_pipeline_mode (5+ dynamic stock windows, min_duration no-loop guard, true portrait aspect preference, fps>=23 guard, sfx_cues, template selection)
+Skillify Cloud Video Production Pipeline V4+ (Portrait 9:16 & Landscape 16:9 + Zero-Stutter Stock Selection)
+- Supports custom_pipeline_mode (5+ dynamic stock windows, min_duration no-loop guard, orientation preference, fps>=23 guard, sfx_cues, template selection)
+- Supports 16:9 horizontal long-form renders (1920x1080) with automatic 1280x720 YouTube thumbnail generation
 - Supports extra_drive_files inside drive_assets for verified screenshot/brand overlays
 """
 
@@ -295,15 +295,22 @@ def synthesize_edge_tts(beats: list[dict], out_dir: Path) -> tuple[list[dict], s
     return results, "edge-tts:en-US-AndrewNeural"
 
 
-def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set, min_duration: float = 5.0) -> dict:
+def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set, min_duration: float = 5.0, target_w: int = 1080, target_h: int = 1920) -> dict:
     pexels_key = os.environ.get("PEXELS_API_KEY", "").strip()
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
 
+    is_landscape = target_w > target_h
+    desired_orientation = "landscape" if is_landscape else "portrait"
+
+    def _matches_orient(vf: dict) -> bool:
+        vw, vh = vf.get("width") or 0, vf.get("height") or 0
+        return (vw > vh) if is_landscape else (vh > vw)
+
     if pexels_key:
-        for strict_portrait in (True, False):
+        for strict_orient in (True, False):
             for q in queries:
                 try:
-                    params = {"query": q, "per_page": 20, "orientation": "portrait"}
+                    params = {"query": q, "per_page": 20, "orientation": desired_orientation}
                     r = requests.get(
                         "https://api.pexels.com/videos/search",
                         headers={"Authorization": pexels_key},
@@ -320,14 +327,13 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set, min_durat
                                 if vf.get("file_type") == "video/mp4"
                                 and ((vf.get("width") or 0) >= 720 and (vf.get("height") or 0) >= 720)
                             ]
-                            if strict_portrait:
-                                candidates = [vf for vf in candidates if (vf.get("height") or 0) > (vf.get("width") or 0)]
+                            if strict_orient:
+                                candidates = [vf for vf in candidates if _matches_orient(vf)]
                             if not candidates:
                                 continue
-                            # Rank true portrait files closest to 1080x1920 highest
                             candidates.sort(key=lambda x: (
-                                0 if (x.get("height") or 0) > (x.get("width") or 0) else 1,
-                                abs((x.get("width") or 0) - 1080) + abs((x.get("height") or 0) - 1920),
+                                0 if _matches_orient(x) else 1,
+                                abs((x.get("width") or 0) - target_w) + abs((x.get("height") or 0) - target_h),
                             ))
                             chosen_f = candidates[0]
                             dl = requests.get(chosen_f["link"], timeout=60)
@@ -349,7 +355,7 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set, min_durat
                                     "source_duration": v.get("duration"),
                                 }
                 except Exception as e:
-                    print(f"[stock] Pexels '{q}' (portrait={strict_portrait}) failed: {e}", flush=True)
+                    print(f"[stock] Pexels '{q}' (orient_match={strict_orient}) failed: {e}", flush=True)
 
     if pixabay_key:
         for q in queries:
@@ -547,13 +553,17 @@ def main():
             (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]], "push_in", "moody"),
         ]
 
+    fps = int(manifest.get("fps", 60))
+    width = int(manifest.get("width", 1080))
+    height = int(manifest.get("height", 1920))
+
     attributions = []
     norm_clips = []
     for slot_idx, t0, t1, queries, cam_mode, grade_mode in stock_windows:
         raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
         norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
         needed_dur = (t1 - t0) + 1.5
-        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(5.0, needed_dur))
+        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(5.0, needed_dur), target_w=width, target_h=height)
         meta["beat_index"] = slot_idx
         meta["window"] = [round(t0, 3), round(t1, 3)]
         attributions.append(meta)
@@ -562,16 +572,16 @@ def main():
         clip_dur = max(0.6, (t1 - t0) + 0.60)
 
         if cam_mode == "push_in_strong":
-            cam_vf = "scale='1080*(1+0.10*min(1,t/3.8))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+            cam_vf = f"scale='{width}*(1+0.10*min(1,t/3.8))':'-2':eval=frame,crop={width}:{height}:(iw-{width})/2:(ih-{height})/2"
         elif cam_mode == "push_in":
-            cam_vf = "scale='1080*(1+0.07*min(1,t/3.2))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+            cam_vf = f"scale='{width}*(1+0.07*min(1,t/3.2))':'-2':eval=frame,crop={width}:{height}:(iw-{width})/2:(ih-{height})/2"
         else:
-            cam_vf = "scale='1080*(1.06-0.06*min(1,t/2.8))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+            cam_vf = f"scale='{width}*(1.06-0.06*min(1,t/2.8))':'-2':eval=frame,crop={width}:{height}:(iw-{width})/2:(ih-{height})/2"
 
         eq_vf = "eq=saturation=1.02:brightness=0.02:contrast=1.04" if grade_mode == "warm" else "eq=saturation=0.92:brightness=0.01:contrast=1.07"
         vf = (
-            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-            f"fps=60,{cam_vf},{eq_vf},"
+            f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+            f"fps={fps},{cam_vf},{eq_vf},"
             f"tpad=stop_mode=clone:stop_duration=1.0,format=yuv420p"
         )
         run_cmd([
@@ -587,9 +597,6 @@ def main():
 
     master_wav = build_master_audio(beat_results, timeline, assets, work_dir, manifest=manifest)
 
-    fps = int(manifest.get("fps", 60))
-    width = int(manifest.get("width", 1080))
-    height = int(manifest.get("height", 1920))
     bitrate = manifest.get("video_bitrate", "22M")
     out_filename = manifest.get("output_filename", f"{manifest['id']}.mp4")
     out_mp4 = OUTPUT_DIR / out_filename
@@ -684,7 +691,11 @@ def main():
         "stock_clip_count": len(attributions),
         "stock_attribution": attributions,
     }
-    assert qa["width"] == 1080 and qa["height"] == 1920, f"Bad dimensions: {qa}"
+    assert qa["width"] == width and qa["height"] == height, f"Bad dimensions (expected {width}x{height}): {qa}"
+    if width >= height:
+        thumb_sec = float(manifest.get("thumbnail_sec", min(3.5, qa["duration_sec"] * 0.35)))
+        thumb_path = OUTPUT_DIR / "thumbnail_720p.png"
+        run_cmd(["ffmpeg", "-y", "-ss", f"{thumb_sec:.2f}", "-i", str(out_mp4), "-vframes", "1", "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2", str(thumb_path)])
     assert qa["r_frame_rate"] == "60/1", f"Bad fps: {qa}"
     assert qa["stock_clip_count"] >= 3, f"Expected >=3 stock clips: {qa}"
     assert qa["size_bytes"] > 1_000_000, "Output file suspiciously small"
