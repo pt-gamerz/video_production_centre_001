@@ -1,0 +1,686 @@
+{
+  "id": "effective-skill-learning-long",
+  "long_form_mode": true,
+  "project_folder": "How Learning Skills Effectively Can Change Your Life",
+  "version_folder": "V2 (2026-12-19)",
+  "output_filename": "How_Learning_Skills_Effectively_Changes_Your_Life_V2_16x9.mp4",
+  "title": "How Learning Skills Effectively Can Change Your Life",
+  "template": "templates/long_motion_scene.html",
+  "aspect_ratio": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 60,
+  "video_crf": 19,
+  "video_maxrate": "24M",
+  "video_bufsize": "36M",
+  "caption_words_per_chunk": 4,
+  "min_duration_sec": 510.0,
+  "max_duration_sec": 650.0,
+  "bgm_narration_vol": 0.095,
+  "bgm_outro_vol": 0.22,
+  "exclude_stock_ids": [
+    "pexels:6803592",
+    "pexels:6913257",
+    "pexels:12893579",
+    "pexels:12908966",
+    "pexels:7989667",
+    "pexels:8086502",
+    "pexels:6952830"
+  ],
+  "brand": {
+    "primary_blue": "#2563EB",
+    "accent_cyan": "#38BDF8",
+    "dark_navy": "#04070D",
+    "navy_surface": "#0B1733",
+    "text_white": "#F8FAFC",
+    "tagline": "Learn. Grow. SUCCEED.",
+    "waitlist_url": "https://forms.gle/ChULvYW7LUECCuLo6",
+    "cta_handle": "@team_skillify"
+  },
+  "drive_assets": {
+    "wordmark_id": "1dX2tOMFdhJ6wyUGmuvzwlVZ7I9WxhBuK",
+    "bgm_id": "1EnbCDayKv1r6lJuV_uezjVctNxonx3uN",
+    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx",
+    "extra_drive_files": {
+      "bgm_tension.mp3": "1QiLtVEPxCPC95SqIouSk2Ajc6ClGv_yd",
+      "bgm_ambient.mp3": "1UQRIQnMuysvNAM-8YwejL6qIVlP-P8km",
+      "screen_1.webp": "1Tpb7akbdFdBo86eCSZm04RmtgjqvWUof",
+      "screen_2.webp": "1zUuBvMQ9jaD75eisY2mS84i0wNMFMhoz",
+      "screen_5.webp": "1EZUXFlf7Ta5jZ1SQkDx1tB91tufnD7pQ"
+    },
+    "extra_http_files": {
+      "bgm_deep_urban.mp3": "https://assets.mixkit.co/music/623/623.mp3",
+      "bgm_driving_ambition.mp3": "https://assets.mixkit.co/music/32/32.mp3"
+    }
+  },
+  "bgm_chapters": [
+    {"start_beat": "hook_flash", "file": "bgm_tension.mp3", "vol_mult": 0.96},
+    {"start_beat": "illusion_cards_to_freedom", "file": "bgm_ambient.mp3", "vol_mult": 1.00},
+    {"start_beat": "confidence_proof_broll", "file": "bgm_deep_urban.mp3", "vol_mult": 0.98},
+    {"start_beat": "build_vs_tutorial_motion", "file": "bgm_driving_ambition.mp3", "vol_mult": 1.00},
+    {"start_beat": "reset_checklist_motion", "file": "bgm_beast_mode.mp3", "vol_mult": 1.05}
+  ],
+  "voiceover": {
+    "provider": "edge_or_elevenlabs_full_budget",
+    "allow_cloning": false,
+    "preferred_voices": ["Charlie", "Liam", "Adam", "Chris", "Brian"],
+    "edge_voice": "en-US-AndrewNeural",
+    "edge_rate": "+10%",
+    "elevenlabs_speed": 1.10,
+    "beats": [
+      {
+        "id": "hook_flash",
+        "mode": "stock",
+        "scene": "hook_flash",
+        "pause_after": 0.14,
+        "stock_shots": [
+          {
+            "queries": ["student tired laptop night studying dark desk", "person stressed computer late night"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "moody",
+            "hud_eyebrow": "CHAPTER 01 • THE LEARNING PARADOX",
+            "hud_title": "Hours Watched vs. Real Output",
+            "shot_badge": "10 HOURS WATCHED",
+            "shot_badge_red": true
+          },
+          {
+            "queries": ["person staring blank laptop screen thinking", "frustrated developer monitor desk"],
+            "camera_motion": "pull_back",
+            "color_grade": "moody",
+            "hud_eyebrow": "CHAPTER 01 • DAY ONE",
+            "hud_title": "Open A Blank Project",
+            "shot_badge": "ZERO BUILT",
+            "shot_badge_red": true
+          }
+        ],
+        "text": "Ten hours of tutorials finished cleanly. Open one blank project on your own. Your mind goes completely quiet."
+      },
+      {
+        "id": "hook_timeline",
+        "mode": "motion",
+        "bg_style": "obsidian",
+        "scene": "hook_timeline",
+        "pause_after": 0.14,
+        "text": "You highlighted clean notes. You nodded smoothly through every single minute of polished video explanations and saved full playlists for the weekend. Yet seven days later, without someone guiding every click beside you, nothing useful actually comes out."
+      },
+      {
+        "id": "hook_builders_broll",
+        "mode": "stock",
+        "scene": "hook_builders_broll",
+        "pause_after": 0.14,
+        "stock_shots": [
+          {
+            "queries": ["developer coding fast keyboard dark desk", "software engineer building application smoothly"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "warm",
+            "hud_eyebrow": "REALITY CHECK",
+            "hud_title": "Why Some Builders Ship Fast",
+            "shot_badge": "NOT A TALENT GAP",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["designer creating studio workstation monitor", "person focused laptop building project cleanly"],
+            "camera_motion": "pan_right_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "THE ROOT CAUSE",
+            "hud_title": "Effort Was Never Missing",
+            "shot_badge": "IT'S THE SYSTEM",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "That frozen blank-screen moment has nothing to do with discipline, intelligence, or spare time. Almost everyone gets trapped inside a passive learning routine engineered for comfort, never for real-world capability."
+      },
+      {
+        "id": "hook_roadmap_tease",
+        "mode": "motion",
+        "bg_style": "cobalt",
+        "scene": "hook_roadmap_tease",
+        "pause_after": 0.28,
+        "text": "Over the next nine minutes, you will uncover why passive videos fool your brain, how real skill mastery compounds across your entire career, and how the five-stage loop—Learn, Practice, Build, Improve, and Succeed—turns silent hours into undeniable capability. Now let us understand the illusion of it: why watching feels so much better than doing."
+      },
+      {
+        "id": "illusion_cards_to_freedom",
+        "mode": "motion",
+        "bg_style": "obsidian",
+        "scene": "illusion_cards_to_freedom",
+        "pause_after": 0.18,
+        "text": "When you confuse passive watching with genuine skill building, you spend precious weeks chasing false momentum and end up frustrated right back at square one. Dropping passive habits transforms your life across four powerful pillars: your everyday confidence, your career leverage, your practical independence, and your freedom over what opportunities you chase. Let us uncover the exact psychological trap keeping intelligent, motivated learners stuck watching without building."
+      },
+      {
+        "id": "passenger_broll",
+        "mode": "stock",
+        "scene": "passenger_broll",
+        "pause_after": 0.16,
+        "stock_shots": [
+          {
+            "queries": ["young man watching laptop headphones desk", "student watching online course home desk"],
+            "camera_motion": "push_in",
+            "color_grade": "moody",
+            "hud_eyebrow": "CHAPTER 02 • THE ILLUSION OF COMPETENCE",
+            "hud_title": "Why Watching Feels Productive",
+            "shot_badge": "RECOGNITION MODE",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["many browser tabs screen scrolling overload", "person overwhelmed notebooks multiple screens"],
+            "camera_motion": "pan_left_zoom",
+            "color_grade": "moody",
+            "hud_eyebrow": "FALSE FLUENCY",
+            "hud_title": "Endless Bookmarks Never Sticky",
+            "shot_badge": "BOOKMARK OVERLOAD",
+            "shot_badge_red": true
+          },
+          {
+            "queries": ["car passenger window view city driving road", "person driving car night steering wheel"],
+            "camera_motion": "pull_back",
+            "color_grade": "moody",
+            "hud_eyebrow": "THE PASSENGER PARADOX",
+            "hud_title": "Watching Someone Else Drive",
+            "shot_badge": "PASSENGER SEAT TRAP",
+            "shot_badge_red": true
+          }
+        ],
+        "text": "Notice what happens when a seasoned instructor walks effortlessly through advanced steps on video. Every jump looks obvious, clean, and well rehearsed, so your brain whispers, that makes total sense, I understand this completely now. Psychologists give that sensation a specific name: recognition, not recall. You sat peacefully in the passenger seat while someone else navigated complex intersections cleanly, then assumed you already knew how to drive that route alone in the dark."
+      },
+      {
+        "id": "recognition_dial",
+        "mode": "motion",
+        "bg_style": "blueprint",
+        "scene": "recognition_dial",
+        "pause_after": 0.28,
+        "text": "Put passive comfort beside effective skill building and the gap becomes impossible to ignore. Passive watching optimizes purely for comfort: smooth explanations, spotless files, zero awkward friction, and forgetting nearly everything inside forty-eight hours. Effective learning welcomes early mistakes because debugging tiny confusions is literally what cements long-term recall. Once you drop the comfort blanket, what actually changes in your life when even one hard skill clicks? Let us look at the proof next."
+      },
+      {
+        "id": "confidence_proof_broll",
+        "mode": "stock",
+        "scene": "confidence_proof_broll",
+        "pause_after": 0.16,
+        "stock_shots": [
+          {
+            "queries": ["confident designer working creative studio monitor", "creative woman editing monitor clean desk"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "warm",
+            "hud_eyebrow": "CHAPTER 03 • WHY SKILLS COMPOUND",
+            "hud_title": "Confidence Backed By Real Proof",
+            "shot_badge": "PROOF OVER HYPE",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["software engineer writing code smoothly office", "programmer coding dual monitor office"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "INTERNAL SHIFT",
+            "hud_title": "Calm Under Unfamiliar Challenges",
+            "shot_badge": "ANXIETY DROPS",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["confident entrepreneur analyzing notebook coffee", "writer working calmly sunlit table"],
+            "camera_motion": "pan_right_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "SELF-RELIANCE",
+            "hud_title": "From Hesitation To Initiative",
+            "shot_badge": "SELF-RELIANCE",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "It is tempting to treat a skill as nothing beyond one extra bullet point sitting cleanly on a resume. Yet the real life transformation runs much deeper—whether you master software development, interface design, persuasive writing, video storytelling, or personal finance. First, chronic imposter anxiety fades sharply because self-belief stops leaning on fragile pep talks and starts standing firmly on concrete proof of real projects you built with your own two hands."
+      },
+      {
+        "id": "compound_curve_live",
+        "mode": "motion",
+        "bg_style": "cobalt",
+        "scene": "compound_curve_live",
+        "pause_after": 0.16,
+        "text": "Second, practical learning compounds silently just like compound interest. Your first hard skill always feels slowest because simultaneously you are training focus, dismantling intimidation, and learning how to push past clunky early mistakes. Yet the instant you conquer how to acquire one real craft deeply, your second skill and your third skill unlock in half the time. You stop waiting around for someone else to grant permission because undeniable competence opens doors by itself."
+      },
+      {
+        "id": "ch3_life_examples_motion",
+        "mode": "motion",
+        "bg_style": "cobalt",
+        "scene": "ch3_life_examples_motion",
+        "pause_after": 0.16,
+        "text": "Look at how stacking even two complementary abilities shifts your everyday reality completely. A software builder who understands visual hierarchy launches products people genuinely love using instead of clunky interfaces nobody finishes. A designer or creator who understands structured systems translates tangled chaos into crisp stories that earn trust immediately. And when rapid technology shifts rewrite entire industries every year, your practiced ability to dissect unfamiliar tools protects your independence far better than static credentials."
+      },
+      {
+        "id": "cross_skill_broll_bridge",
+        "mode": "stock",
+        "scene": "cross_skill_broll_bridge",
+        "pause_after": 0.28,
+        "stock_shots": [
+          {
+            "queries": ["two teammates collaborating laptop modern desk", "startup team brainstorming studio laptop"],
+            "camera_motion": "push_in",
+            "color_grade": "warm",
+            "hud_eyebrow": "CROSS-SKILL LEVERAGE",
+            "hud_title": "Multiplying Career & Venture Options",
+            "shot_badge": "SKILL STACKING",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["architect builder sketching plan modern table", "engineer sketching wireframe tablet desk"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "ADAPTIVE FREEDOM",
+            "hud_title": "Memorized Facts Expire Quickly",
+            "shot_badge": "OWN YOUR GROWTH",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["person working cafe laptop freedom focused", "young developer clean desk natural light"],
+            "camera_motion": "pan_left_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "THE BIG QUESTION",
+            "hud_title": "How Do You Build Skills Without Stalling?",
+            "shot_badge": "NEXT: 5-STAGE SYSTEM",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "Memorized shortcuts age out overnight, yet the discipline of dissecting unfamiliar tools from zero stays valuable forever. That brings us directly to the practical question that matters most today: how do you replace accidental dabbling with a repeatable system? Next, let us walk inside the five-stage mastery loop step by step."
+      },
+      {
+        "id": "loop_cycle_tower",
+        "mode": "motion",
+        "bg_style": "obsidian",
+        "scene": "loop_cycle_tower",
+        "pause_after": 0.16,
+        "text": "Chapter four: the practical system. Separating ambitious learners who remain eternal spectators from those who quietly gain mastery comes down to running five clear stages in strict sequence: Learn, Practice, Build, Improve, and Succeed. Every single stage carries one concrete job—skip any step cleanly in the middle, and months of studying slip right through your fingers."
+      },
+      {
+        "id": "learn_intent_broll",
+        "mode": "stock",
+        "scene": "learn_intent_broll",
+        "pause_after": 0.16,
+        "stock_shots": [
+          {
+            "queries": ["person writing focused notes notebook laptop desk", "student concentrated learning desk lamp"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "moody",
+            "hud_eyebrow": "STAGE 01 • LEARN WITH INTENT",
+            "hud_title": "Pick One Target Before Pressing Play",
+            "shot_badge": "01 • LEARN WITH INTENT",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["close up hands taking notes notebook pen", "developer reading documentation cleanly screen"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "ACTIVE COMPRESSION",
+            "hud_title": "Summarize Mechanisms Clearly",
+            "shot_badge": "DROP MARATHON BINGES",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["student pausing laptop studying thoughtfully", "woman studying desk writing key concepts"],
+            "camera_motion": "pan_right_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "TWENTY-MINUTE FOCUS",
+            "hud_title": "Small Wins Compound Fast",
+            "shot_badge": "ONE GOAL AT A TIME",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "Stage one is Learn, practiced with strict clarity. Stop diving into giant six-hour courses praying random excitement keeps you awake past midnight. Before pressing play on any lesson, ask one disciplined question: what exact micro-problem will I solve inside twenty minutes? Grasp one single core mechanism quietly, capture three clean summary cues in your own wording, and hit pause intentionally before information overload blurs every idea together."
+      },
+      {
+        "id": "split_timer_8_12",
+        "mode": "motion",
+        "bg_style": "blueprint",
+        "scene": "split_timer_8_12",
+        "pause_after": 0.18,
+        "text": "Immediately lock in stage two using the eight-plus-twelve rhythm. Spend eight focused minutes grasping one core principle smoothly, then press pause and dedicate twelve full minutes applying it directly from memory. Binge-watching five smooth tutorials back-to-back floods your evening with cheap excitement while wiping out lesson one by sunrise. Short deliberate repetition anchors real skill twice as deep."
+      },
+      {
+        "id": "practice_drill_broll_bridge",
+        "mode": "stock",
+        "scene": "practice_drill_broll_bridge",
+        "pause_after": 0.28,
+        "stock_shots": [
+          {
+            "queries": ["hands typing fast keyboard coding close up", "developer typing laptop keyboard close shot"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "warm",
+            "hud_eyebrow": "STAGE 02 • DELIBERATE PRACTICE",
+            "hud_title": "Rebuild Without Peeking Back",
+            "shot_badge": "02 • HANDS-ON DRILL",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["young programmer debugging code terminal monitor", "graphic designer working stylus tablet screen"],
+            "camera_motion": "pull_back",
+            "color_grade": "moody",
+            "hud_eyebrow": "DESIRABLE FRICTION",
+            "hud_title": "Troubleshooting Forges Mastery",
+            "shot_badge": "BREAK & FIX IT",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["person practicing guitar studio close up", "craftsperson building workspace hands focus"],
+            "camera_motion": "pan_left_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "THE NEXT LEAP",
+            "hud_title": "Practice Alone Still Has Safety Rails",
+            "shot_badge": "NEXT: REAL PROJECTS",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "During those twelve minutes, resist the reflex to peek back at solutions every four seconds. Recreate the work blind, twist parameters deliberately, intentionally break an element, and trace how to repair it independently. When that mental tug feels awkward, celebrate it—those messy micro-struggles literally forge lasting neural connections. Yet guided drills still carry training wheels. Up next: why building messy real projects beats staying comfortable forever."
+      },
+      {
+        "id": "build_vs_tutorial_motion",
+        "mode": "motion",
+        "bg_style": "cobalt",
+        "scene": "build_vs_tutorial_motion",
+        "pause_after": 0.16,
+        "text": "Chapter five unleashes the true engine of skill growth: stages three and four, Build and Improve. Tight exercises train your reflexes neatly, yet lasting capability erupts only when you abandon pre-packaged safety rails and construct something meaningful on your own."
+      },
+      {
+        "id": "build_projects_broll",
+        "mode": "stock",
+        "scene": "build_projects_broll",
+        "pause_after": 0.16,
+        "stock_shots": [
+          {
+            "queries": ["developer building real application workstation monitor", "web designer designing responsive screen studio"],
+            "camera_motion": "push_in",
+            "color_grade": "warm",
+            "hud_eyebrow": "STAGE 03 • BUILD REAL PROJECTS",
+            "hud_title": "Keep Scope Small & Completable",
+            "shot_badge": "03 • BUILD & SHIP",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["video editor timeline workstation studio", "creative team building prototype paper laptop"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "EDGE CASES MATTER",
+            "hud_title": "Where Real Fluency Forms",
+            "shot_badge": "SOLVE REAL GAPS",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["creator assembling project desk workshop", "person completing project work laptop desk"],
+            "camera_motion": "pan_right_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "TANGIBLE PROOF",
+            "hud_title": "Theory Replaced By Finished Work",
+            "shot_badge": "PROOF YOU SHIPPED",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "Design an approachable small deliverable you can realistically finish inside days: a clean single-page showcase website, a useful personal spending tracker, a tightly paced two-minute video edit, or a mini automation fixing an everyday headache for a friend. Recorded courses lay out spotless, predictable roads with zero potholes. Building from scratch forces you to wire scattered pieces together, fix weird unexpected bugs, trim scope cleanly, and hold solid proof nobody can take away."
+      },
+      {
+        "id": "improve_feedback_broll",
+        "mode": "stock",
+        "scene": "improve_feedback_broll",
+        "pause_after": 0.16,
+        "stock_shots": [
+          {
+            "queries": ["mentor reviewing laptop work student coaching", "colleagues reviewing design screen discussing cleanly"],
+            "camera_motion": "push_in",
+            "color_grade": "warm",
+            "hud_eyebrow": "STAGE 04 • IMPROVE WITH FEEDBACK",
+            "hud_title": "Compare Honestly & Ask Critique",
+            "shot_badge": "04 • SHORTEN LOOPS",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["designer adjusting color palette laptop screen close up", "developer testing code clean office desk"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "ITERATE FASTER",
+            "hud_title": "Refine Version One Into Two",
+            "shot_badge": "V1 → V2 → V3",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "Then roll straight into stage four: Improve. Your initial draft will inevitably look rough, slow, or clumsy compared against masters ten years ahead—and accepting that truth upfront liberates you completely. Never throw version one away silently or crawl back to easy beginner videos just to feel comfortable again."
+      },
+      {
+        "id": "ch5_feedback_loop_motion",
+        "mode": "motion",
+        "bg_style": "blueprint",
+        "scene": "ch5_feedback_loop_motion",
+        "pause_after": 0.16,
+        "text": "Treat version one strictly like raw clay waiting on a workbench. Hold your finished draft directly beside high-standard examples you deeply admire, ask sharp peers for direct unfiltered feedback, spot the single weakest flaw hurting clarity or performance most, and upgrade that exact flaw cleanly inside version two."
+      },
+      {
+        "id": "perfection_strike_bridge",
+        "mode": "motion",
+        "bg_style": "obsidian",
+        "scene": "perfection_strike_bridge",
+        "pause_after": 0.28,
+        "text": "Perfection on day one is a seductive myth keeping capable learners stuck watching from the bleachers. Ten honest cycles of shipping rough work, diagnosing what slipped, and tightening one specific flaw beat years of cautious procrastination effortlessly. Now let us step into stage five—and discover what opens up for both ambitious learners and dedicated knowledge creators."
+      },
+      {
+        "id": "dual_lanes_blueprint",
+        "mode": "motion",
+        "bg_style": "blueprint",
+        "scene": "dual_lanes_blueprint",
+        "pause_after": 0.16,
+        "text": "Chapter six celebrates stage five: Succeed—where sustained practical effort transforms cleanly into genuine opportunity across two vital paths. As a learner, passive bookmarks convert into dependable real-world capability you bring confidently into career interviews, freelance deliveries, or ventures of your own. And as a skilled creator who climbed that steep mountain yourself, structuring clear hands-on workflows lets you help learners skip wasted months while earning sustainably from authentic expertise."
+      },
+      {
+        "id": "creator_learner_broll_bridge",
+        "mode": "stock",
+        "scene": "creator_learner_broll_bridge",
+        "pause_after": 0.28,
+        "stock_shots": [
+          {
+            "queries": ["smiling young person finishing project laptop celebration", "confident entrepreneur morning office window"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "warm",
+            "hud_eyebrow": "FOR LEARNERS",
+            "hud_title": "Real Skill Over Dusty Badges",
+            "shot_badge": "CAREER MOMENTUM",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["instructor recording online course camera studio mic", "teacher explaining concept whiteboard workshop"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "FOR CREATORS",
+            "hud_title": "Teach Clarity Without Pipeline Hassle",
+            "shot_badge": "TEACH & IMPACT",
+            "shot_badge_red": false
+          },
+          {
+            "queries": ["creator planning workspace camera notebook desk", "person editing video computer studio desk"],
+            "camera_motion": "pan_left_zoom",
+            "color_grade": "warm",
+            "hud_eyebrow": "STEP INSIDE",
+            "hud_title": "Where Skillify Fits In",
+            "shot_badge": "NEXT: PROTOTYPE TOUR",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "Bridging motivated learners hungry for action with dedicated creators eager to teach clearly without fighting technical headaches is the exact mission powering Skillify. If this practical philosophy matches how you want to grow this year, tap subscribe right now, and come step inside our early Skillify prototype preview."
+      },
+      {
+        "id": "ui_player_walkthrough",
+        "mode": "ui",
+        "bg_style": "cobalt",
+        "scene": "ui_player_walkthrough",
+        "pause_after": 0.16,
+        "text": "Chapter seven turns this entire learning philosophy into one focused digital software environment. Rather than dumping disconnected clips across dozens of distracting browser tabs, our early Skillify preview centers around smooth adaptive streaming playback, organized step-by-step learning modules, and real-time course completion tracking so momentum stays visible from lesson one through completion."
+      },
+      {
+        "id": "ui_catalog_creator_bridge",
+        "mode": "ui",
+        "bg_style": "obsidian",
+        "scene": "ui_catalog_creator_bridge",
+        "pause_after": 0.28,
+        "text": "Skillify builds thoughtfully for both communities from day one: clear outcome-first tracks for practical learners chasing real capability, paired alongside streamlined publishing workflows so creators focus completely on high-impact teaching without fighting technical video headaches. Keep in mind that these preview screens display early placeholder sample metadata and visual designs will keep evolving thoughtfully before public release. Seeing that environment makes the destination tangible—now let us tackle the three traps that derail learners in week two and make your next thirty days practical."
+      },
+      {
+        "id": "ch8_week2_traps_broll",
+        "mode": "stock",
+        "scene": "ch8_week2_traps_broll",
+        "pause_after": 0.16,
+        "stock_shots": [
+          {
+            "queries": ["person frustrated multiple browser tabs laptop desk", "stressed learner looking phone distracted desk"],
+            "camera_motion": "push_in_strong",
+            "color_grade": "moody",
+            "hud_eyebrow": "AVOID THE WEEK-TWO DROP",
+            "hud_title": "Eliminate Shiny-Object Switching",
+            "shot_badge": "DROP SHINY-OBJECT HOPPING",
+            "shot_badge_red": true
+          },
+          {
+            "queries": ["clean minimalist workspace laptop notebook coffee morning", "calm young adult planning day desk morning sunlight"],
+            "camera_motion": "pull_back",
+            "color_grade": "warm",
+            "hud_eyebrow": "PROTECT MOMENTUM",
+            "hud_title": "Depth Beats Endless Breadth",
+            "shot_badge": "DEPTH WINS",
+            "shot_badge_red": false
+          }
+        ],
+        "text": "Most learners never quit because a topic is genuinely too hard. They quit around day twelve when shiny new topics tempt them into abandoning half-finished builds right before things start clicking. Protect one track fiercely for thirty days."
+      },
+      {
+        "id": "reset_checklist_motion",
+        "mode": "motion",
+        "bg_style": "blueprint",
+        "scene": "reset_checklist_motion",
+        "pause_after": 0.18,
+        "text": "Before jumping to another video today, run this crisp three-step reset across your next thirty days. Step one: pick one practical skill worth building this month and shut twenty extra tabs immediately. Step two: enforce the fifteen-minute practice habit—never watch a lesson without building or testing something right afterward. Step three: complete the loop consistently: Learn, Practice, Build, Improve, and Succeed."
+      },
+      {
+        "id": "final_cta_manifesto",
+        "mode": "motion",
+        "bg_style": "cobalt",
+        "scene": "final_cta_manifesto",
+        "pause_after": 2.40,
+        "text": "Because mastering even one valuable ability upgrades far more than what appears on a resume line—it permanently elevates how fearlessly you learn, adapt, build, and solve unfamiliar hard problems across every corner of your work and life. Join the official Skillify waitlist through the link inside the pinned comment and description below, and follow team skillify across social platforms as we build toward launch. Learn. Grow. Succeed."
+      }
+    ]
+  },
+  "sfx_cues": [
+    {"beat_id": "hook_flash", "at": "start", "offset": 0.04, "sfx": "impact", "volume": 0.78, "trim": 0.35},
+    {"beat_id": "hook_flash", "word": "ten", "offset": 0.22, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "hook_flash", "word": "quiet", "offset": 0.0, "sfx": "pop", "volume": 0.74, "trim": 0.08},
+
+    {"beat_id": "hook_timeline", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "hook_timeline", "word": "highlighted", "offset": 0.0, "sfx": "tick", "volume": 0.56, "trim": 0.04},
+    {"beat_id": "hook_timeline", "word": "nodded", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "hook_timeline", "word": "seven", "offset": 0.0, "sfx": "tick", "volume": 0.56, "trim": 0.04},
+    {"beat_id": "hook_timeline", "word": "nothing", "offset": 0.0, "sfx": "impact", "volume": 0.62, "trim": 0.26},
+
+    {"beat_id": "hook_builders_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "hook_builders_broll", "word": "discipline", "offset": 0.0, "sfx": "bloop", "volume": 0.76, "trim": 0.11},
+    {"beat_id": "hook_builders_broll", "word": "comfort", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+
+    {"beat_id": "hook_roadmap_tease", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.48},
+    {"beat_id": "hook_roadmap_tease", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.72, "trim": 0.11},
+    {"beat_id": "hook_roadmap_tease", "word": "practice", "offset": 0.0, "sfx": "tick", "volume": 0.54, "trim": 0.04},
+    {"beat_id": "hook_roadmap_tease", "word": "build", "offset": 0.0, "sfx": "bloop", "volume": 0.74, "trim": 0.11},
+    {"beat_id": "hook_roadmap_tease", "word": "improve", "offset": 0.0, "sfx": "tick", "volume": 0.54, "trim": 0.04},
+    {"beat_id": "hook_roadmap_tease", "word": "succeed", "offset": 0.0, "sfx": "pop", "volume": 0.74, "trim": 0.08},
+    {"beat_id": "hook_roadmap_tease", "word": "illusion", "offset": -0.05, "sfx": "beep", "volume": 0.66, "trim": 0.24},
+
+    {"beat_id": "illusion_cards_to_freedom", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.48},
+    {"beat_id": "illusion_cards_to_freedom", "word": "passive", "offset": 0.40, "sfx": "impact", "volume": 0.64, "trim": 0.26},
+    {"beat_id": "illusion_cards_to_freedom", "word": "transforms", "offset": 0.0, "sfx": "fadeout", "volume": 0.60, "trim": 0.42},
+    {"beat_id": "illusion_cards_to_freedom", "word": "confidence", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.11},
+    {"beat_id": "illusion_cards_to_freedom", "word": "leverage", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "illusion_cards_to_freedom", "word": "independence", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.11},
+    {"beat_id": "illusion_cards_to_freedom", "word": "freedom", "offset": 0.0, "sfx": "pop", "volume": 0.74, "trim": 0.08},
+
+    {"beat_id": "passenger_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "passenger_broll", "word": "recognition", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "passenger_broll", "word": "passenger", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+
+    {"beat_id": "recognition_dial", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "recognition_dial", "word": "passive", "offset": 0.0, "sfx": "tick", "volume": 0.56, "trim": 0.04},
+    {"beat_id": "recognition_dial", "word": "effective", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.11},
+    {"beat_id": "recognition_dial", "word": "proof", "offset": -0.05, "sfx": "beep", "volume": 0.66, "trim": 0.24},
+
+    {"beat_id": "confidence_proof_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "confidence_proof_broll", "word": "concrete", "offset": 0.0, "sfx": "bloop", "volume": 0.74, "trim": 0.11},
+
+    {"beat_id": "compound_curve_live", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "compound_curve_live", "word": "first", "offset": 0.0, "sfx": "tick", "volume": 0.58, "trim": 0.04},
+    {"beat_id": "compound_curve_live", "word": "second", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "compound_curve_live", "word": "third", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.11},
+
+    {"beat_id": "ch3_life_examples_motion", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "ch3_life_examples_motion", "word": "builder", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "ch3_life_examples_motion", "word": "creator", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "ch3_life_examples_motion", "word": "industries", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.11},
+
+    {"beat_id": "cross_skill_broll_bridge", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "cross_skill_broll_bridge", "word": "question", "offset": -0.04, "sfx": "beep", "volume": 0.66, "trim": 0.24},
+
+    {"beat_id": "loop_cycle_tower", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.48},
+    {"beat_id": "loop_cycle_tower", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.11},
+    {"beat_id": "loop_cycle_tower", "word": "practice", "offset": 0.0, "sfx": "click", "volume": 0.54, "trim": 0.18},
+    {"beat_id": "loop_cycle_tower", "word": "build", "offset": 0.0, "sfx": "pop", "volume": 0.74, "trim": 0.08},
+    {"beat_id": "loop_cycle_tower", "word": "improve", "offset": 0.0, "sfx": "click", "volume": 0.54, "trim": 0.18},
+    {"beat_id": "loop_cycle_tower", "word": "succeed", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.11},
+
+    {"beat_id": "learn_intent_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "learn_intent_broll", "word": "twenty", "offset": 0.0, "sfx": "tick", "volume": 0.56, "trim": 0.04},
+
+    {"beat_id": "split_timer_8_12", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "split_timer_8_12", "word": "eight", "offset": 0.0, "sfx": "tick", "volume": 0.62, "trim": 0.04},
+    {"beat_id": "split_timer_8_12", "word": "twelve", "offset": 0.0, "sfx": "beep", "volume": 0.62, "trim": 0.24},
+    {"beat_id": "split_timer_8_12", "word": "deliberate", "offset": 0.0, "sfx": "bloop", "volume": 0.76, "trim": 0.11},
+
+    {"beat_id": "practice_drill_broll_bridge", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "practice_drill_broll_bridge", "word": "recreate", "offset": 0.0, "sfx": "typing", "volume": 0.48, "trim": 0.78},
+    {"beat_id": "practice_drill_broll_bridge", "word": "building", "offset": -0.05, "sfx": "beep", "volume": 0.66, "trim": 0.24},
+
+    {"beat_id": "build_vs_tutorial_motion", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.48},
+    {"beat_id": "build_vs_tutorial_motion", "word": "construct", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.11},
+
+    {"beat_id": "build_projects_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "build_projects_broll", "word": "showcase", "offset": 0.0, "sfx": "typing", "volume": 0.46, "trim": 0.78},
+
+    {"beat_id": "improve_feedback_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "ch5_feedback_loop_motion", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "ch5_feedback_loop_motion", "word": "feedback", "offset": 0.0, "sfx": "tick", "volume": 0.56, "trim": 0.04},
+    {"beat_id": "ch5_feedback_loop_motion", "word": "weakest", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "ch5_feedback_loop_motion", "word": "version", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.11},
+
+    {"beat_id": "perfection_strike_bridge", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "perfection_strike_bridge", "word": "myth", "offset": 0.20, "sfx": "impact", "volume": 0.64, "trim": 0.26},
+    {"beat_id": "perfection_strike_bridge", "word": "ten", "offset": 0.0, "sfx": "fadeout", "volume": 0.60, "trim": 0.42},
+    {"beat_id": "perfection_strike_bridge", "word": "cycles", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "perfection_strike_bridge", "word": "stage", "offset": -0.05, "sfx": "beep", "volume": 0.66, "trim": 0.24},
+
+    {"beat_id": "dual_lanes_blueprint", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "dual_lanes_blueprint", "word": "learner", "offset": 0.0, "sfx": "click", "volume": 0.52, "trim": 0.18},
+    {"beat_id": "dual_lanes_blueprint", "word": "creator", "offset": 0.0, "sfx": "click", "volume": 0.52, "trim": 0.18},
+    {"beat_id": "dual_lanes_blueprint", "word": "earning", "offset": 0.0, "sfx": "bloop", "volume": 0.76, "trim": 0.11},
+
+    {"beat_id": "creator_learner_broll_bridge", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "creator_learner_broll_bridge", "word": "subscribe", "offset": -0.04, "sfx": "beep", "volume": 0.68, "trim": 0.24},
+
+    {"beat_id": "ui_player_walkthrough", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.48},
+    {"beat_id": "ui_player_walkthrough", "word": "streaming", "offset": 0.0, "sfx": "click", "volume": 0.54, "trim": 0.18},
+    {"beat_id": "ui_player_walkthrough", "word": "modules", "offset": 0.0, "sfx": "typing", "volume": 0.44, "trim": 0.75},
+    {"beat_id": "ui_player_walkthrough", "word": "tracking", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.11},
+
+    {"beat_id": "ui_catalog_creator_bridge", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.42, "trim": 0.48},
+    {"beat_id": "ui_catalog_creator_bridge", "word": "tracks", "offset": 0.0, "sfx": "click", "volume": 0.52, "trim": 0.18},
+    {"beat_id": "ui_catalog_creator_bridge", "word": "creator", "offset": 0.0, "sfx": "click", "volume": 0.54, "trim": 0.18},
+    {"beat_id": "ui_catalog_creator_bridge", "word": "thirty", "offset": -0.05, "sfx": "beep", "volume": 0.68, "trim": 0.24},
+
+    {"beat_id": "ch8_week2_traps_broll", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "ch8_week2_traps_broll", "word": "protect", "offset": 0.0, "sfx": "bloop", "volume": 0.76, "trim": 0.11},
+
+    {"beat_id": "reset_checklist_motion", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.48},
+    {"beat_id": "reset_checklist_motion", "word": "one", "offset": 0.0, "sfx": "click", "volume": 0.56, "trim": 0.18},
+    {"beat_id": "reset_checklist_motion", "word": "two", "offset": 0.0, "sfx": "click", "volume": 0.56, "trim": 0.18},
+    {"beat_id": "reset_checklist_motion", "word": "three", "offset": 0.0, "sfx": "bloop", "volume": 0.82, "trim": 0.11},
+
+    {"beat_id": "final_cta_manifesto", "at": "start", "offset": -0.08, "sfx": "whoosh", "volume": 0.44, "trim": 0.50},
+    {"beat_id": "final_cta_manifesto", "word": "waitlist", "offset": -0.75, "sfx": "riser", "volume": 0.60, "trim": 0.85},
+    {"beat_id": "final_cta_manifesto", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.84, "trim": 0.11},
+    {"beat_id": "final_cta_manifesto", "word": "grow", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "final_cta_manifesto", "word": "succeed", "offset": 0.0, "sfx": "impact", "volume": 0.62, "trim": 0.28}
+  ]
+}
