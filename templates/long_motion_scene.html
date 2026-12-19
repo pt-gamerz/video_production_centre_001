@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1920, height=1080" />
-  <title>Skillify Long-Form Documentary Engine (16:9)</title>
+  <title>Skillify Long-Form High-Retention Engine V2 (16:9)</title>
   <style>
     @font-face { font-family: "Poppins"; font-weight: 500; src: url("/assets/fonts/Poppins-Medium.ttf") format("truetype"); }
     @font-face { font-family: "Poppins"; font-weight: 600; src: url("/assets/fonts/Poppins-SemiBold.ttf") format("truetype"); }
@@ -12,221 +12,364 @@
     @font-face { font-family: "Poppins"; font-weight: 900; src: url("/assets/fonts/Poppins-Black.ttf") format("truetype"); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html {
-      width: 1920px; height: 1080px; overflow: hidden;
-      background: transparent;
-    }
+    html { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
     body {
       width: 1920px; height: 1080px; overflow: hidden;
-      font-family: "Poppins", system-ui, sans-serif;
-      background: #020B1F; color: #F8FAFC;
+      font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
+      background: #04070D; color: #F8FAFC;
       -webkit-font-smoothing: antialiased;
     }
     body.transparent-bg { background: transparent !important; }
 
-    /* Seamless 12.0s periodic living motion background */
-    #living-bg {
-      position: absolute; inset: 0; overflow: hidden; z-index: 0;
-      background: radial-gradient(circle at 20% 25%, #0C255A 0%, #051332 48%, #020B1F 100%);
+    /* =================================================================
+       3 DISTINCT 12.0s PERIODIC LIVING BACKGROUNDS (NO PURPLE EVER)
+       1) obsidian  : Dark #04070D hairline grid + subtle warm/cyan embers
+       2) cobalt    : Deep radial cobalt #031033 -> #0B2D78 + watermark + beams
+       3) blueprint : Stark light SaaS #F3F7FF + #2563EB architectural grid
+       ================================================================= */
+    #living-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+
+    #living-bg.bg-obsidian {
+      background: radial-gradient(circle at 50% 42%, #0B1220 0%, #050810 62%, #020408 100%);
     }
-    .bg-orb { position: absolute; border-radius: 50%; will-change: transform; pointer-events: none; }
-    .bg-orb.a { width: 1080px; height: 1080px; left: -260px; top: -320px; background: radial-gradient(circle, rgba(37, 99, 235, 0.32) 0%, rgba(37, 99, 235, 0.12) 45%, transparent 72%); }
-    .bg-orb.b { width: 960px; height: 960px; right: -220px; bottom: -300px; background: radial-gradient(circle, rgba(56, 189, 248, 0.20) 0%, rgba(56, 189, 248, 0.07) 45%, transparent 72%); }
-    .bg-orb.c { width: 760px; height: 760px; left: 600px; top: 200px; background: radial-gradient(circle, rgba(37, 99, 235, 0.18) 0%, rgba(37, 99, 235, 0.06) 45%, transparent 72%); }
-    .bg-grid {
-      position: absolute; inset: -140px;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
-      background-size: 96px 96px;
-      will-change: transform;
+    #living-bg.bg-cobalt {
+      background: radial-gradient(circle at 26% 24%, #10358C 0%, #061844 52%, #020B1F 100%);
     }
-    .bg-beam {
-      position: absolute; width: 2400px; height: 2px; left: -240px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.34), transparent);
-      transform: rotate(-11deg); opacity: 0.5;
-    }
-    .bg-particles { position: absolute; inset: 0; pointer-events: none; }
-    .pt {
-      position: absolute; border-radius: 50%;
-      background: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 12px rgba(37, 99, 235, 0.7);
+    #living-bg.bg-blueprint {
+      background: radial-gradient(circle at 75% 20%, #E0ECFF 0%, #F3F7FF 52%, #FFFFFF 100%);
     }
 
-    /* Safe stage keeping bottom 210px clear for captions */
-    #stage {
-      position: absolute; left: 0; top: 0; width: 1920px; height: 870px;
-      z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 36px 96px 20px 96px;
+    .bg-grid { position: absolute; inset: -160px; will-change: transform; }
+    .bg-obsidian .bg-grid {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.065) 1px, transparent 1px);
+      background-size: 88px 88px;
     }
+    .bg-cobalt .bg-grid {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.085) 1.2px, transparent 1.2px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.085) 1.2px, transparent 1.2px);
+      background-size: 96px 96px;
+    }
+    .bg-blueprint .bg-grid {
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.075) 1.2px, transparent 1.2px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.075) 1.2px, transparent 1.2px);
+      background-size: 80px 80px;
+    }
+
+    .bg-orb { position: absolute; border-radius: 50%; will-change: transform; pointer-events: none; }
+    .bg-obsidian .bg-orb.a { width: 920px; height: 920px; left: -240px; top: -260px; background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, transparent 70%); }
+    .bg-obsidian .bg-orb.b { width: 820px; height: 820px; right: -220px; bottom: -260px; background: radial-gradient(circle, rgba(245, 158, 11, 0.11) 0%, transparent 70%); }
+    .bg-cobalt .bg-orb.a { width: 1120px; height: 1120px; left: -220px; top: -300px; background: radial-gradient(circle, rgba(37, 99, 235, 0.42) 0%, transparent 70%); }
+    .bg-cobalt .bg-orb.b { width: 980px; height: 980px; right: -200px; bottom: -260px; background: radial-gradient(circle, rgba(56, 189, 248, 0.26) 0%, transparent 70%); }
+    .bg-blueprint .bg-orb.a { width: 1000px; height: 1000px; left: -240px; top: -280px; background: radial-gradient(circle, rgba(37, 99, 235, 0.11) 0%, transparent 70%); }
+    .bg-blueprint .bg-orb.b { width: 880px; height: 880px; right: -220px; bottom: -260px; background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%); }
+
+    .bg-beam {
+      position: absolute; width: 2400px; height: 2.5px; left: -240px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45), transparent);
+      transform: rotate(-10deg); opacity: 0.55;
+    }
+    .bg-blueprint .bg-beam { background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.22), transparent); }
+    .bg-particles { position: absolute; inset: 0; pointer-events: none; }
+    .pt { position: absolute; border-radius: 50%; }
+    .bg-obsidian .pt { background: rgba(251, 146, 60, 0.65); box-shadow: 0 0 12px rgba(245, 158, 11, 0.55); }
+    .bg-cobalt .pt { background: rgba(56, 189, 248, 0.55); box-shadow: 0 0 14px rgba(37, 99, 235, 0.75); }
+    .bg-blueprint .pt { background: rgba(37, 99, 235, 0.28); box-shadow: none; }
+
+    /* =================================================================
+       STAGE & LIGHT-THEME TOKENS (Clean Bottom Zone Reserved 860..1080)
+       ================================================================= */
+    #stage {
+      position: absolute; left: 0; top: 0; width: 1920px; height: 860px;
+      z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 32px 96px 18px 96px; overflow: hidden;
+    }
+    .watermark-word {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      font-size: 270px; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap;
+      color: rgba(255, 255, 255, 0.042); pointer-events: none; user-select: none; z-index: 0;
+    }
+    .theme-light .watermark-word { color: rgba(37, 99, 235, 0.055); }
 
     .eyebrow {
-      font-size: 18px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
-      color: #38BDF8; padding: 9px 22px; border-radius: 999px;
-      background: rgba(37, 99, 235, 0.16); border: 1.5px solid rgba(56, 189, 248, 0.38);
-      margin-bottom: 24px;
+      position: relative; z-index: 2;
+      font-size: 18px; font-weight: 800; letter-spacing: 0.20em; text-transform: uppercase;
+      color: #38BDF8; padding: 9px 24px; border-radius: 999px;
+      background: rgba(37, 99, 235, 0.18); border: 1.5px solid rgba(56, 189, 248, 0.42);
+      margin-bottom: 18px;
     }
+    .theme-light .eyebrow {
+      color: #1D4ED8; background: #DBEAFE; border-color: rgba(37, 99, 235, 0.35);
+    }
+
     .hero-xl {
-      font-size: 74px; font-weight: 900; line-height: 1.08; text-align: center;
-      letter-spacing: -0.025em; max-width: 1520px;
-      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      position: relative; z-index: 2;
+      font-size: 76px; font-weight: 900; line-height: 1.06; text-align: center;
+      letter-spacing: -0.025em; max-width: 1560px;
+      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.50);
     }
     .hero-lg {
-      font-size: 62px; font-weight: 900; line-height: 1.12; text-align: center;
-      letter-spacing: -0.02em; max-width: 1480px;
+      position: relative; z-index: 2;
+      font-size: 62px; font-weight: 900; line-height: 1.1; text-align: center;
+      letter-spacing: -0.02em; max-width: 1500px;
     }
-    .sub-lead {
-      font-size: 27px; font-weight: 600; color: #CBD5E1; text-align: center;
-      max-width: 1200px; line-height: 1.42; margin-top: 20px;
-    }
+    .theme-light .hero-xl, .theme-light .hero-lg { color: #0F172A; text-shadow: none; }
+
     .blue-pill {
       display: inline-block; background: linear-gradient(135deg, #2563EB, #1D4ED8);
-      color: #FFFFFF; padding: 6px 24px; border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45);
+      color: #FFFFFF !important; padding: 6px 26px; border-radius: 18px;
+      box-shadow: 0 12px 34px rgba(37, 99, 235, 0.44);
     }
     .cyan-text { color: #38BDF8; }
+    .theme-light .cyan-text { color: #2563EB; }
 
     .glass-card {
-      background: linear-gradient(180deg, rgba(11, 23, 51, 0.90), rgba(5, 13, 34, 0.92));
-      border: 1.5px solid rgba(56, 189, 248, 0.25);
-      border-radius: 24px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
-      padding: 36px 42px;
+      position: relative; z-index: 2;
+      background: linear-gradient(180deg, rgba(11, 23, 51, 0.92), rgba(5, 13, 34, 0.95));
+      border: 2px solid rgba(56, 189, 248, 0.28);
+      border-radius: 26px;
+      box-shadow: 0 24px 72px rgba(0, 0, 0, 0.55);
+      padding: 32px 40px;
+    }
+    .theme-light .glass-card {
+      background: #FFFFFF; border: 2px solid rgba(37, 99, 235, 0.24);
+      color: #0F172A; box-shadow: 0 22px 60px rgba(15, 23, 42, 0.10);
     }
 
-    /* Separate Strike Object (Rule 15) */
+    /* Independent Strike Object (Never static line-through) */
     .strike-wrap { position: relative; display: inline-block; }
     .strike-bar {
-      position: absolute; left: -3%; top: 52%; height: 9px; border-radius: 999px;
-      background: linear-gradient(90deg, #EF4444, #F87171);
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.85);
+      position: absolute; left: -3%; top: 53%; height: 10px; border-radius: 999px;
+      background: linear-gradient(90deg, #EF4444, #FCA5A5);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.9);
       transform: translateY(-50%) rotate(-1.4deg);
       width: 0%; opacity: 0;
     }
 
-    /* Matrices & Cards */
-    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; width: 1460px; margin-top: 24px; }
-    .col-card {
-      border-radius: 24px; padding: 34px 36px; display: flex; flex-direction: column; gap: 18px;
-      background: rgba(11, 23, 51, 0.84); border: 1.5px solid rgba(148, 163, 184, 0.22);
+    /* Timeline Panning Scene (DecodingYT inspired 01_hook_timeline) */
+    .tl-viewport {
+      position: relative; width: 1680px; height: 540px; overflow: hidden; z-index: 2;
+      display: flex; align-items: center;
     }
-    .col-card.active-blue {
-      background: linear-gradient(160deg, rgba(37, 99, 235, 0.25), rgba(11, 23, 51, 0.95));
-      border: 2px solid #2563EB; box-shadow: 0 0 42px rgba(37, 99, 235, 0.34);
+    .tl-track {
+      position: relative; display: flex; align-items: center; gap: 76px;
+      padding: 0 150px; will-change: transform;
     }
-    .col-head { font-size: 28px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
-    .row-item {
-      padding: 16px 20px; border-radius: 14px; font-size: 23px; font-weight: 600;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex; align-items: center; gap: 14px; color: #E2E8F0;
+    .tl-spine {
+      position: absolute; left: 80px; right: 80px; top: 50%; height: 6px;
+      background: rgba(56, 189, 248, 0.22); border-radius: 999px; transform: translateY(-50%);
     }
-    .row-item.lit {
-      background: rgba(37, 99, 235, 0.26); border-color: rgba(56, 189, 248, 0.55); color: #FFFFFF;
+    .tl-spine-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #2563EB, #38BDF8);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.85);
     }
+    .tl-node {
+      position: relative; z-index: 2; min-width: 390px; padding: 30px 32px; border-radius: 26px;
+      background: rgba(11, 23, 51, 0.94); border: 2px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65); text-align: center;
+    }
+    .tl-node.alert { background: rgba(30, 10, 18, 0.95); border-color: #EF4444; box-shadow: 0 22px 64px rgba(220, 38, 38, 0.35); }
+    .tl-pill {
+      display: inline-block; padding: 6px 18px; border-radius: 999px; font-size: 16px;
+      font-weight: 800; letter-spacing: 0.14em; background: #2563EB; color: #FFFFFF; margin-bottom: 12px;
+    }
+    .tl-node.alert .tl-pill { background: #EF4444; }
+    .tl-big { font-size: 56px; font-weight: 900; line-height: 1.05; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+    .tl-sub { font-size: 21px; font-weight: 600; color: #CBD5E1; margin-top: 8px; }
 
-    /* 5-Stage Orbital Cycle */
-    .loop-row { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 30px; }
-    .loop-node {
-      width: 245px; padding: 26px 20px; border-radius: 22px; text-align: center;
-      background: rgba(11, 23, 51, 0.88); border: 2px solid rgba(56, 189, 248, 0.22);
+    /* Hero Pillar 2x2 Grid (Fixes 1:00 Beat cleanly with zero leftover header) */
+    .pillar-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 1480px; z-index: 2;
     }
-    .loop-node.lit {
-      background: linear-gradient(180deg, rgba(37, 99, 235, 0.42), rgba(11, 23, 51, 0.96));
-      border-color: #38BDF8; box-shadow: 0 0 40px rgba(37, 99, 235, 0.58);
-      transform: translateY(-10px) scale(1.04);
+    .pillar-card {
+      padding: 36px 40px; border-radius: 26px;
+      background: rgba(11, 23, 51, 0.90); border: 2px solid rgba(56, 189, 248, 0.28);
+      display: flex; align-items: center; gap: 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); opacity: 0;
     }
-    .loop-num { font-size: 16px; font-weight: 800; color: #38BDF8; letter-spacing: 0.16em; }
-    .loop-name { font-size: 32px; font-weight: 900; color: #FFFFFF; margin-top: 6px; }
-    .loop-desc { font-size: 17px; font-weight: 500; color: #CBD5E1; margin-top: 8px; line-height: 1.35; }
-    .loop-arrow { font-size: 34px; font-weight: 900; color: #38BDF8; opacity: 0.75; }
+    .pillar-card.lit {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.44), rgba(11, 23, 51, 0.98));
+      border-color: #38BDF8; box-shadow: 0 24px 70px rgba(37, 99, 235, 0.52); opacity: 1;
+    }
+    .pillar-icon {
+      width: 82px; height: 82px; border-radius: 22px; background: #2563EB;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.55);
+    }
+    .pillar-num { font-size: 16px; font-weight: 800; letter-spacing: 0.16em; color: #38BDF8; }
+    .pillar-name { font-size: 42px; font-weight: 900; color: #FFFFFF; line-height: 1.1; }
+    .pillar-note { font-size: 20px; font-weight: 600; color: #CBD5E1; margin-top: 4px; }
 
-    /* Authentic Prototype UI Stage + Non-Overlapping Top Bar */
-    .ui-topbar {
-      width: 1420px; display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 14px;
+    /* Comeback V5 Cycle Track (5-Stage Mastery System) */
+    .loop-grid {
+      position: relative; width: 1520px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px;
+      margin-top: 32px; z-index: 2; padding-top: 26px;
     }
+    .loop-beam-track {
+      position: absolute; left: 90px; right: 90px; top: 0; height: 10px;
+      border-radius: 999px; background: rgba(148, 163, 184, 0.22); overflow: hidden;
+    }
+    .loop-beam-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #2563EB, #38BDF8);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.85);
+    }
+    .loop-card {
+      padding: 30px 22px; border-radius: 24px; text-align: center;
+      background: rgba(11, 23, 51, 0.88); border: 2px solid rgba(148, 163, 184, 0.24);
+      opacity: 0.42;
+    }
+    .loop-card.done { opacity: 1; border-color: #2563EB; background: rgba(11, 23, 51, 0.96); }
+    .loop-card.active {
+      opacity: 1; background: #2563EB; border-color: #93C5FD;
+      box-shadow: 0 20px 58px rgba(37, 99, 235, 0.62); transform: translateY(-10px) scale(1.04);
+    }
+    .loop-k { font-size: 16px; font-weight: 800; letter-spacing: 0.16em; color: #38BDF8; }
+    .loop-card.active .loop-k { color: #DBEAFE; }
+    .loop-n { font-size: 34px; font-weight: 900; color: #FFFFFF; margin-top: 8px; }
+    .loop-d { font-size: 18px; font-weight: 600; color: #CBD5E1; margin-top: 6px; }
+    .loop-card.active .loop-d { color: #EFF6FF; }
+
+    /* Browser Chrome & Prototype Previews (Chapter 7 — Protected & Spoiler-Safe) */
+    .ui-topbar { width: 1480px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; z-index: 2; }
     .ui-topbar .eyebrow { margin-bottom: 0; }
     .ui-disclaimer-pill {
-      padding: 10px 20px; border-radius: 12px;
-      background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.45);
-      color: #E2E8F0; font-size: 15px; font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      padding: 10px 22px; border-radius: 14px;
+      background: rgba(2, 11, 31, 0.90); border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: #E2E8F0; font-size: 15px; font-weight: 700;
     }
-    .ui-frame {
-      width: 1420px; height: 640px; border-radius: 24px; overflow: hidden;
-      border: 2.5px solid rgba(56, 189, 248, 0.42);
-      background: #07142E; position: relative;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.70), 0 0 50px rgba(37, 99, 235, 0.25);
+    .browser-win {
+      position: relative; width: 1480px; border-radius: 26px; overflow: hidden;
+      background: #07142E; border: 2.5px solid rgba(56, 189, 248, 0.46);
+      box-shadow: 0 32px 92px rgba(0, 0, 0, 0.72), 0 0 48px rgba(37, 99, 235, 0.25);
+      display: flex; flex-direction: column; z-index: 2;
     }
-    .ui-blur { filter: blur(1.6px) saturate(1.06); will-change: transform; }
+    .browser-chrome {
+      height: 46px; background: #040B1A; border-bottom: 1.5px solid rgba(148, 163, 184, 0.2);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 22px; flex-shrink: 0;
+    }
+    .chrome-dots { display: flex; gap: 8px; }
+    .cdot { width: 11px; height: 11px; border-radius: 50%; background: rgba(148, 163, 184, 0.35); }
+    .cdot.b { background: #2563EB; }
+    .chrome-url { padding: 4px 16px; border-radius: 999px; background: rgba(255,255,255,0.06); font-size: 15px; font-weight: 700; color: #93C5FD; }
+    .chrome-brand { font-size: 17px; font-weight: 900; color: #F8FAFC; }
+    .chrome-brand span { color: #38BDF8; }
+    .screen-vp { position: relative; width: 100%; overflow: hidden; background: #07142E; }
+    .ui-blur { filter: blur(1.8px) saturate(1.06); will-change: transform; }
+    .float-chip {
+      position: absolute; right: 24px; bottom: 20px; z-index: 12;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 11px 22px; border-radius: 16px; background: rgba(2, 11, 31, 0.92);
+      border: 2px solid #38BDF8; font-size: 20px; font-weight: 800; color: #FFFFFF;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .float-dot { width: 11px; height: 11px; border-radius: 50%; background: #38BDF8; box-shadow: 0 0 12px #38BDF8; }
+    .m-strip { width: 1480px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; z-index: 2; }
+    .m-chip {
+      padding: 12px 16px; border-radius: 16px; text-align: center; font-size: 19px; font-weight: 800;
+      background: rgba(11, 23, 51, 0.90); border: 1.5px solid rgba(148, 163, 184, 0.25); color: #94A3B8;
+    }
+    .m-chip.on { background: #2563EB; border-color: #93C5FD; color: #FFFFFF; box-shadow: 0 10px 28px rgba(37, 99, 235, 0.48); }
 
-    /* Subtle clean halo pad so blue wordmark reads cleanly over dark navy */
+    /* Signature Wordmark Plate */
     .wordmark-plate {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 16px 38px; border-radius: 24px;
-      background: rgba(248, 250, 252, 0.94);
-      border: 2px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 18px 50px rgba(37, 99, 235, 0.35), 0 10px 30px rgba(0, 0, 0, 0.45);
+      padding: 22px 48px; border-radius: 28px;
+      background: rgba(248, 250, 252, 0.97);
+      border: 2.5px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 22px 64px rgba(37, 99, 235, 0.48), 0 10px 30px rgba(0, 0, 0, 0.50);
+    }
+    .logo-halo {
+      position: absolute; inset: -12px; border-radius: 36px;
+      border: 3px solid rgba(56, 189, 248, 0.55); box-shadow: 0 0 70px rgba(37, 99, 235, 0.6);
+      pointer-events: none;
     }
 
-    /* Animated Skillify Cursor */
+    /* Interactive Cursor & Ripple */
     #cursor-svg {
       position: absolute; width: 44px; height: 44px; z-index: 50; pointer-events: none;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
     }
+    #ripple-ring {
+      position: absolute; width: 64px; height: 64px; border-radius: 50%;
+      border: 4px solid #38BDF8; z-index: 49; pointer-events: none; opacity: 0;
+    }
 
-    /* Stock HUD overlay */
+    /* Next-Chapter Bridge Pill (Improvement #5) */
+    .bridge-banner {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 14px;
+      padding: 13px 30px; border-radius: 999px;
+      background: #2563EB; border: 2px solid #93C5FD;
+      color: #FFFFFF; font-size: 22px; font-weight: 800;
+      box-shadow: 0 16px 46px rgba(37, 99, 235, 0.58); z-index: 15; opacity: 0;
+      white-space: nowrap;
+    }
+
+    /* Stock HUD & Dynamic Kinetic Callout Stamp */
     #hud-card {
       position: absolute; top: 38px; left: 52px; z-index: 20;
-      padding: 18px 28px; border-radius: 18px;
-      background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.40);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.52);
+      padding: 16px 28px; border-radius: 18px;
+      background: rgba(2, 11, 31, 0.90); border: 1.5px solid rgba(56, 189, 248, 0.44);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
     }
     .hud-ey { font-size: 14px; font-weight: 800; letter-spacing: 0.20em; color: #38BDF8; text-transform: uppercase; }
     .hud-ti { font-size: 28px; font-weight: 800; color: #FFFFFF; margin-top: 3px; }
+    #shot-badge {
+      position: absolute; right: 56px; top: 44px; z-index: 21;
+      padding: 16px 34px; border-radius: 20px;
+      background: rgba(37, 99, 235, 0.95); border: 2px solid #93C5FD;
+      font-size: 32px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.01em;
+      box-shadow: 0 18px 50px rgba(37, 99, 235, 0.58);
+    }
+    #shot-badge.red { background: rgba(220, 38, 38, 0.95); border-color: #FCA5A5; box-shadow: 0 18px 50px rgba(220, 38, 38, 0.55); }
 
-    /* Bottom Caption Strip (1920x220 at y=860) */
+    /* Bottom Subtitle Overlay Strip (1360x170 at x=280, y=875) */
     #caption-layer {
-      position: absolute; left: 0; top: 860px; width: 1920px; height: 220px;
+      position: absolute; left: 280px; top: 875px; width: 1360px; height: 170px;
       display: flex; align-items: center; justify-content: center;
-      pointer-events: none; z-index: 60; padding: 0 140px;
+      pointer-events: none; z-index: 60; padding: 0 24px;
     }
     .cap-pill {
-      display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center;
-      gap: 6px 12px; max-width: 1460px;
-      padding: 18px 34px; border-radius: 22px;
-      background: rgba(2, 11, 31, 0.86);
-      border: 1.5px solid rgba(56, 189, 248, 0.26);
-      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.58);
+      display: inline-flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+      gap: 4px 4px; max-width: 1320px;
+      padding: 16px 30px; border-radius: 22px;
+      background: rgba(2, 11, 31, 0.91);
+      border: 2px solid rgba(56, 189, 248, 0.34);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.62);
     }
     .cap-word {
-      font-size: 40px; font-weight: 800; line-height: 1.25; color: #F8FAFC;
-      padding: 3px 10px; border-radius: 12px;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      font-size: 42px; font-weight: 800; line-height: 1.2; color: #F8FAFC;
+      padding: 4px 8px; border-radius: 12px; white-space: nowrap;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
     }
     .cap-word.active {
       background: #2563EB; color: #FFFFFF;
-      box-shadow: 0 0 24px rgba(37, 99, 235, 0.78);
+      box-shadow: 0 0 24px rgba(37, 99, 235, 0.85);
     }
     .cap-word.past { color: #E2E8F0; }
   </style>
 </head>
 <body>
-  <div id="living-bg">
+  <div id="living-bg" class="bg-obsidian">
     <div class="bg-orb a" id="orbA"></div>
     <div class="bg-orb b" id="orbB"></div>
-    <div class="bg-orb c" id="orbC"></div>
     <div class="bg-grid" id="bgGrid"></div>
     <div class="bg-beam" style="top:240px;"></div>
-    <div class="bg-beam" style="top:690px; transform:rotate(-8deg);"></div>
+    <div class="bg-beam" style="top:700px; transform:rotate(-7deg);"></div>
     <div class="bg-particles" id="particles"></div>
   </div>
 
   <div id="stage"></div>
   <div id="hud-card" style="display:none;"><div class="hud-ey" id="hudEy"></div><div class="hud-ti" id="hudTi"></div></div>
+  <div id="shot-badge" style="display:none;"></div>
   <div id="caption-layer" style="display:none;"></div>
 
-  <!-- Clean inline vector blue cursor -->
+  <div id="ripple-ring"></div>
   <svg id="cursor-svg" viewBox="0 0 32 32" style="display:none;">
     <path d="M5 3L26 15.5L16.2 18.2L12.2 27.5L5 3Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
   </svg>
@@ -249,21 +392,22 @@
 
     function updateBg(globalSec) {
       const u = ((globalSec % P_CYCLE) / P_CYCLE) * Math.PI * 2;
-      document.getElementById("orbA").style.transform = `translate(${Math.sin(u) * 55}px, ${Math.cos(u) * 35}px)`;
-      document.getElementById("orbB").style.transform = `translate(${-Math.cos(u) * 65}px, ${Math.sin(u) * 40}px)`;
-      document.getElementById("orbC").style.transform = `translate(${Math.sin(u * 2) * 30}px, ${Math.cos(u * 2) * 25}px)`;
-      document.getElementById("bgGrid").style.transform = `translate(${(Math.sin(u) * 28).toFixed(2)}px, ${(Math.cos(u) * 18).toFixed(2)}px)`;
+      document.getElementById("orbA").style.transform = `translate(${Math.sin(u) * 58}px, ${Math.cos(u) * 38}px)`;
+      document.getElementById("orbB").style.transform = `translate(${-Math.cos(u) * 66}px, ${Math.sin(u) * 42}px)`;
+      document.getElementById("bgGrid").style.transform = `translate(${(Math.sin(u) * 32).toFixed(2)}px, ${(Math.cos(u) * 20).toFixed(2)}px)`;
       for (const p of pts) {
         const dx = Math.cos(u + p.phase) * p.r;
         const dy = Math.sin(u + p.phase) * p.r;
         p.el.style.left = (p.x0 + dx) + "px";
         p.el.style.top = (p.y0 + dy) + "px";
-        p.el.style.opacity = (0.28 + 0.32 * (0.5 + 0.5 * Math.sin(u * 2 + p.phase))).toFixed(2);
+        p.el.style.opacity = (0.28 + 0.34 * (0.5 + 0.5 * Math.sin(u * 2 + p.phase))).toFixed(2);
       }
     }
 
     function clamp01(v) { return Math.max(0, Math.min(1, v)); }
     function easeOut(x) { const c = clamp01(x); return 1 - Math.pow(1 - c, 3); }
+    function easeInOut(x) { const c = clamp01(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2; }
+    function easeOutBack(x) { const c = clamp01(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); }
     function findWordRel(words, needle, fallback) {
       const clean = needle.toLowerCase();
       for (const w of words || []) {
@@ -273,7 +417,14 @@
       return fallback;
     }
 
-    let CFG = { mode: "bg", scene: "", start_sec: 0, duration: 10, words: [], assets: {}, brand: {} };
+    let CFG = { mode: "bg", bg_style: "obsidian", scene: "", start_sec: 0, duration: 10, words: [], assets: {}, brand: {} };
+
+    function setBgStyleClass(styleName) {
+      const bg = document.getElementById("living-bg");
+      bg.classList.remove("bg-obsidian", "bg-cobalt", "bg-blueprint");
+      bg.classList.add("bg-" + (styleName || "obsidian"));
+      document.getElementById("stage").classList.toggle("theme-light", styleName === "blueprint");
+    }
 
     function buildSceneDom(cfg) {
       const st = document.getElementById("stage");
@@ -281,271 +432,468 @@
       const a = cfg.assets || {};
       const brand = cfg.brand || {};
       st.innerHTML = "";
+      setBgStyleClass(cfg.bg_style || (sc === "recognition_dial" || sc === "split_timer_8_12" || sc === "ch5_feedback_loop_motion" || sc === "dual_lanes_blueprint" || sc === "reset_checklist_motion" ? "blueprint" : (sc === "hook_roadmap_tease" || sc === "compound_curve_live" || sc === "ch3_life_examples_motion" || sc === "build_vs_tutorial_motion" || sc === "ui_player_walkthrough" || sc === "final_cta_manifesto" ? "cobalt" : "obsidian")));
 
       if (sc === "thumbnail") {
+        setBgStyleClass("cobalt");
         st.innerHTML = `
           <div style="width:1760px;height:940px;display:grid;grid-template-columns:1.08fr 0.92fr;gap:48px;align-items:center;padding:30px 40px;">
             <div>
-              <div class="eyebrow" style="font-size:21px;display:inline-block;">SKILLIFY • PRACTICAL LEARNING</div>
-              <div style="font-size:88px;font-weight:900;line-height:1.02;letter-spacing:-0.03em;margin-top:16px;">
-                HOW EFFECTIVE<br/><span class="blue-pill" style="margin-top:10px;">SKILL LEARNING</span><br/>CHANGES YOUR LIFE
+              <div class="eyebrow" style="font-size:21px;display:inline-block;">SKILLIFY • LEARN BY BUILDING</div>
+              <div style="font-size:88px;font-weight:900;line-height:1.0;letter-spacing:-0.03em;margin-top:16px;">
+                HOW EFFECTIVE<br/><span class="blue-pill" style="margin-top:12px;">SKILL LEARNING</span><br/>CHANGES YOUR LIFE
               </div>
-              <div style="font-size:32px;font-weight:700;color:#38BDF8;margin-top:28px;">Stop Passive Watching → Build Real Proof</div>
+              <div style="font-size:32px;font-weight:800;color:#38BDF8;margin-top:26px;">Learn → Practice → Build → Improve → Succeed</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:24px;">
-              <div class="ui-frame" style="width:760px;height:465px;">
-                <img src="${a.screen_5 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;"/>
-                <div style="position:absolute;bottom:14px;right:14px;padding:7px 14px;border-radius:10px;background:rgba(2,11,31,0.88);border:1px solid rgba(56,189,248,0.45);font-size:14px;font-weight:700;color:#E2E8F0;">Preview Prototype</div>
+              <div class="browser-win" style="width:760px;">
+                <div class="browser-chrome">
+                  <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+                  <div class="chrome-url">skillify • 5-Stage Loop</div>
+                  <div class="chrome-brand">Skill<span>ify</span></div>
+                </div>
+                <div class="screen-vp" style="height:430px;">
+                  <img src="${a.screen_5 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;"/>
+                  <div class="float-chip" style="bottom:14px;right:14px;"><span class="float-dot"></span><span>Preview Prototype</span></div>
+                </div>
               </div>
-              <div class="wordmark-plate" style="padding:12px 30px;">
-                <img src="${a.wordmark || ''}" style="height:56px;width:auto;"/>
+              <div class="wordmark-plate" style="padding:14px 36px;">
+                <img src="${a.wordmark || ''}" style="height:54px;width:auto;display:block;"/>
               </div>
             </div>
           </div>`;
         return;
       }
 
-      if (sc === "hook_open") {
+      if (sc === "hook_timeline") {
         st.innerHTML = `
-          <div id="scEy" class="eyebrow">THE LEARNING PARADOX</div>
-          <div id="scTi" class="hero-xl">
-            Hours Of Watching.<br/><span class="blue-pill" style="margin-top:12px;">Zero Momentum</span> On Day One.
+          <div class="watermark-word">PASSIVE</div>
+          <div id="scEy" class="eyebrow">THE HIDDEN CYCLE</div>
+          <div id="scTi" class="hero-lg" style="margin-bottom:10px;">Why Notes Fill Up Yet <span class="blue-pill">Zero Skills Stick</span></div>
+          <div class="tl-viewport">
+            <div id="tlTrack" class="tl-track">
+              <div class="tl-spine"><div id="tlFill" class="tl-spine-fill"></div></div>
+              <div class="tl-node" id="tn0">
+                <div class="tl-pill">HOUR 01</div>
+                <div class="tl-big" id="tnCount">0 SAVED</div>
+                <div class="tl-sub">React • Python • UI Playlists</div>
+              </div>
+              <div class="tl-node" id="tn1">
+                <div class="tl-pill">DAY 03</div>
+                <div class="tl-big">NOTES FULL</div>
+                <div class="tl-sub">Nodding along cleanly</div>
+              </div>
+              <div class="tl-node alert" id="tn2">
+                <div class="tl-pill">WEEK 01</div>
+                <div class="tl-big">0% BUILT</div>
+                <div class="tl-sub">Blank editor. Quiet mind.</div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "hook_roadmap_tease") {
+        const nodes = [
+          {x: 160, y: 400, t: "01 LEARN", bg: "#2563EB"},
+          {x: 430, y: 200, t: "02 PRACTICE", bg: "#2563EB"},
+          {x: 720, y: 390, t: "03 BUILD", bg: "#2563EB"},
+          {x: 1020, y: 185, t: "04 IMPROVE", bg: "#2563EB"},
+          {x: 1320, y: 95, t: "05 SUCCEED", bg: "#38BDF8"}
+        ];
+        st.innerHTML = `
+          <div class="watermark-word">SYSTEM</div>
+          <div id="scEy" class="eyebrow">THE 5-STEP SOLUTION AHEAD</div>
+          <div id="scTi" class="hero-lg">The <span class="blue-pill">Practical Mastery</span> Roadmap</div>
+          <div style="position:relative;width:1480px;height:490px;margin-top:14px;z-index:2;">
+            <svg width="1480" height="490" viewBox="0 0 1480 490">
+              <path d="M 160 400 C 260 400, 320 200, 430 200 C 560 200, 590 390, 720 390 C 860 390, 890 185, 1020 185 C 1160 185, 1210 95, 1320 95" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="10" stroke-linecap="round"/>
+              <path id="hrPathGlow" d="M 160 400 C 260 400, 320 200, 430 200 C 560 200, 590 390, 720 390 C 860 390, 890 185, 1020 185 C 1160 185, 1210 95, 1320 95" fill="none" stroke="#2563EB" stroke-width="14" stroke-linecap="round"/>
+              <path id="hrPath" d="M 160 400 C 260 400, 320 200, 430 200 C 560 200, 590 390, 720 390 C 860 390, 890 185, 1020 185 C 1160 185, 1210 95, 1320 95" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+              ${nodes.map((n, i) => `
+                <g id="hrN${i}" opacity="0.28">
+                  <circle cx="${n.x}" cy="${n.y}" r="22" fill="${n.bg}" stroke="#FFFFFF" stroke-width="4"/>
+                  <rect x="${n.x - 86}" y="${n.y + 34}" width="172" height="44" rx="12" fill="rgba(2,11,31,0.94)" stroke="#38BDF8" stroke-width="2"/>
+                  <text x="${n.x}" y="${n.y + 62}" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, Segoe UI, sans-serif" font-size="20" font-weight="800">${n.t}</text>
+                </g>`).join("")}
+            </svg>
           </div>
-          <div id="hkCard" class="glass-card" style="width:1280px;margin-top:38px;display:grid;grid-template-columns:1fr 1fr;gap:34px;">
-            <div>
-              <div style="font-size:18px;font-weight:800;color:#94A3B8;letter-spacing:0.14em;">WATCHING PASSIVELY</div>
-              <div id="hkHrs" style="font-size:52px;font-weight:900;color:#FFFFFF;margin-top:8px;">0+ Hours Viewed</div>
-              <div style="height:14px;background:rgba(255,255,255,0.1);border-radius:999px;margin-top:14px;overflow:hidden;">
-                <div id="hkBar" style="height:100%;width:0%;background:linear-gradient(90deg,#64748B,#94A3B8);border-radius:999px;"></div>
+          <div id="brBanner" class="bridge-banner">NEXT: CHAPTER 02 — WHY WATCHING FEELS BETTER THAN DOING →</div>`;
+        return;
+      }
+
+      if (sc === "illusion_cards_to_freedom") {
+        const pillars = [
+          { num: "PILLAR 01", name: "CONFIDENCE", note: "Built on real proof, not wishful thinking", icon: `<path d="M12 2L15 8.5L22 9.3L17 14L18.3 21L12 17.5L5.7 21L7 14L2 9.3L9 8.5L12 2Z" fill="#FFF"/>` },
+          { num: "PILLAR 02", name: "CAREER LEVERAGE", note: "Your practical output opens locked rooms", icon: `<path d="M4 17L10 11L14 15L20 9M20 9H15M20 9V14" stroke="#FFF" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+          { num: "PILLAR 03", name: "INDEPENDENCE", note: "Solve unfamiliar problems without hand-holding", icon: `<path d="M12 3V21M5 10L12 3L19 10" stroke="#FFF" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+          { num: "PILLAR 04", name: "REAL FREEDOM", note: "Control your options, work & growth pace", icon: `<circle cx="12" cy="12" r="8" stroke="#FFF" stroke-width="2.8" fill="none"/><path d="M9 12L11 14L15 10" stroke="#FFF" stroke-width="2.8" fill="none" stroke-linecap="round"/>` }
+        ];
+        st.innerHTML = `
+          <div class="watermark-word">OUTCOME</div>
+          <div id="phaseIllusion" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;">
+            <div class="eyebrow">REALITY CHECK</div>
+            <div class="hero-xl"><span class="strike-wrap">PASSIVE WATCHING<div id="ilStrike" class="strike-bar"></div></span></div>
+            <div id="ilSub" class="hero-lg" style="margin-top:26px;"><span class="blue-pill">≠ REAL SKILL BUILDING</span></div>
+          </div>
+          <div id="phaseFreedom" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;z-index:4;">
+            <div class="eyebrow">WHAT REAL SKILL UNLOCKS</div>
+            <div class="pillar-grid">
+              ${pillars.map((p, i) => `
+                <div id="pilCard${i}" class="pillar-card">
+                  <div class="pillar-icon"><svg width="42" height="42" viewBox="0 0 24 24">${p.icon}</svg></div>
+                  <div>
+                    <div class="pillar-num">${p.num}</div>
+                    <div class="pillar-name">${p.name}</div>
+                    <div class="pillar-note">${p.note}</div>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "recognition_dial") {
+        st.innerHTML = `
+          <div class="watermark-word">CONTRAST</div>
+          <div id="scEy" class="eyebrow">COMFORT VS. CAPABILITY</div>
+          <div id="scTi" class="hero-lg">Retention <span class="blue-pill">Meter</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:34px;width:1460px;margin-top:22px;z-index:2;">
+            <div class="glass-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;">
+              <svg width="460" height="270" viewBox="0 0 460 270">
+                <path d="M 55 225 A 175 175 0 0 1 405 225" fill="none" stroke="#E2E8F0" stroke-width="32" stroke-linecap="round"/>
+                <path id="dialArc" d="M 55 225 A 175 175 0 0 1 405 225" fill="none" stroke="#2563EB" stroke-width="32" stroke-linecap="round"/>
+                <g id="dialNeedle" transform="translate(230,225) rotate(-57.6)">
+                  <line x1="0" y1="0" x2="0" y2="-135" stroke="#0F172A" stroke-width="9" stroke-linecap="round"/>
+                  <circle cx="0" cy="0" r="16" fill="#2563EB" stroke="#FFFFFF" stroke-width="4"/>
+                </g>
+                <text x="58" y="258" fill="#64748B" font-family="Poppins, Segoe UI, sans-serif" font-size="18" font-weight="800">PASSIVE COMFORT</text>
+                <text x="275" y="258" fill="#2563EB" font-family="Poppins, Segoe UI, sans-serif" font-size="18" font-weight="800">ACTIVE RECALL</text>
+              </svg>
+              <div id="dialLabel" style="font-size:32px;font-weight:900;color:#64748B;margin-top:4px;">PASSENGER MODE</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:20px;justify-content:center;">
+              <div id="rdCard0" class="glass-card" style="padding:26px 32px;border-color:#EF4444;opacity:0.45;">
+                <div style="font-size:28px;font-weight:900;color:#DC2626;">✕ Comfort Optimization</div>
+                <div style="font-size:22px;font-weight:600;color:#475569;margin-top:4px;">Smooth explanations • Bookmarks • Zero risk</div>
+              </div>
+              <div id="rdCard1" class="glass-card" style="padding:26px 32px;border-color:#2563EB;">
+                <div style="font-size:28px;font-weight:900;color:#2563EB;">✓ Effective Skill Building</div>
+                <div style="font-size:22px;font-weight:600;color:#0F172A;margin-top:4px;">Self-testing • Early mistakes • Deep muscle memory</div>
               </div>
             </div>
-            <div style="border-left:1.5px solid rgba(56,189,248,0.22);padding-left:34px;">
-              <div style="font-size:18px;font-weight:800;color:#38BDF8;letter-spacing:0.14em;">WHEN OPENING A BLANK PROJECT</div>
-              <div id="hkState" style="font-size:52px;font-weight:900;color:#FFFFFF;margin-top:8px;">Waiting To Start...</div>
-              <div style="font-size:22px;font-weight:600;color:#CBD5E1;margin-top:12px;">Notes full. Confidence empty.</div>
-            </div>
-          </div>`;
-        return;
-      }
-
-      if (sc === "illusion_cut") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">REALITY CHECK</div>
-          <div id="scTi" class="hero-xl">
-            <span class="strike-wrap">PASSIVE CONSUMPTION<div id="ilStrike" class="strike-bar"></div></span>
           </div>
-          <div id="ilSub" class="hero-lg" style="margin-top:24px;"><span class="blue-pill">≠ REAL SKILL BUILDING</span></div>
-          <div id="ilRow" style="display:flex;gap:22px;margin-top:42px;">
-            ${["Confidence", "Career Leverage", "Independence", "Freedom"].map(t => `
-              <div class="glass-card" style="padding:20px 30px;font-size:26px;font-weight:800;color:#FFFFFF;border-color:#2563EB;">
-                <span class="cyan-text">◆</span> &nbsp;${t}
-              </div>`).join("")}
-          </div>`;
+          <div id="brBanner" class="bridge-banner">NEXT: CHAPTER 03 — WHAT SHIFTS WHEN ONE SKILL CLICKS →</div>`;
         return;
       }
 
-      if (sc === "ch2_title" || sc === "ch3_title") {
-        const isCh2 = sc === "ch2_title";
+      if (sc === "compound_curve_live") {
         st.innerHTML = `
-          <div id="scEy" class="eyebrow">${isCh2 ? "CHAPTER 02 • THE MENTAL TRAP" : "CHAPTER 03 • WHY SKILLS COMPOUND"}</div>
-          <div id="scTi" class="hero-xl">${isCh2 ? 'The <span class="blue-pill">Illusion</span> Of Competence' : 'How Learning One Skill <span class="blue-pill">Unlocks Everything</span>'}</div>
-          <div id="scLead" class="sub-lead">${isCh2 ? "Why recognizing concepts on screen tricks your brain into thinking you already mastered them." : "A practical skill is never just one line on a resume—it rewires how fast you solve every future problem."}</div>`;
-        return;
-      }
-
-      if (sc === "recognition_matrix") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">SIDE-BY-SIDE COMPARISON</div>
-          <div id="scTi" class="hero-lg">Comfort vs. <span class="blue-pill">Capability</span></div>
-          <div class="split-2">
-            <div id="rmLeft" class="col-card">
-              <div class="col-head" style="color:#F87171;">✕ Passive Learning</div>
-              <div class="row-item">Nodding along to polished videos</div>
-              <div class="row-item">Saving playlists you rarely revisit</div>
-              <div class="row-item">Optimizing to avoid feeling confused</div>
-            </div>
-            <div id="rmRight" class="col-card">
-              <div class="col-head" style="color:#38BDF8;">✓ Effective Skill Building</div>
-              <div class="row-item rm-row">Testing recall before you feel ready</div>
-              <div class="row-item rm-row">Spotting gaps through real mistakes</div>
-              <div class="row-item rm-row">Building lasting muscle memory</div>
-            </div>
-          </div>`;
-        return;
-      }
-
-      if (sc === "leverage_compound") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">THE COMPOUND EFFECT OF MASTERY</div>
-          <div id="scTi" class="hero-lg">Skill Leverage <span class="blue-pill">Compounds</span> Over Time</div>
-          <div class="glass-card" style="width:1380px;height:470px;margin-top:26px;padding:30px 44px;position:relative;">
-            <svg width="1290" height="390" viewBox="0 0 1290 390">
-              <line x1="60" y1="330" x2="1230" y2="330" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
-              <line x1="60" y1="40" x2="60" y2="330" stroke="rgba(148,163,184,0.35)" stroke-width="2"/>
-              <text x="1150" y="362" fill="#94A3B8" font-family="Poppins" font-size="16" font-weight="700">TIME</text>
-              <text x="78" y="54" fill="#94A3B8" font-family="Poppins" font-size="16" font-weight="700">CAREER LEVERAGE</text>
-              <path d="M 70 305 Q 450 280 1210 260" fill="none" stroke="#64748B" stroke-width="5" stroke-dasharray="12 10"/>
-              <path id="lvGlow" d="M 70 305 C 320 295, 560 245, 760 155 C 930 78, 1080 56, 1210 46" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-dasharray="1350" stroke-dashoffset="1350"/>
-              <path id="lvLine" d="M 70 305 C 320 295, 560 245, 760 155 C 930 78, 1080 56, 1210 46" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-dasharray="1350" stroke-dashoffset="1350"/>
-              <circle id="lvPt1" cx="460" cy="259" r="9" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" opacity="0"/>
-              <circle id="lvPt2" cx="760" cy="155" r="10" fill="#2563EB" stroke="#FFFFFF" stroke-width="3" opacity="0"/>
-              <circle id="lvPt3" cx="1050" cy="63" r="11" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" opacity="0"/>
-              <text x="860" y="242" fill="#94A3B8" font-family="Poppins" font-size="22" font-weight="700">Scattered Tutorials</text>
-              <text x="150" y="112" fill="#38BDF8" font-family="Poppins" font-size="27" font-weight="800">Structured Skill Loop</text>
-              <text x="150" y="144" fill="#CBD5E1" font-family="Poppins" font-size="20" font-weight="600">Each real skill unlocks your 2nd &amp; 3rd skills faster</text>
+          <div class="watermark-word">COMPOUND</div>
+          <div id="scEy" class="eyebrow">CHAPTER 03 • WHY SKILLS MULTIPLY</div>
+          <div id="scTi" class="hero-lg">Your 2nd &amp; 3rd Skills <span class="blue-pill">Unlock Faster</span></div>
+          <div class="glass-card" style="width:1440px;height:470px;margin-top:20px;padding:24px 40px;">
+            <svg width="1360" height="410" viewBox="0 0 1360 410">
+              <line x1="70" y1="345" x2="1280" y2="345" stroke="rgba(148,163,184,0.38)" stroke-width="2.5"/>
+              <line x1="70" y1="35" x2="70" y2="345" stroke="rgba(148,163,184,0.38)" stroke-width="2.5"/>
+              <text x="1200" y="382" fill="#94A3B8" font-family="Poppins, Segoe UI, sans-serif" font-size="18" font-weight="800">TIME</text>
+              <text x="90" y="54" fill="#38BDF8" font-family="Poppins, Segoe UI, sans-serif" font-size="18" font-weight="800">REAL LEVERAGE</text>
+              <path d="M 80 315 Q 520 292 1260 272" fill="none" stroke="#64748B" stroke-width="5" stroke-dasharray="14 10"/>
+              <text x="890" y="254" fill="#94A3B8" font-family="Poppins, Segoe UI, sans-serif" font-size="22" font-weight="700">Random Tutorials Only</text>
+              <path id="lvGlow" d="M 80 315 C 340 305, 580 255, 790 160 C 970 78, 1120 54, 1260 44" fill="none" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>
+              <path id="lvLine" d="M 80 315 C 340 305, 580 255, 790 160 C 970 78, 1120 54, 1260 44" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+              <g id="lvTag1" opacity="0">
+                <circle cx="480" cy="264" r="12" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3"/>
+                <rect x="405" y="202" width="150" height="42" rx="12" fill="#2563EB"/>
+                <text x="480" y="230" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, Segoe UI, sans-serif" font-size="20" font-weight="800">SKILL #1</text>
+              </g>
+              <g id="lvTag2" opacity="0">
+                <circle cx="800" cy="156" r="13" fill="#2563EB" stroke="#FFFFFF" stroke-width="3"/>
+                <rect x="720" y="92" width="160" height="42" rx="12" fill="#2563EB"/>
+                <text x="800" y="120" text-anchor="middle" fill="#FFFFFF" font-family="Poppins, Segoe UI, sans-serif" font-size="20" font-weight="800">SKILL #2</text>
+              </g>
+              <g id="lvTag3" opacity="0">
+                <circle cx="1110" cy="58" r="14" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3"/>
+                <rect x="1015" y="0" width="190" height="42" rx="12" fill="#38BDF8"/>
+                <text x="1110" y="28" text-anchor="middle" fill="#020B1F" font-family="Poppins, Segoe UI, sans-serif" font-size="20" font-weight="900">COMPOUNDED ★</text>
+              </g>
             </svg>
           </div>`;
         return;
       }
 
-      if (sc === "ch4_loop_intro") {
-        const names = ["LEARN", "PRACTICE", "BUILD", "IMPROVE", "SUCCEED"];
-        const descs = ["One intent per lesson", "Apply within 15 min", "Ship real output", "Fix with feedback", "Earn real leverage"];
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">CHAPTER 04 • THE PRACTICAL SYSTEM</div>
-          <div id="scTi" class="hero-lg">The <span class="blue-pill">5-Stage</span> Mastery Loop</div>
-          <div class="loop-row">
-            ${names.map((n, i) => `
-              ${i > 0 ? '<div class="loop-arrow">→</div>' : ''}
-              <div id="lpNode${i}" class="loop-node">
-                <div class="loop-num">STAGE 0${i + 1}</div>
-                <div class="loop-name">${n}</div>
-                <div class="loop-desc">${descs[i]}</div>
-              </div>`).join("")}
-          </div>`;
-        return;
-      }
-
-      if (sc === "immediate_practice") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">STAGE 02 • THE 24-HOUR LOCK-IN RULE</div>
-          <div id="scTi" class="hero-lg">Immediate Practice <span class="blue-pill">Anchors</span> Memory</div>
-          <div class="split-2">
-            <div class="col-card">
-              <div class="col-head" style="color:#94A3B8;">Binge Watching Only</div>
-              <div class="row-item">Lesson 1 → Lesson 2 → Lesson 5 back-to-back</div>
-              <div class="row-item" style="color:#F87171;">High dopamine tonight — fades rapidly by morning</div>
-            </div>
-            <div id="ipRight" class="col-card active-blue">
-              <div class="col-head" style="color:#38BDF8;">8-Min Learn + 12-Min Drill</div>
-              <div class="row-item lit">Watch ONE core mechanism cleanly</div>
-              <div class="row-item lit">Pause &amp; recreate immediately with your own hands</div>
-            </div>
-          </div>`;
-        return;
-      }
-
-      if (sc === "ch5_build_cards") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">CHAPTER 05 • WHERE REAL GROWTH HAPPENS</div>
-          <div id="scTi" class="hero-lg">The <span class="blue-pill">Build &amp; Improve</span> Flywheel</div>
-          <div class="split-2">
-            <div id="c5B" class="col-card active-blue">
-              <div class="col-head" style="color:#38BDF8;">03 • BUILD REAL PROJECTS</div>
-              <div class="row-item lit">Step outside sanitized tutorial instructions</div>
-              <div class="row-item lit">Handle real messy edge cases yourself</div>
-              <div class="row-item lit">Finish tangible proof you can show</div>
-            </div>
-            <div id="c5I" class="col-card active-blue">
-              <div class="col-head" style="color:#38BDF8;">04 • IMPROVE WITH FEEDBACK</div>
-              <div class="row-item lit">Version 1 is raw clay, not final identity</div>
-              <div class="row-item lit">Seek direct, honest critique early</div>
-              <div class="row-item lit">Refine the weakest link in Version 2</div>
-            </div>
-          </div>`;
-        return;
-      }
-
-      if (sc === "imperfection_rule") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">THE GOLDEN MINDSET SHIFT</div>
-          <div id="scTi" class="hero-xl">
-            PERFECTION <span class="strike-wrap">ON DAY ONE<div id="impStrike" class="strike-bar"></div></span>
-          </div>
-          <div id="impSub" class="hero-lg" style="margin-top:26px;">
-            <span class="blue-pill">10 HONEST ITERATIONS</span> ALWAYS WIN
-          </div>`;
-        return;
-      }
-
-      if (sc === "ch6_succeed_dual") {
-        st.innerHTML = `
-          <div id="scEy" class="eyebrow">CHAPTER 06 • STAGE 05: SUCCEED</div>
-          <div id="scTi" class="hero-lg">Built For <span class="blue-pill">Learners</span> &amp; <span class="blue-pill">Creators</span></div>
-          <div class="split-2">
-            <div class="col-card active-blue">
-              <div class="col-head" style="color:#38BDF8;">PATH A • FOR LEARNERS</div>
-              <div class="row-item lit">Replace forgotten theory with real capability</div>
-              <div class="row-item lit">Bring demonstrable proof into interviews &amp; projects</div>
-            </div>
-            <div id="c6R" class="col-card active-blue">
-              <div class="col-head" style="color:#38BDF8;">PATH B • FOR CREATORS</div>
-              <div class="row-item lit">Turn hard-earned mastery into clear courses</div>
-              <div class="row-item lit">Teach practical outcomes &amp; earn from expertise</div>
-            </div>
-          </div>`;
-        return;
-      }
-
-      if (sc === "ui_disclaimer_player") {
-        st.innerHTML = `
-          <div class="ui-topbar" id="uiTop">
-            <div class="eyebrow">CHAPTER 07 • SKILLIFY PROTOTYPE TOUR</div>
-            <div class="ui-disclaimer-pill">Preview prototype UI • Placeholder sample data — designs may evolve before launch</div>
-          </div>
-          <div id="scTi" class="hero-lg" style="font-size:44px;margin-bottom:16px;">Structured Lessons &amp; <span class="blue-pill">100% Progress Tracking</span></div>
-          <div id="uiBox1" class="ui-frame" style="height:600px;">
-            <img id="uiImg5" src="${a.screen_5 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;"/>
-          </div>`;
-        return;
-      }
-
-      if (sc === "ui_catalog_creator") {
-        st.innerHTML = `
-          <div class="ui-topbar" id="uiTop">
-            <div class="eyebrow">PRACTICAL TRACKS &amp; CREATOR STUDIO</div>
-            <div class="ui-disclaimer-pill">Preview prototype UI • Placeholder sample data — designs may evolve before launch</div>
-          </div>
-          <div id="uiGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:36px;width:1420px;">
-            <div id="uiLeftCard" class="ui-frame" style="width:100%;height:610px;">
-              <img id="uiImg2" src="${a.screen_2 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;object-position:50% 0%;"/>
-            </div>
-            <div id="uiRightCard" class="ui-frame" style="width:100%;height:610px;">
-              <img id="uiImg1" src="${a.screen_1 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;object-position:50% 54%;"/>
-            </div>
-          </div>`;
-        return;
-      }
-
-      if (sc === "checklist_3step") {
-        const items = [
-          "01 • Pick ONE meaningful skill &amp; close the extra 20 tabs",
-          "02 • Practice within 15 minutes of every single lesson",
-          "03 • Run the loop: Learn → Practice → Build → Improve → Succeed"
+      if (sc === "ch3_life_examples_motion") {
+        const stacks = [
+          { a: "CODING", b: "CLEAR DESIGN", r: "Products Users Love", t: "STACK #1" },
+          { a: "CRAFT", b: "STORYTELLING", r: "Ideas That Persuade", t: "STACK #2" },
+          { a: "SELF-MASTERY", b: "SPEED", r: "Future-Proof Autonomy", t: "STACK #3" }
         ];
         st.innerHTML = `
-          <div id="scEy" class="eyebrow">YOUR NEXT 30 DAYS</div>
-          <div id="scTi" class="hero-lg">The <span class="blue-pill">3-Step</span> Daily Reset</div>
-          <div class="glass-card" style="width:1280px;margin-top:26px;display:flex;flex-direction:column;gap:20px;">
-            ${items.map((txt, idx) => `
-              <div id="ckItem${idx}" class="row-item">
-                <span id="ckBox${idx}" style="color:#38BDF8;font-weight:900;">☐</span> ${txt}
+          <div class="watermark-word">STACK</div>
+          <div id="scEy" class="eyebrow">CROSS-SKILL COMBINATION</div>
+          <div id="scTi" class="hero-lg">How Practical <span class="blue-pill">Skill Stacks</span> Multiply Value</div>
+          <div style="width:1460px;display:flex;flex-direction:column;gap:22px;margin-top:24px;z-index:2;">
+            ${stacks.map((s, i) => `
+              <div id="stk${i}" class="glass-card" style="padding:26px 36px;display:grid;grid-template-columns:160px 1fr 70px 1fr;align-items:center;gap:18px;opacity:0.25;">
+                <span class="blue-pill" style="font-size:18px;text-align:center;">${s.t}</span>
+                <div style="font-size:32px;font-weight:900;color:#FFFFFF;">${s.a} <span class="cyan-text">+</span> ${s.b}</div>
+                <div style="font-size:38px;font-weight:900;color:#38BDF8;text-align:center;">=</div>
+                <div style="font-size:32px;font-weight:900;color:#38BDF8;">${s.r}</div>
               </div>`).join("")}
           </div>`;
         return;
       }
 
-      if (sc === "final_outro") {
+      if (sc === "loop_cycle_tower") {
+        const stages = [
+          {k: "STAGE 01", n: "LEARN", d: "Focused concept"},
+          {k: "STAGE 02", n: "PRACTICE", d: "Immediate drill"},
+          {k: "STAGE 03", n: "BUILD", d: "Ship real project"},
+          {k: "STAGE 04", n: "IMPROVE", d: "Honest feedback"},
+          {k: "STAGE 05", n: "SUCCEED", d: "Tangible proof"}
+        ];
+        st.innerHTML = `
+          <div class="watermark-word">LOOP</div>
+          <div id="scEy" class="eyebrow">CHAPTER 04 • THE PRACTICAL SYSTEM</div>
+          <div id="scTi" class="hero-lg">The <span class="blue-pill">5-Stage</span> Mastery Loop</div>
+          <div class="loop-grid">
+            <div class="loop-beam-track"><div id="lpFill" class="loop-beam-fill"></div></div>
+            ${stages.map((s, i) => `
+              <div id="lpC${i}" class="loop-card">
+                <div class="loop-k">${s.k}</div>
+                <div class="loop-n">${s.n}</div>
+                <div class="loop-d">${s.d}</div>
+              </div>`).join("")}
+          </div>`;
+        return;
+      }
+
+      if (sc === "split_timer_8_12") {
+        st.innerHTML = `
+          <div class="watermark-word">20 MIN</div>
+          <div id="scEy" class="eyebrow">THE ANTI-BINGE RATIO</div>
+          <div id="scTi" class="hero-lg">The <span class="blue-pill">8 + 12 Minute</span> Study Rule</div>
+          <div class="glass-card" style="width:1460px;margin-top:26px;padding:38px 46px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+              <div style="font-size:28px;font-weight:900;color:#2563EB;">SESSION TIMER</div>
+              <div id="tmClock" style="font-size:52px;font-weight:900;color:#0F172A;font-variant-numeric:tabular-nums;">00:00</div>
+            </div>
+            <div style="position:relative;height:72px;border-radius:20px;background:#0F172A;overflow:hidden;display:grid;grid-template-columns:40% 60%;border:2px solid #CBD5E1;">
+              <div id="tmStudyBar" style="background:linear-gradient(90deg,#1E40AF,#2563EB);display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:24px;font-weight:900;opacity:0.95;">8 MIN • ABSORB ONE IDEA</div>
+              <div id="tmDrillBar" style="background:linear-gradient(90deg,#0284C7,#0EA5E9);display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:24px;font-weight:900;opacity:0.75;border-left:3px solid #FFFFFF;">12 MIN • BUILD FROM MEMORY</div>
+            </div>
+            <div style="position:relative;height:14px;border-radius:999px;background:#E2E8F0;margin-top:14px;overflow:hidden;">
+              <div id="tmProgFill" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#2563EB,#38BDF8);"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:24px;font-weight:700;color:#334155;">
+              <span>✕ 5 lessons back-to-back fades overnight</span>
+              <span style="color:#2563EB;font-weight:900;">✓ Hands-on recall locks memory immediately</span>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "build_vs_tutorial_motion") {
+        st.innerHTML = `
+          <div class="watermark-word">BUILD</div>
+          <div id="scEy" class="eyebrow">CHAPTER 05 • STAGE 03 &amp; 04</div>
+          <div id="scTi" class="hero-lg">Step Off The <span class="blue-pill">Safety Rails</span></div>
+          <div style="display:grid;grid-template-columns:0.85fr 0.3fr 1.15fr;gap:18px;width:1460px;align-items:center;margin-top:28px;z-index:2;">
+            <div id="bvLeft" class="glass-card" style="opacity:0.55;">
+              <div style="font-size:22px;font-weight:800;color:#94A3B8;">TUTORIAL ZONE</div>
+              <div style="font-size:38px;font-weight:900;color:#CBD5E1;margin-top:8px;">Guided Clips</div>
+              <div style="font-size:22px;font-weight:600;color:#94A3B8;margin-top:10px;">Sanitized paths • Zero surprises</div>
+            </div>
+            <div id="bvArrow" style="text-align:center;font-size:66px;font-weight:900;color:#38BDF8;">→</div>
+            <div id="bvRight" class="glass-card" style="border-color:#38BDF8;background:linear-gradient(155deg,rgba(37,99,235,0.42),rgba(11,23,51,0.96));box-shadow:0 24px 72px rgba(37,99,235,0.48);">
+              <div style="font-size:22px;font-weight:800;color:#38BDF8;">REAL PROJECT ZONE</div>
+              <div style="font-size:40px;font-weight:900;color:#FFFFFF;margin-top:8px;">Construct &amp; Ship</div>
+              <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+                <span class="blue-pill" style="font-size:19px;">Messy Edge Cases</span>
+                <span class="blue-pill" style="font-size:19px;">Real Feedback</span>
+                <span class="blue-pill" style="font-size:19px;">Tangible Proof</span>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "perfection_strike_bridge") {
+        const vers = [
+          {v: "V1", s: "Raw & Rough"},
+          {v: "CRITIQUE", s: "Spot 1 Weak Link"},
+          {v: "V2", s: "Sharper & Cleaner"},
+          {v: "V10", s: "Confident Mastery"}
+        ];
+        st.innerHTML = `
+          <div class="watermark-word">ITERATE</div>
+          <div id="pfPhaseA" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;">
+            <div class="eyebrow">THE MINDSET SHIFT</div>
+            <div class="hero-xl">PERFECTION <span class="strike-wrap">ON DAY ONE<div id="impStrike" class="strike-bar"></div></span></div>
+            <div id="impSub" class="hero-lg" style="margin-top:26px;"><span class="blue-pill">≠ HOW MASTERY WORKS</span></div>
+          </div>
+          <div id="pfPhaseB" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;z-index:4;">
+            <div class="eyebrow">10 HONEST CYCLES ALWAYS WIN</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;width:1460px;margin-top:16px;">
+              ${vers.map((item, i) => `
+                <div id="pfCard${i}" class="glass-card" style="text-align:center;padding:34px 24px;">
+                  <div class="blue-pill" style="font-size:26px;font-weight:900;">${item.v}</div>
+                  <div style="font-size:28px;font-weight:800;color:#FFFFFF;margin-top:18px;">${item.s}</div>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div id="brBanner" class="bridge-banner">NEXT: CHAPTER 06 — FOR LEARNERS &amp; CREATORS →</div>`;
+        return;
+      }
+
+      if (sc === "ch5_feedback_loop_motion") {
+        st.innerHTML = `
+          <div class="watermark-word">FEEDBACK</div>
+          <div id="scEy" class="eyebrow">STAGE 04 • FIX THE WEAKEST LINK</div>
+          <div id="scTi" class="hero-lg">Turn Rough <span class="blue-pill">Version 1</span> Into Clean Work</div>
+          <div class="glass-card" style="width:1420px;margin-top:24px;padding:34px 44px;display:flex;flex-direction:column;gap:22px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:24px;font-weight:800;color:#0F172A;margin-bottom:8px;">
+                <span>Core Structure</span><span>84% Solid</span>
+              </div>
+              <div style="height:18px;border-radius:999px;background:#E2E8F0;overflow:hidden;"><div style="height:100%;width:84%;background:#2563EB;border-radius:999px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:24px;font-weight:800;color:#0F172A;margin-bottom:8px;">
+                <span>Clarity &amp; Execution</span><span>78% Solid</span>
+              </div>
+              <div style="height:18px;border-radius:999px;background:#E2E8F0;overflow:hidden;"><div style="height:100%;width:78%;background:#38BDF8;border-radius:999px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:24px;font-weight:900;margin-bottom:8px;">
+                <span id="fbTitle" style="color:#DC2626;">Weakest Detail (Version 1 Flaw)</span>
+                <span id="fbPct" style="color:#DC2626;">34%</span>
+              </div>
+              <div style="height:22px;border-radius:999px;background:#E2E8F0;overflow:hidden;">
+                <div id="fbBar" style="height:100%;width:34%;background:#EF4444;border-radius:999px;"></div>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "dual_lanes_blueprint") {
+        st.innerHTML = `
+          <div class="watermark-word">SUCCEED</div>
+          <div id="scEy" class="eyebrow">CHAPTER 06 • STAGE 05: SUCCEED</div>
+          <div id="scTi" class="hero-lg">One Loop. <span class="blue-pill">Two Powerful Doors.</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:36px;width:1440px;margin-top:24px;z-index:2;">
+            <div id="dlLeft" class="glass-card" style="padding:36px;">
+              <div class="blue-pill" style="font-size:18px;">DOOR A • FOR LEARNERS</div>
+              <div style="font-size:40px;font-weight:900;color:#0F172A;margin-top:16px;">Proof Over Certificates</div>
+              <div style="font-size:24px;font-weight:600;color:#475569;margin-top:12px;">Bring real projects into jobs, freelance work &amp; ventures.</div>
+            </div>
+            <div id="dlRight" class="glass-card" style="padding:36px;">
+              <div class="blue-pill" style="font-size:18px;">DOOR B • FOR CREATORS</div>
+              <div style="font-size:40px;font-weight:900;color:#0F172A;margin-top:16px;">Teach &amp; Earn Simply</div>
+              <div style="font-size:24px;font-weight:600;color:#475569;margin-top:12px;">Share structured mastery &amp; help others skip wasted months.</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "ui_player_walkthrough") {
+        st.innerHTML = `
+          <div class="watermark-word">SKILLIFY</div>
+          <div class="ui-topbar" id="uiTop">
+            <div class="eyebrow">CHAPTER 07 • SKILLIFY WORKSPACE PREVIEW</div>
+            <div class="ui-disclaimer-pill">Preview prototype UI • Placeholder sample data — designs may change</div>
+          </div>
+          <div class="browser-win">
+            <div class="browser-chrome">
+              <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+              <div class="chrome-url">skillify • Lesson Workspace</div>
+              <div class="chrome-brand">Skill<span>ify</span></div>
+            </div>
+            <div class="screen-vp" style="height:560px;">
+              <img id="uiImg5" src="${a.screen_5 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;"/>
+              <div class="float-chip"><span class="float-dot"></span><span id="uiProgTxt">PROGRESS: 34% → STREAMING ✓</span></div>
+            </div>
+          </div>
+          <div class="m-strip">
+            <div class="m-chip" id="uiC0">Focused Lesson Flow ✓</div>
+            <div class="m-chip" id="uiC1">Structured Modules ✓</div>
+            <div class="m-chip" id="uiC2">100% Progress Tracking ✓</div>
+          </div>`;
+        return;
+      }
+
+      if (sc === "ui_catalog_creator_bridge") {
+        st.innerHTML = `
+          <div class="ui-topbar" id="uiTop">
+            <div class="eyebrow">EXPLORE TRACKS &amp; CREATOR STUDIO</div>
+            <div class="ui-disclaimer-pill">Preview prototype UI • Placeholder sample data — designs may evolve before launch</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;width:1480px;z-index:2;">
+            <div id="uiLWin" class="browser-win" style="width:100%;">
+              <div class="browser-chrome">
+                <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+                <div class="chrome-url">Explore Courses</div>
+                <div class="chrome-brand">For Learners</div>
+              </div>
+              <div class="screen-vp" style="height:560px;">
+                <img id="uiImg2" src="${a.screen_2 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;object-position:50% 0%;"/>
+              </div>
+            </div>
+            <div id="uiRWin" class="browser-win" style="width:100%;">
+              <div class="browser-chrome">
+                <div class="chrome-dots"><span class="cdot b"></span><span class="cdot"></span><span class="cdot"></span></div>
+                <div class="chrome-url">Creator Studio</div>
+                <div class="chrome-brand">For Creators</div>
+              </div>
+              <div class="screen-vp" style="height:560px;">
+                <img id="uiImg1" src="${a.screen_1 || ''}" class="ui-blur" style="width:100%;height:100%;object-fit:cover;object-position:50% 54%;"/>
+              </div>
+            </div>
+          </div>
+          <div id="brBanner" class="bridge-banner">NEXT: CHAPTER 08 — YOUR 30-DAY PRACTICAL RESET →</div>`;
+        return;
+      }
+
+      if (sc === "reset_checklist_motion") {
+        const items = [
+          "01 • Pick ONE meaningful skill &amp; close 20 noisy tabs",
+          "02 • Practice within 15 minutes of every lesson",
+          "03 • Repeat: Learn → Practice → Build → Improve → Succeed"
+        ];
+        st.innerHTML = `
+          <div class="watermark-word">30 DAYS</div>
+          <div id="scEy" class="eyebrow">CHAPTER 08 • START TONIGHT</div>
+          <div id="scTi" class="hero-lg">Your <span class="blue-pill">3-Step</span> Practical Reset</div>
+          <div class="glass-card" style="width:1320px;margin-top:26px;display:flex;flex-direction:column;gap:20px;">
+            ${items.map((txt, idx) => `
+              <div id="ckItem${idx}" style="padding:22px 28px;border-radius:18px;font-size:27px;font-weight:800;display:flex;align-items:center;gap:18px;background:#F1F5F9;border:2px solid #CBD5E1;color:#0F172A;">
+                <span id="ckBox${idx}" style="font-size:32px;color:#2563EB;">☐</span><span>${txt}</span>
+              </div>`).join("")}
+          </div>`;
+        return;
+      }
+
+      if (sc === "final_cta_manifesto") {
         const waitlist = brand.waitlist_url || "https://forms.gle/ChULvYW7LUECCuLo6";
         st.innerHTML = `
-          <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px;">
-            <div id="outLogoWrap" class="wordmark-plate">
-              <img id="outLogo" src="${a.wordmark || ''}" style="height:102px;width:auto;"/>
+          <div class="watermark-word">SUCCEED</div>
+          <div style="position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:24px;">
+            <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
+              <div id="outHalo" class="logo-halo"></div>
+              <div id="outLogoWrap" class="wordmark-plate" style="position:relative;z-index:2;">
+                <img id="outLogoImg" src="${a.wordmark || ''}" style="height:88px;width:auto;display:block;"/>
+              </div>
             </div>
-            <div id="outTag" class="hero-xl" style="font-size:66px;">Learn. Grow. <span class="blue-pill">SUCCEED.</span></div>
-            <div id="outCta" class="glass-card" style="padding:26px 46px;border-color:#2563EB;">
-              <div style="font-size:28px;font-weight:800;color:#FFFFFF;">Join The Official Waitlist: <span class="cyan-text">${waitlist}</span></div>
-              <div style="font-size:22px;font-weight:600;color:#CBD5E1;margin-top:8px;">Link in Description &amp; Pinned Comment &nbsp;•&nbsp; Follow <span style="color:#38BDF8;font-weight:800;">@team_skillify</span></div>
+            <div style="font-size:66px;font-weight:900;letter-spacing:-0.02em;display:flex;gap:18px;">
+              <span id="tw0" style="opacity:0.2;">Learn.</span>
+              <span id="tw1" style="opacity:0.2;">Grow.</span>
+              <span id="tw2" class="blue-pill" style="opacity:0.2;">SUCCEED.</span>
+            </div>
+            <div id="outCta" class="glass-card" style="position:relative;overflow:hidden;padding:24px 48px;border-color:#38BDF8;">
+              <div id="ctaSheen" style="position:absolute;top:0;bottom:0;width:160px;left:-200px;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,0.28) 50%,transparent 80%);"></div>
+              <div style="font-size:30px;font-weight:900;color:#FFFFFF;">Join The Official Waitlist: <span class="cyan-text">${waitlist}</span></div>
+              <div style="font-size:22px;font-weight:700;color:#CBD5E1;margin-top:6px;">Pinned Comment &amp; Description Below &nbsp;•&nbsp; Follow <span class="cyan-text">@team_skillify</span></div>
             </div>
           </div>`;
       }
@@ -557,50 +905,50 @@
       const hideBg = transparentModes.includes(cfg.mode) || Boolean(cfg.fgOnly);
       document.body.classList.toggle("transparent-bg", hideBg);
       document.getElementById("living-bg").style.display = hideBg ? "none" : "block";
+      if (!hideBg) setBgStyleClass(cfg.bg_style || "obsidian");
+
       const stageEl = document.getElementById("stage");
       const showStage = (cfg.mode === "motion" || cfg.mode === "ui" || cfg.mode === "thumbnail");
       stageEl.style.display = showStage ? "flex" : "none";
-      stageEl.style.height = cfg.mode === "thumbnail" ? "1080px" : "870px";
+      stageEl.style.height = cfg.mode === "thumbnail" ? "1080px" : "860px";
+
       document.getElementById("hud-card").style.display = cfg.mode === "hud" ? "block" : "none";
+      const sb = document.getElementById("shot-badge");
+      sb.style.display = (cfg.mode === "hud" && cfg.shot_badge) ? "block" : "none";
+      sb.classList.toggle("red", Boolean(cfg.shot_badge_red));
+      sb.textContent = cfg.shot_badge || "";
+
       document.getElementById("caption-layer").style.display = cfg.mode === "caption" ? "flex" : "none";
       document.getElementById("cursor-svg").style.display = "none";
+      document.getElementById("ripple-ring").style.opacity = "0";
 
       if (cfg.mode === "hud") {
         document.getElementById("hudEy").textContent = cfg.hud_eyebrow || "SKILLIFY";
         document.getElementById("hudTi").textContent = cfg.hud_title || "";
       }
-      if (showStage) {
-        buildSceneDom(cfg);
-      } else {
-        stageEl.innerHTML = "";
-      }
+      if (showStage) buildSceneDom(cfg);
+      else stageEl.innerHTML = "";
     };
 
     window.getBeatKeyframeRuns = function(cfg, nFrames, fps) {
       window.initConfig(Object.assign({}, cfg, { fgOnly: true }));
       const st = document.getElementById("stage");
       const cur = document.getElementById("cursor-svg");
+      const rip = document.getElementById("ripple-ring");
       const runs = [];
       let prevSig = null;
       for (let i = 0; i < nFrames; i++) {
         window.setSceneFrame(i / fps);
-        const sig = st.innerHTML + "|" + cur.style.cssText;
-        if (sig === prevSig && runs.length > 0) {
-          runs[runs.length - 1][1] += 1;
-        } else {
-          runs.push([i, 1]);
-          prevSig = sig;
-        }
+        const sig = st.innerHTML + "|" + cur.style.cssText + "|" + rip.style.cssText;
+        if (sig === prevSig && runs.length > 0) runs[runs.length - 1][1] += 1;
+        else { runs.push([i, 1]); prevSig = sig; }
       }
       return runs;
     };
 
     window.setCaptionWords = function(chunkWords, activeIdx) {
       const layer = document.getElementById("caption-layer");
-      if (!chunkWords || chunkWords.length === 0) {
-        layer.innerHTML = "";
-        return;
-      }
+      if (!chunkWords || chunkWords.length === 0) { layer.innerHTML = ""; return; }
       const html = chunkWords.map((w, idx) => {
         const cls = idx === activeIdx ? "cap-word active" : (idx < activeIdx ? "cap-word past" : "cap-word");
         return `<span class="${cls}">${w.replace(/</g, "&lt;")}</span>`;
@@ -609,233 +957,316 @@
     };
 
     window.setSceneFrame = function(localT) {
-      if (CFG.mode === "bg") {
-        updateBg(localT);
-        return;
-      }
+      if (CFG.mode === "bg") { updateBg(localT); return; }
       if (CFG.mode !== "motion" && CFG.mode !== "ui" && CFG.mode !== "thumbnail") return;
+      if (!CFG.fgOnly) updateBg((CFG.start_sec || 0) + localT);
 
-      if (!CFG.fgOnly) {
-        updateBg((CFG.start_sec || 0) + localT);
-      }
       const cur = document.getElementById("cursor-svg");
+      const rip = document.getElementById("ripple-ring");
+      cur.style.display = "none";
+      rip.style.opacity = "0";
+
       const sc = CFG.scene;
       const d = CFG.duration || 10;
       const words = CFG.words || [];
-      cur.style.display = "none";
 
       if (sc === "thumbnail") return;
 
-      if (sc === "hook_open") {
-        const p1 = easeOut(localT / 0.55);
-        const p2 = easeOut((localT - findWordRel(words, "watch", 3.5)) / 0.65);
-        const p3 = easeOut((localT - findWordRel(words, "quiet", Math.max(8, d * 0.65))) / 0.70);
-        document.getElementById("scEy").style.opacity = p1;
-        const ti = document.getElementById("scTi");
-        ti.style.opacity = p1;
-        ti.style.transform = `translateY(${((1 - p1) * 28).toFixed(1)}px)`;
-        document.getElementById("hkCard").style.opacity = easeOut(localT - 0.8);
-        document.getElementById("hkHrs").textContent = `${Math.round(p2 * 40)}+ Hours Viewed`;
-        document.getElementById("hkBar").style.width = `${(p2 * 86).toFixed(1)}%`;
-        const stEl = document.getElementById("hkState");
-        stEl.style.color = p3 > 0.5 ? "#F87171" : "#FFFFFF";
-        stEl.textContent = p3 > 0.4 ? "Complete Freeze" : "Waiting To Start...";
+      if (sc === "hook_timeline") {
+        const panP = clamp01(localT / Math.max(4.0, d - 0.6));
+        const tx = 86 - panP * 136;
+        document.getElementById("tlTrack").style.transform = `translateX(${tx.toFixed(1)}px)`;
+        document.getElementById("tlFill").style.width = `${(easeInOut(panP) * 100).toFixed(1)}%`;
+        const cP = easeOut(localT / 1.8);
+        document.getElementById("tnCount").textContent = `${Math.round(cP * 63)} SAVED`;
+        document.getElementById("tn1").style.opacity = easeOut((localT - 2.0) / 0.55);
+        document.getElementById("tn2").style.opacity = easeOut((localT - findWordRel(words, "nothing", d * 0.62)) / 0.55);
         return;
       }
 
-      if (sc === "illusion_cut") {
-        const cleanReveal = easeOut(localT / 0.5);
-        const cutT = findWordRel(words, "passive", 0.55) + 0.55;
-        const cutP = easeOut((localT - cutT) / 0.45);
-        const badgeT = findWordRel(words, "confidence", d * 0.48);
-        const bP = easeOut((localT - badgeT) / 0.55);
-        document.getElementById("scEy").style.opacity = cleanReveal;
-        document.getElementById("scTi").style.opacity = cleanReveal;
+      if (sc === "hook_roadmap_tease") {
+        const drawP = clamp01((localT - 0.4) / Math.max(3.5, d * 0.58));
+        const gEl = document.getElementById("hrPathGlow");
+        const lEl = document.getElementById("hrPath");
+        const len = gEl.getTotalLength ? gEl.getTotalLength() : 1450;
+        const off = ((1 - drawP) * len).toFixed(1);
+        gEl.setAttribute("stroke-dasharray", len.toFixed(1));
+        lEl.setAttribute("stroke-dasharray", len.toFixed(1));
+        gEl.setAttribute("stroke-dashoffset", off);
+        lEl.setAttribute("stroke-dashoffset", off);
+        [0.05, 0.25, 0.50, 0.72, 0.90].forEach((th, i) => {
+          document.getElementById(`hrN${i}`).setAttribute("opacity", drawP >= th ? "1" : "0.24");
+        });
+        const brT = findWordRel(words, "illusion", Math.max(1.5, d - 3.6));
+        const brEl = document.getElementById("brBanner");
+        const bp = easeOutBack((localT - brT) / 0.35);
+        brEl.style.opacity = clamp01((localT - brT) / 0.2);
+        brEl.style.transform = `translate(-50%, ${((1 - bp) * 24).toFixed(1)}px)`;
+        return;
+      }
+
+      if (sc === "illusion_cards_to_freedom") {
+        const cutT = findWordRel(words, "passive", 0.5) + 0.45;
+        const cutP = easeOut((localT - cutT) / 0.40);
+        const switchT = findWordRel(words, "transforms", findWordRel(words, "changes", d * 0.36));
+        const fadeOutP = clamp01((localT - switchT) / 0.28);
+
+        const pA = document.getElementById("phaseIllusion");
+        pA.style.opacity = (1 - fadeOutP).toFixed(3);
+        pA.style.transform = `translateY(${(-28 * fadeOutP).toFixed(1)}px)`;
         const bar = document.getElementById("ilStrike");
         bar.style.opacity = cutP > 0 ? "1" : "0";
         bar.style.width = `${(cutP * 106).toFixed(1)}%`;
-        document.getElementById("ilSub").style.opacity = easeOut((localT - cutT - 0.15) / 0.45);
-        const row = document.getElementById("ilRow");
-        row.style.opacity = bP;
-        row.style.transform = `translateY(${((1 - bP) * 20).toFixed(1)}px)`;
-        return;
-      }
+        document.getElementById("ilSub").style.opacity = easeOut((localT - cutT - 0.12) / 0.40);
 
-      if (sc === "ch2_title" || sc === "ch3_title") {
-        const p = easeOut(localT / 0.6);
-        const c2 = easeOut((localT - 1.8) / 0.6);
-        document.getElementById("scEy").style.opacity = p;
-        const ti = document.getElementById("scTi");
-        ti.style.opacity = p;
-        ti.style.transform = `translateY(${((1 - p) * 24).toFixed(1)}px)`;
-        const lead = document.getElementById("scLead");
-        lead.style.opacity = c2;
-        lead.style.transform = `translateY(${((1 - c2) * 18).toFixed(1)}px)`;
-        return;
-      }
-
-      if (sc === "recognition_matrix") {
-        const p = easeOut(localT / 0.5);
-        const litT = findWordRel(words, "effective", d * 0.48);
-        const rLit = localT >= litT;
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        document.getElementById("rmLeft").style.opacity = rLit ? "0.58" : "1";
-        document.getElementById("rmRight").classList.toggle("active-blue", rLit);
-        document.querySelectorAll(".rm-row").forEach(el => el.classList.toggle("lit", rLit));
-        return;
-      }
-
-      if (sc === "leverage_compound") {
-        const p = easeOut(localT / 0.55);
-        const drawP = clamp01((localT - 0.8) / Math.max(4.0, d * 0.55));
-        const glowEl = document.getElementById("lvGlow");
-        const lineEl = document.getElementById("lvLine");
-        const pathLen = glowEl.getTotalLength ? glowEl.getTotalLength() : 1220;
-        const off = ((1 - drawP) * pathLen).toFixed(1);
-        glowEl.setAttribute("stroke-dasharray", pathLen.toFixed(1));
-        lineEl.setAttribute("stroke-dasharray", pathLen.toFixed(1));
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        glowEl.setAttribute("stroke-dashoffset", off);
-        lineEl.setAttribute("stroke-dashoffset", off);
-        document.getElementById("lvPt1").setAttribute("opacity", drawP > 0.32 ? "1" : "0");
-        document.getElementById("lvPt2").setAttribute("opacity", drawP > 0.58 ? "1" : "0");
-        document.getElementById("lvPt3").setAttribute("opacity", drawP > 0.82 ? "1" : "0");
-        return;
-      }
-
-      if (sc === "ch4_loop_intro") {
-        const p = easeOut(localT / 0.5);
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        const times = [
-          findWordRel(words, "learn", 4.0),
-          findWordRel(words, "practice", 5.2),
-          findWordRel(words, "build", 6.2),
-          findWordRel(words, "improve", 7.2),
-          findWordRel(words, "succeed", 8.2),
+        const pB = document.getElementById("phaseFreedom");
+        pB.style.opacity = clamp01((localT - (switchT + 0.32)) / 0.30).toFixed(3);
+        const marks = [
+          findWordRel(words, "confidence", switchT + 0.6),
+          findWordRel(words, "leverage", switchT + 1.8),
+          findWordRel(words, "independence", switchT + 3.2),
+          findWordRel(words, "freedom", switchT + 4.4),
         ];
-        times.forEach((tMark, i) => {
-          document.getElementById(`lpNode${i}`).classList.toggle("lit", localT >= tMark);
+        marks.forEach((mt, idx) => {
+          const el = document.getElementById(`pilCard${idx}`);
+          const enter = easeOutBack((localT - mt) / 0.34);
+          el.style.opacity = clamp01((localT - mt) / 0.18).toFixed(3);
+          el.style.transform = `translateY(${((1 - enter) * 26).toFixed(1)}px) scale(${(0.92 + 0.08 * enter).toFixed(3)})`;
+          el.classList.toggle("lit", localT >= mt);
         });
         return;
       }
 
-      if (sc === "immediate_practice") {
-        const p = easeOut(localT / 0.55);
-        const lockT = findWordRel(words, "instead", d * 0.48);
-        const lockP = easeOut((localT - lockT) / 0.8);
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        document.getElementById("ipRight").style.opacity = (0.45 + 0.55 * lockP).toFixed(3);
+      if (sc === "recognition_dial") {
+        const flipT = findWordRel(words, "effective", d * 0.46);
+        const dialP = easeInOut((localT - (flipT - 0.4)) / 0.85);
+        const arc = document.getElementById("dialArc");
+        const len = arc.getTotalLength ? arc.getTotalLength() : 550;
+        const pct = 0.18 + 0.72 * dialP;
+        arc.setAttribute("stroke-dasharray", len.toFixed(1));
+        arc.setAttribute("stroke-dashoffset", ((1 - pct) * len).toFixed(1));
+        const ang = -90 + 180 * pct;
+        document.getElementById("dialNeedle").setAttribute("transform", `translate(230,225) rotate(${ang.toFixed(1)})`);
+        const lbl = document.getElementById("dialLabel");
+        lbl.textContent = dialP > 0.55 ? "90% ACTIVE RETENTION ✓" : "18% PASSIVE ILLUSION";
+        lbl.style.color = dialP > 0.55 ? "#2563EB" : "#64748B";
+        document.getElementById("rdCard0").style.opacity = dialP > 0.5 ? "0.42" : "1";
+        document.getElementById("rdCard1").style.opacity = dialP > 0.5 ? "1" : "0.45";
+        const brT = findWordRel(words, "proof", Math.max(2.0, d - 3.6));
+        const brEl = document.getElementById("brBanner");
+        brEl.style.opacity = clamp01((localT - brT) / 0.25);
         return;
       }
 
-      if (sc === "ch5_build_cards") {
-        const p = easeOut(localT / 0.55);
-        const pB = easeOut((localT - 1.5) / 0.55);
-        const pI = easeOut((localT - 3.5) / 0.55);
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        const bEl = document.getElementById("c5B");
-        bEl.style.opacity = pB;
-        bEl.style.transform = `translateY(${((1 - pB) * 24).toFixed(1)}px)`;
-        const iEl = document.getElementById("c5I");
-        iEl.style.opacity = pI;
-        iEl.style.transform = `translateY(${((1 - pI) * 24).toFixed(1)}px)`;
+      if (sc === "compound_curve_live") {
+        const drawP = clamp01((localT - 0.6) / Math.max(4.0, d * 0.62));
+        const gEl = document.getElementById("lvGlow");
+        const lEl = document.getElementById("lvLine");
+        const len = gEl.getTotalLength ? gEl.getTotalLength() : 1280;
+        const off = ((1 - drawP) * len).toFixed(1);
+        gEl.setAttribute("stroke-dasharray", len.toFixed(1));
+        lEl.setAttribute("stroke-dasharray", len.toFixed(1));
+        gEl.setAttribute("stroke-dashoffset", off);
+        lEl.setAttribute("stroke-dashoffset", off);
+        document.getElementById("lvTag1").setAttribute("opacity", drawP > 0.30 ? "1" : "0");
+        document.getElementById("lvTag2").setAttribute("opacity", drawP > 0.60 ? "1" : "0");
+        document.getElementById("lvTag3").setAttribute("opacity", drawP > 0.86 ? "1" : "0");
         return;
       }
 
-      if (sc === "imperfection_rule") {
-        const p = easeOut(localT / 0.5);
-        const cutT = findWordRel(words, "myth", 2.4) + 0.25;
-        const cutP = easeOut((localT - cutT) / 0.45);
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
+      if (sc === "ch3_life_examples_motion") {
+        const marks = [
+          findWordRel(words, "builder", 1.0),
+          findWordRel(words, "designer", 4.8),
+          findWordRel(words, "industries", 9.0),
+        ];
+        marks.forEach((mt, i) => {
+          const el = document.getElementById(`stk${i}`);
+          const on = localT >= mt;
+          el.style.opacity = on ? "1" : "0.28";
+          el.style.borderColor = on ? "#38BDF8" : "rgba(56,189,248,0.22)";
+        });
+        return;
+      }
+
+      if (sc === "loop_cycle_tower") {
+        const tMarks = [
+          findWordRel(words, "learn", 3.5),
+          findWordRel(words, "practice", 4.6),
+          findWordRel(words, "build", 5.6),
+          findWordRel(words, "improve", 6.6),
+          findWordRel(words, "succeed", 7.6),
+        ];
+        let activeIdx = -1;
+        tMarks.forEach((tM, i) => { if (localT >= tM) activeIdx = i; });
+        const beamPct = activeIdx >= 0 ? Math.min(100, (activeIdx + 1) * 20) : clamp01(localT / Math.max(1.0, tMarks[0])) * 10;
+        document.getElementById("lpFill").style.width = `${beamPct.toFixed(1)}%`;
+        tMarks.forEach((tM, i) => {
+          const el = document.getElementById(`lpC${i}`);
+          el.classList.toggle("active", i === activeIdx);
+          el.classList.toggle("done", i < activeIdx);
+        });
+        return;
+      }
+
+      if (sc === "split_timer_8_12") {
+        const p = clamp01((localT - 0.5) / Math.max(4.0, d - 1.5));
+        const pct = easeInOut(p) * 100;
+        const mins = Math.floor(pct * 0.20);
+        const secs = Math.floor(((pct * 0.20) - mins) * 60);
+        document.getElementById("tmClock").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} / 20:00`;
+        document.getElementById("tmProgFill").style.width = `${pct.toFixed(1)}%`;
+        document.getElementById("tmStudyBar").style.opacity = pct <= 42 ? "1" : "0.78";
+        document.getElementById("tmDrillBar").style.opacity = pct > 40 ? "1" : "0.52";
+        return;
+      }
+
+      if (sc === "build_vs_tutorial_motion") {
+        const swapT = findWordRel(words, "real", d * 0.45);
+        const pR = easeOutBack((localT - swapT) / 0.40);
+        document.getElementById("bvLeft").style.opacity = localT >= swapT ? "0.38" : "0.90";
+        const rEl = document.getElementById("bvRight");
+        rEl.style.opacity = clamp01((localT - 0.4) / 0.35);
+        rEl.style.transform = `scale(${(0.95 + 0.05 * pR).toFixed(3)})`;
+        return;
+      }
+
+      if (sc === "perfection_strike_bridge") {
+        const cutT = findWordRel(words, "myth", 2.0) + 0.20;
+        const cutP = easeOut((localT - cutT) / 0.40);
+        const switchT = findWordRel(words, "ten", findWordRel(words, "cycles", d * 0.42));
+        const fadeOutP = clamp01((localT - switchT) / 0.28);
+
+        const pA = document.getElementById("pfPhaseA");
+        pA.style.opacity = (1 - fadeOutP).toFixed(3);
         const bar = document.getElementById("impStrike");
         bar.style.opacity = cutP > 0 ? "1" : "0";
         bar.style.width = `${(cutP * 106).toFixed(1)}%`;
-        document.getElementById("impSub").style.opacity = easeOut((localT - cutT - 0.15) / 0.5);
+        document.getElementById("impSub").style.opacity = easeOut((localT - cutT - 0.12) / 0.38);
+
+        const pB = document.getElementById("pfPhaseB");
+        pB.style.opacity = clamp01((localT - (switchT + 0.32)) / 0.30).toFixed(3);
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById(`pfCard${i}`);
+          const cp = easeOutBack((localT - (switchT + 0.35 + i * 0.65)) / 0.34);
+          el.style.opacity = clamp01((localT - (switchT + 0.35 + i * 0.65)) / 0.18).toFixed(3);
+          el.style.transform = `translateY(${((1 - cp) * 20).toFixed(1)}px)`;
+        }
+        const brT = findWordRel(words, "stage", Math.max(2.0, d - 3.6));
+        document.getElementById("brBanner").style.opacity = clamp01((localT - brT) / 0.25);
         return;
       }
 
-      if (sc === "ch6_succeed_dual") {
-        const p = easeOut(localT / 0.55);
-        const pR = easeOut((localT - 3.2) / 0.65);
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        document.getElementById("c6R").style.opacity = (0.45 + 0.55 * pR).toFixed(3);
+      if (sc === "ch5_feedback_loop_motion") {
+        const fixT = findWordRel(words, "version", findWordRel(words, "weakest", d * 0.45));
+        const pFix = easeInOut((localT - fixT) / 1.4);
+        const val = Math.round(34 + 58 * pFix);
+        const isFixed = pFix > 0.45;
+        const bar = document.getElementById("fbBar");
+        bar.style.width = `${val}%`;
+        bar.style.background = isFixed ? "#2563EB" : "#EF4444";
+        const tEl = document.getElementById("fbTitle");
+        tEl.style.color = isFixed ? "#2563EB" : "#DC2626";
+        tEl.textContent = isFixed ? "Weakest Link Fixed (Version 2 Upgrade)" : "Weakest Detail (Version 1 Flaw)";
+        const pEl = document.getElementById("fbPct");
+        pEl.style.color = isFixed ? "#2563EB" : "#DC2626";
+        pEl.textContent = isFixed ? `${val}% Upgraded ✓` : `${val}% Raw`;
         return;
       }
 
-      if (sc === "ui_disclaimer_player") {
-        const p = easeOut(localT / 0.6);
-        const pan = clamp01((localT - 2.0) / Math.max(4.0, d - 3.0));
-        const tx = -pan * 170;
-        const ty = -pan * 85;
-        const scale = 1.04 + 0.15 * Math.sin(pan * Math.PI);
-        document.getElementById("uiTop").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
-        const box = document.getElementById("uiBox1");
-        box.style.opacity = p;
+      if (sc === "dual_lanes_blueprint") {
+        const rightT = findWordRel(words, "creator", d * 0.50);
+        const isRight = localT >= rightT;
+        const lEl = document.getElementById("dlLeft");
+        const rEl = document.getElementById("dlRight");
+        lEl.style.borderColor = !isRight ? "#2563EB" : "rgba(148,163,184,0.3)";
+        lEl.style.opacity = !isRight ? "1" : "0.52";
+        rEl.style.borderColor = isRight ? "#2563EB" : "rgba(148,163,184,0.3)";
+        rEl.style.opacity = isRight ? "1" : "0.52";
+        cur.style.display = "block";
+        cur.style.left = isRight ? "1320px" : "600px";
+        cur.style.top = "510px";
+        return;
+      }
+
+      if (sc === "ui_player_walkthrough") {
+        const pan = clamp01((localT - 1.2) / Math.max(4.0, d - 2.2));
+        const tx = -pan * 165;
+        const ty = -pan * 78;
+        const scale = 1.04 + 0.14 * Math.sin(pan * Math.PI);
         document.getElementById("uiImg5").style.transform = `scale(${scale.toFixed(3)}) translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
+        const pct = Math.round(34 + 66 * pan);
+        document.getElementById("uiProgTxt").textContent = pct >= 98 ? "COURSE 100% COMPLETE ✓" : `PROGRESS: ${pct}% • STREAMING ✓`;
+        document.getElementById("uiC0").classList.toggle("on", localT >= 1.5);
+        document.getElementById("uiC1").classList.toggle("on", localT >= findWordRel(words, "modules", d * 0.42));
+        document.getElementById("uiC2").classList.toggle("on", localT >= findWordRel(words, "progress", d * 0.68));
         cur.style.display = "block";
-        cur.style.left = (960 + 260 * Math.sin(pan * Math.PI * 1.4)) + "px";
-        cur.style.top = (450 - 100 * Math.cos(pan * Math.PI)) + "px";
+        cur.style.left = (920 + 250 * Math.sin(pan * Math.PI * 1.4)) + "px";
+        cur.style.top = (440 - 95 * Math.cos(pan * Math.PI)) + "px";
         return;
       }
 
-      if (sc === "ui_catalog_creator") {
-        const p = easeOut(localT / 0.55);
-        const rightFocus = localT >= findWordRel(words, "creators", d * 0.45);
-        const scrollLeft = clamp01(localT / (d * 0.48)) * 42;
-        const scrollRight = 54 + clamp01((localT - d * 0.40) / (d * 0.55)) * 24;
-        document.getElementById("uiTop").style.opacity = p;
-        document.getElementById("uiGrid").style.opacity = p;
-        const lCard = document.getElementById("uiLeftCard");
-        const rCard = document.getElementById("uiRightCard");
-        lCard.style.borderColor = !rightFocus ? "#38BDF8" : "rgba(56,189,248,0.28)";
-        lCard.style.boxShadow = !rightFocus ? "0 0 46px rgba(37,99,235,0.5)" : "none";
-        rCard.style.borderColor = rightFocus ? "#38BDF8" : "rgba(56,189,248,0.28)";
-        rCard.style.boxShadow = rightFocus ? "0 0 46px rgba(37,99,235,0.5)" : "none";
-        document.getElementById("uiImg2").style.objectPosition = `50% ${scrollLeft.toFixed(1)}%`;
-        document.getElementById("uiImg1").style.objectPosition = `50% ${scrollRight.toFixed(1)}%`;
+      if (sc === "ui_catalog_creator_bridge") {
+        const rightFocus = localT >= findWordRel(words, "creator", d * 0.42);
+        const scrollL = clamp01(localT / (d * 0.46)) * 42;
+        const scrollR = 54 + clamp01((localT - d * 0.36) / (d * 0.50)) * 22;
+        const lW = document.getElementById("uiLWin");
+        const rW = document.getElementById("uiRWin");
+        lW.style.borderColor = !rightFocus ? "#38BDF8" : "rgba(56,189,248,0.28)";
+        rW.style.borderColor = rightFocus ? "#38BDF8" : "rgba(56,189,248,0.28)";
+        document.getElementById("uiImg2").style.objectPosition = `50% ${scrollL.toFixed(1)}%`;
+        document.getElementById("uiImg1").style.objectPosition = `50% ${scrollR.toFixed(1)}%`;
         cur.style.display = "block";
-        cur.style.left = rightFocus ? "1280px" : "790px";
-        cur.style.top = rightFocus ? "560px" : "460px";
+        cur.style.left = rightFocus ? "1300px" : "760px";
+        cur.style.top = rightFocus ? "530px" : "450px";
+        const brT = findWordRel(words, "thirty", Math.max(2.0, d - 3.6));
+        document.getElementById("brBanner").style.opacity = clamp01((localT - brT) / 0.25);
         return;
       }
 
-      if (sc === "checklist_3step") {
-        const p = easeOut(localT / 0.5);
-        const marks = [
-          localT >= findWordRel(words, "one", 2.0),
-          localT >= findWordRel(words, "two", 6.5),
-          localT >= findWordRel(words, "three", 11.5),
-        ];
-        document.getElementById("scEy").style.opacity = p;
-        document.getElementById("scTi").style.opacity = p;
+      if (sc === "reset_checklist_motion") {
+        const t1 = findWordRel(words, "one", 2.0);
+        const t2 = findWordRel(words, "two", 7.0);
+        const t3 = findWordRel(words, "three", 12.5);
+        const marks = [localT >= t1, localT >= t2, localT >= t3];
         marks.forEach((lit, idx) => {
-          document.getElementById(`ckItem${idx}`).classList.toggle("lit", lit);
-          document.getElementById(`ckBox${idx}`).textContent = lit ? "☑" : "☐";
+          const row = document.getElementById(`ckItem${idx}`);
+          row.style.background = lit ? "#2563EB" : "#F1F5F9";
+          row.style.borderColor = lit ? "#1D4ED8" : "#CBD5E1";
+          row.style.color = lit ? "#FFFFFF" : "#0F172A";
+          const bx = document.getElementById(`ckBox${idx}`);
+          bx.style.color = lit ? "#FFFFFF" : "#2563EB";
+          bx.textContent = lit ? "☑" : "☐";
         });
         cur.style.display = "block";
-        cur.style.left = "354px";
-        cur.style.top = marks[2] ? "606px" : (marks[1] ? "511px" : "416px");
+        cur.style.left = "366px";
+        cur.style.top = marks[2] ? "628px" : (marks[1] ? "528px" : "428px");
         return;
       }
 
-      if (sc === "final_outro") {
-        const pLogo = easeOut((localT - 1.5) / 0.8);
-        const pCta = easeOut((localT - findWordRel(words, "waitlist", d * 0.40)) / 0.75);
+      if (sc === "final_cta_manifesto") {
+        const pLogo = easeOutBack(localT / 0.50);
         const lw = document.getElementById("outLogoWrap");
-        lw.style.opacity = pLogo;
-        lw.style.transform = `scale(${(0.92 + 0.08 * pLogo).toFixed(3)})`;
-        document.getElementById("outTag").style.opacity = pLogo;
-        const cta = document.getElementById("outCta");
-        cta.style.opacity = pCta;
-        cta.style.transform = `translateY(${((1 - pCta) * 20).toFixed(1)}px)`;
+        lw.style.opacity = clamp01(localT / 0.22);
+        lw.style.transform = `scale(${(0.90 + 0.10 * pLogo).toFixed(3)})`;
+        const wipe = easeInOut(localT / 0.55);
+        document.getElementById("outLogoImg").style.clipPath = `inset(0 ${Math.round(82 * (1 - wipe))}% 0 0)`;
+        document.getElementById("outHalo").style.opacity = (0.35 + 0.45 * Math.sin(clamp01(localT / 0.9) * Math.PI)).toFixed(2);
+
+        const tL = findWordRel(words, "learn", Math.max(0.4, d - 5.2));
+        const tG = findWordRel(words, "grow", tL + 0.5);
+        const tS = findWordRel(words, "succeed", tG + 0.5);
+        [["tw0", tL], ["tw1", tG], ["tw2", tS]].forEach(([id, mt]) => {
+          document.getElementById(id).style.opacity = (0.20 + 0.80 * clamp01((localT - mt) / 0.22)).toFixed(2);
+        });
+
+        const wT = findWordRel(words, "waitlist", d * 0.32);
+        const cEl = document.getElementById("outCta");
+        const cP = easeOutBack((localT - wT) / 0.40);
+        cEl.style.opacity = clamp01((localT - wT) / 0.22);
+        cEl.style.transform = `translateY(${((1 - cP) * 24).toFixed(1)}px)`;
+        const shP = clamp01((localT - (wT + 0.4)) / 0.75);
+        document.getElementById("ctaSheen").style.left = `${-200 + 1350 * easeInOut(shP)}px`;
       }
     };
   </script>
