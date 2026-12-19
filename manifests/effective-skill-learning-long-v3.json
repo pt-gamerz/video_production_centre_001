@@ -653,7 +653,7 @@
               "type": "impact_banner",
               "anchor_word": "twelve",
               "heading": "WHY LEARNERS QUIT AROUND DAY 12",
-              "text": "SHINY-OBJECT HOPPING ✕",
+              "text": "SHINY-OBJECT HOPPING",
               "tone": "red",
               "strike_after": 1.1,
               "sfx_enter": "impact",
