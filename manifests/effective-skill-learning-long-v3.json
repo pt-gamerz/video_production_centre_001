@@ -14,7 +14,7 @@
   "video_maxrate": "24M",
   "video_bufsize": "36M",
   "caption_words_per_chunk": 4,
-  "min_duration_sec": 520.0,
+  "min_duration_sec": 480.0,
   "max_duration_sec": 680.0,
   "bgm_narration_vol": 0.092,
   "bgm_outro_vol": 0.23,
