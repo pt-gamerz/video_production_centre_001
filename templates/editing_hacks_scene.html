@@ -34,8 +34,8 @@
   .moving-grid {
     position: absolute; inset: -160px;
     background-image:
-      linear-gradient(rgba(56, 189, 248, 0.085) 1.5px, transparent 1.5px),
-      linear-gradient(90deg, rgba(56, 189, 248, 0.085) 1.5px, transparent 1.5px);
+      linear-gradient(rgba(56, 189, 248, 0.14) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1.5px, transparent 1.5px);
     background-size: 80px 80px;
     will-change: transform;
   }
@@ -654,7 +654,8 @@ window.setFrame = function(t) {
     // SCENE 1: Hack 1 — 1.5s Double-Tap Hook (clean text -> separate crimson blade)
     sceneEls[1].style.opacity = '1';
     const enterP = easeOut(localT / 0.22);
-    sceneEls[1].style.transform = `translateY(${24 * (1 - enterP)}px)`;
+    const breathY = Math.sin(t * 3.2) * 5;
+    sceneEls[1].style.transform = `translateY(${24 * (1 - enterP) + breathY}px)`;
 
     const killT = findWordStart(b.words, 'kill', b.start + b.duration * 0.44);
     const sliceP = easeOut((t - killT) / 0.30);
@@ -672,13 +673,13 @@ window.setFrame = function(t) {
 
     const p1 = easeOutBack((t - motT) / 0.22);
     c1.style.opacity = clamp01((t - motT) / 0.10);
-    c1.style.transform = `scale(${0.86 + 0.14 * p1})`;
+    c1.style.transform = `scale(${0.86 + 0.14 * p1 + 0.02 * Math.sin(t * 5)})`;
     c1.classList.toggle('lit', t >= motT);
 
     plus.style.opacity = clamp01((t - hitT) / 0.10);
     const p2 = easeOutBack((t - hitT) / 0.22);
     c2.style.opacity = clamp01((t - hitT) / 0.10);
-    c2.style.transform = `scale(${0.86 + 0.14 * p2})`;
+    c2.style.transform = `scale(${0.86 + 0.14 * p2 + 0.02 * Math.cos(t * 5)})`;
     c2.classList.toggle('lit', t >= hitT);
 
     const pv = easeOutBack((t - (hitT + 0.14)) / 0.24);
@@ -686,10 +687,16 @@ window.setFrame = function(t) {
     verd.style.transform = `translateY(${16 * (1 - pv)}px) scale(${0.92 + 0.08 * pv})`;
 
   } else if (activeIdx === 2) {
-    // SCENE 2: Hack 2 — Purge Dead Air
+    // SCENE 2: Hack 2 — Purge Dead Air (live oscillating waveform bars)
     sceneEls[2].style.opacity = '1';
     const enterP = easeOut(localT / 0.22);
     sceneEls[2].style.transform = `translateY(${24 * (1 - enterP)}px)`;
+
+    const wbars = document.querySelectorAll('#scene-2 .wbar');
+    wbars.forEach((bar, idx) => {
+      const h = 38 + 54 * (0.5 + 0.5 * Math.sin(t * 9.5 + idx * 0.9));
+      bar.style.height = `${Math.round(h)}%`;
+    });
 
     const snipT = findWordStart(b.words, 'snip', b.start + b.duration * 0.36);
     const snipP = easeInOut((t - snipT) / 0.42);
@@ -717,7 +724,7 @@ window.setFrame = function(t) {
     pill.style.transform = `translateY(${20 * (1 - pp)}px) scale(${0.92 + 0.08 * pp})`;
 
     const leadT = findWordStart(b.words, 'lead', Math.max(leadIn + 0.25, b.start + b.duration * 0.45));
-    const trailT = findWordStart(b.words, 'trail', leadT + 1.1);
+    const trailT = findWordStart(b.words, 'trail', leadT + 0.85);
     const card = document.getElementById('s3-card');
     const cp = easeOutBack((t - leadT) / 0.24);
     card.style.opacity = clamp01((t - leadT) / 0.14);
@@ -744,15 +751,13 @@ window.setFrame = function(t) {
     sceneEls[4].style.transform = `translateY(${24 * (1 - enterP)}px)`;
 
     const ditchT = findWordStart(b.words, 'ditch', b.start + b.duration * 0.20);
-    const easeT = findWordStart(b.words, 'ease', b.start + b.duration * 0.48);
-    const sepT = findWordStart(b.words, 'separate', b.start + b.duration * 0.74);
+    const sepT = findWordStart(b.words, 'separate', b.start + b.duration * 0.72);
 
-    // Constant robotic linear ping-pong vs smooth cubic-bezier ping-pong
-    const linCycle = (localT % 1.4) / 1.4;
+    const linCycle = (localT % 1.3) / 1.3;
     const linU = linCycle < 0.5 ? linCycle * 2 : (1 - linCycle) * 2;
     document.getElementById('s4-lin-box').style.left = `${Math.round(12 + 700 * linU)}px`;
 
-    const easeCycle = (localT % 1.4) / 1.4;
+    const easeCycle = (localT % 1.3) / 1.3;
     const easeU = easeInOut(easeCycle < 0.5 ? easeCycle * 2 : (1 - easeCycle) * 2);
     document.getElementById('s4-ease-box').style.left = `${Math.round(12 + 700 * easeU)}px`;
 
@@ -764,7 +769,7 @@ window.setFrame = function(t) {
     sepEl.style.transform = `scale(${0.92 + 0.08 * sp})`;
 
   } else if (activeIdx === 5) {
-    // SCENE 5: Hack 5 — 3-Layer Audio Mix + Ducking
+    // SCENE 5: Hack 5 — 3-Layer Audio Mix + Ducking (live pulsing meters)
     sceneEls[5].style.opacity = '1';
     const enterP = easeOut(localT / 0.22);
     sceneEls[5].style.transform = `translateY(${24 * (1 - enterP)}px)`;
@@ -777,9 +782,11 @@ window.setFrame = function(t) {
     document.getElementById('s5-r1').classList.toggle('on', t >= fxT);
     document.getElementById('s5-r2').classList.toggle('on', t >= duckT);
 
-    // Animate BGM meter dropping smoothly from 82% -> 24% when "duck" hits
+    document.getElementById('s5-m0').style.width = `${Math.round(78 + 16 * Math.sin(t * 10.5))}%`;
+    document.getElementById('s5-m1').style.width = `${Math.round(54 + 26 * Math.abs(Math.sin(t * 6.2)))}%`;
     const duckP = easeInOut((t - duckT) / 0.40);
-    document.getElementById('s5-m2').style.width = `${Math.round(lerp(82, 24, duckP))}%`;
+    const bgmBase = lerp(82, 24, duckP) + 3 * Math.sin(t * 8.0);
+    document.getElementById('s5-m2').style.width = `${Math.round(bgmBase)}%`;
     document.getElementById('s5-db2').textContent = t >= duckT ? '-18 dB ✓' : '0 dB';
 
   } else if (activeIdx === 6) {
@@ -792,8 +799,8 @@ window.setFrame = function(t) {
     pill.style.transform = `translateY(${20 * (1 - pp)}px) scale(${0.92 + 0.08 * pp})`;
 
     const darkT = findWordStart(b.words, 'dark', Math.max(leadIn + 0.20, b.start + b.duration * 0.42));
-    const accT = findWordStart(b.words, 'accent', darkT + 0.55);
-    const highT = findWordStart(b.words, 'highlights', accT + 0.55);
+    const accT = findWordStart(b.words, 'accent', darkT + 0.50);
+    const highT = findWordStart(b.words, 'highlights', accT + 0.50);
 
     const grid = document.getElementById('s6-grid');
     const gp = easeOutBack((t - darkT) / 0.24);
@@ -813,14 +820,14 @@ window.setFrame = function(t) {
     pill.style.opacity = clamp01((t - leadIn) / 0.12);
     pill.style.transform = `translateY(${20 * (1 - pp)}px) scale(${0.92 + 0.08 * pp})`;
 
-    const loopT = findWordStart(b.words, 'loop', Math.max(leadIn + 0.40, b.start + b.duration * 0.54));
+    const loopT = findWordStart(b.words, 'loop', Math.max(leadIn + 0.35, b.start + b.duration * 0.52));
     const lp = easeOutBack((t - loopT) / 0.26);
     const lEl = document.getElementById('s7-loop');
     lEl.style.opacity = clamp01((t - loopT) / 0.14);
     lEl.style.transform = `scale(${0.90 + 0.10 * lp})`;
 
   } else {
-    // SCENE 8: Skillify Finale & Loop CTA
+    // SCENE 8: Skillify Finale & Loop CTA (continuous alive halo & CTA micro-motion)
     sceneEls[8].style.opacity = '1';
     const learnT = findWordStart(b.words, 'learn', b.start + b.duration * 0.36);
 
@@ -828,7 +835,7 @@ window.setFrame = function(t) {
     const sub1El = document.getElementById('s8-sub1');
     sub1El.style.opacity = sub1Vis;
     const s1Enter = easeOutBack(localT / 0.28);
-    sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter}) translateY(${-28 * (1 - sub1Vis)}px)`;
+    sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter}) translateY(${-28 * (1 - sub1Vis) + Math.sin(t * 3.5) * 4}px)`;
     document.getElementById('s8-underline').style.width = `${Math.round(520 * easeInOut((localT - 0.12) / 0.48))}px`;
 
     const finT = learnT - 0.05;
@@ -837,19 +844,19 @@ window.setFrame = function(t) {
     const finLocal = Math.max(0, t - finT);
 
     const eCard = easeOutBack(finLocal / 0.34);
-    document.getElementById('s8-logo').style.transform = `translateY(${32 * (1 - eCard)}px) scale(${0.90 + 0.10 * eCard})`;
+    document.getElementById('s8-logo').style.transform = `translateY(${32 * (1 - eCard) + Math.sin(t * 3.0) * 4}px) scale(${0.90 + 0.10 * eCard})`;
 
     const wipeP = easeInOut(finLocal / 0.38);
     document.getElementById('s8-logo-img').style.clipPath = `inset(0 ${Math.round(84 * (1 - wipeP))}% 0 0)`;
 
     const haloP = easeOut(finLocal / 0.55);
     const haloEl = document.getElementById('s8-halo');
-    haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.28 : 0));
-    haloEl.style.transform = `scale(${0.76 + 0.34 * haloP})`;
+    haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.32 + 0.14 * Math.sin(t * 4.5) : 0));
+    haloEl.style.transform = `scale(${0.76 + 0.34 * haloP + 0.03 * Math.sin(t * 4.5)})`;
 
     const tLearn = learnT;
-    const tGrow = findWordStart(b.words, 'grow', learnT + 0.40);
-    const tSucceed = findWordStart(b.words, 'succeed', learnT + 0.85);
+    const tGrow = findWordStart(b.words, 'grow', learnT + 0.38);
+    const tSucceed = findWordStart(b.words, 'succeed', learnT + 0.78);
     [['tw-learn', tLearn], ['tw-grow', tGrow], ['tw-succeed', tSucceed]].forEach(([id, wt]) => {
       const wp = easeOutBack((t - wt) / 0.24);
       const vis = clamp01((t - wt) / 0.12);
@@ -858,11 +865,11 @@ window.setFrame = function(t) {
       wEl.style.transform = `translateY(${14 * (1 - wp)}px) scale(${0.94 + 0.06 * wp})`;
     });
 
-    const saveT = findWordStart(b.words, 'save', tSucceed + 0.35);
+    const saveT = findWordStart(b.words, 'save', tSucceed + 0.30);
     const ctaP = easeOutBack((t - saveT) / 0.32);
     const ctaEl = document.getElementById('s8-cta');
     ctaEl.style.opacity = clamp01((t - saveT) / 0.18);
-    ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP})`;
+    ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP + 0.015 * Math.sin(t * 4.0)})`;
 
     const sheenP = clamp01((t - (saveT + 0.25)) / 0.70);
     document.getElementById('s8-sheen').style.left = `${-180 + 1140 * easeInOut(sheenP)}px`;
