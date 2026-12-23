@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Skillify Cloud Video Production Pipeline V4
-- Implements approved A (stronger hook camera motion), B (motion graphics), C (logo/CTA reveal)
-- Preserves V3_Master narration, storyline, audio mix, and 4 unique unwatermarked stock clips
+Skillify Cloud Video Production Pipeline V5
+- Preserves V4 watch-later-graveyard behavior cleanly
+- Dispatches long_form_mode manifests cleanly to produce_long_video
+- Supports custom_pipeline_mode (dynamic stock windows, portrait/fps>=23/no-loop guards,
+  dead-air tail trim, 7 SFX bank, ducked BGM strictly under narration, CFR + freezedetect QA)
 """
 
 import asyncio
@@ -12,6 +14,7 @@ import http.server
 import json
 import math
 import os
+import re
 import shutil
 import socketserver
 import struct
@@ -28,6 +31,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_FONTS = ROOT / "assets" / "fonts"
 OUTPUT_DIR = ROOT / "output"
+CHROMIUM_ARGS = ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"]
 
 FONT_URLS = {
     "Poppins-Medium.ttf": "https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Medium.ttf",
@@ -51,6 +55,19 @@ def probe_duration(media_path: Path) -> float:
         "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)
     ])
     return float(res.stdout.strip())
+
+
+def probe_video_fps(media_path: Path) -> float:
+    res = run_cmd([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=r_frame_rate",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)
+    ])
+    rate = res.stdout.strip()
+    if "/" in rate:
+        num, den = rate.split("/", 1)
+        return float(num) / max(1.0, float(den))
+    return float(rate or 0.0)
 
 
 def ensure_fonts():
@@ -104,8 +121,9 @@ def write_wav_mono(path: Path, samples: list[float], sr: int = 48000):
         wf.writeframes(bytes(raw))
 
 
-def generate_pop_bloop_sfx(work_dir: Path) -> tuple[Path, Path]:
+def generate_sfx_bank(work_dir: Path) -> dict[str, Path]:
     sr = 48000
+
     n_bloop = int(0.085 * sr)
     bloop, phase = [], 0.0
     for k in range(n_bloop):
@@ -127,7 +145,41 @@ def generate_pop_bloop_sfx(work_dir: Path) -> tuple[Path, Path]:
         pop.append(0.60 * env * math.sin(phase))
     pop_p = work_dir / "sfx_pop.wav"
     write_wav_mono(pop_p, pop, sr)
-    return bloop_p, pop_p
+
+    n_tick = int(0.032 * sr)
+    tick = []
+    for k in range(n_tick):
+        u = k / n_tick
+        env = min(1.0, u / 0.03) * math.exp(-11.0 * u)
+        tick.append(0.55 * env * (0.7 * math.sin(2.0 * math.pi * 1750.0 * k / sr) + 0.3 * math.sin(2.0 * math.pi * 3100.0 * k / sr)))
+    tick_p = work_dir / "sfx_tick.wav"
+    write_wav_mono(tick_p, tick, sr)
+
+    n_imp = int(0.28 * sr)
+    impact, phase = [], 0.0
+    for k in range(n_imp):
+        u = k / n_imp
+        freq = 120.0 * math.exp(-2.8 * u) + 38.0
+        phase += 2.0 * math.pi * freq / sr
+        env = min(1.0, u / 0.02) * math.exp(-6.2 * u)
+        impact.append(0.72 * env * (0.80 * math.sin(phase) + 0.20 * math.sin(2.0 * phase)))
+    impact_p = work_dir / "sfx_impact.wav"
+    write_wav_mono(impact_p, impact, sr)
+
+    n_riser = int(0.90 * sr)
+    riser, phase = [], 0.0
+    for k in range(n_riser):
+        u = k / n_riser
+        freq = 220.0 + 440.0 * (u ** 1.55)
+        phase += 2.0 * math.pi * freq / sr
+        fade_in = u ** 1.35
+        fade_out = 1.0 if u < 0.92 else max(0.0, (1.0 - u) / 0.08)
+        env = fade_in * fade_out
+        riser.append(0.55 * env * (0.72 * math.sin(phase) + 0.28 * math.sin(2.0 * phase)))
+    riser_p = work_dir / "sfx_riser.wav"
+    write_wav_mono(riser_p, riser, sr)
+
+    return {"bloop": bloop_p, "pop": pop_p, "tick": tick_p, "impact": impact_p, "riser": riser_p}
 
 
 def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
@@ -142,22 +194,27 @@ def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
     download_drive_file(token, assets_cfg["bgm_id"], bgm_path)
     download_drive_file(token, assets_cfg["sfx_zip_id"], sfx_zip)
 
+    for fname, fid in (assets_cfg.get("extra_drive_files") or {}).items():
+        dst_p = work_dir / fname
+        download_drive_file(token, fid, dst_p)
+        print(f"[assets] Downloaded {fname} ({dst_p.stat().st_size} bytes)", flush=True)
+
     with zipfile.ZipFile(sfx_zip, "r") as z:
         z.extractall(work_dir)
+    sfx_zip.unlink(missing_ok=True)
 
     probe = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)])
     stream = json.loads(probe.stdout)["streams"][0]
     assert stream["width"] > 0 and stream["height"] > 0, f"Invalid logo PNG: {stream}"
-    bloop_p, pop_p = generate_pop_bloop_sfx(work_dir)
-    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + pop/bloop/whoosh/click", flush=True)
+    sfx_bank = generate_sfx_bank(work_dir)
+    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + SFX bank", flush=True)
 
     return {
         "logo": logo_path,
         "bgm": bgm_path,
         "whoosh": work_dir / "sfx_whoosh.mp3",
         "click": work_dir / "sfx_click.mp3",
-        "bloop": bloop_p,
-        "pop": pop_p,
+        **sfx_bank,
     }
 
 
@@ -181,11 +238,40 @@ def alignment_to_words(alignment: dict) -> list[dict]:
     return words
 
 
-def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_dir: Path) -> tuple[list[dict], str]:
+def finalize_beat_wav(raw_mp3: Path, out_wav: Path, words: list[dict], trim_silence: bool) -> float:
+    """Convert beat audio to 48kHz stereo WAV and purge trailing dead air when enabled."""
+    if not trim_silence:
+        run_cmd(["ffmpeg", "-y", "-i", str(raw_mp3), "-af", "aformat=sample_rates=48000:channel_layouts=stereo", str(out_wav)])
+        return probe_duration(out_wav)
+
+    max_word_end = max((float(w["end"]) for w in words), default=0.0)
+    run_cmd([
+        "ffmpeg", "-y", "-i", str(raw_mp3),
+        "-af", "aformat=sample_rates=48000:channel_layouts=stereo,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.04,areverse",
+        str(out_wav),
+    ])
+    dur = probe_duration(out_wav)
+    if max_word_end > 0 and dur < max_word_end + 0.03:
+        run_cmd(["ffmpeg", "-y", "-i", str(raw_mp3), "-af", "aformat=sample_rates=48000:channel_layouts=stereo", str(out_wav)])
+        dur = probe_duration(out_wav)
+    return dur
+
+
+def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_dir: Path, speed: float = 1.12, trim_silence: bool = False) -> tuple[list[dict], str]:
     api_key = os.environ.get("ELEVEN_LABS_API", "").strip()
     if not api_key:
         raise RuntimeError("ELEVEN_LABS_API not set")
     headers = {"xi-api-key": api_key}
+
+    total_chars = sum(len(b["text"]) for b in beats)
+    sub = requests.get("https://api.elevenlabs.io/v1/user/subscription", headers=headers, timeout=15)
+    if sub.status_code == 200:
+        info = sub.json()
+        rem = int(info.get("character_limit", 0)) - int(info.get("character_count", 0))
+        print(f"[tts] ElevenLabs remaining quota: {rem} chars (needs {total_chars})", flush=True)
+        if rem < total_chars + 100:
+            raise RuntimeError(f"Insufficient ElevenLabs quota ({rem} < {total_chars})")
+
     vr = requests.get("https://api.elevenlabs.io/v1/voices", headers=headers, timeout=20)
     if vr.status_code != 200:
         raise RuntimeError(f"ElevenLabs /v1/voices HTTP {vr.status_code}: {vr.text[:200]}")
@@ -195,14 +281,14 @@ def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_di
     chosen = next((v for pref in preferred_voices for v in premade if v.get("name", "").lower().startswith(pref.lower())), premade[0])
     voice_id = chosen["voice_id"]
     voice_name = chosen.get("name", voice_id)
-    print(f"[tts] Using ElevenLabs pre-built voice: {voice_name}", flush=True)
+    print(f"[tts] Using ElevenLabs pre-built voice: {voice_name} (speed={speed})", flush=True)
 
     results = []
     for idx, beat in enumerate(beats):
         payload = {
             "text": beat["text"],
             "model_id": "eleven_multilingual_v2",
-            "voice_settings": {"stability": 0.40, "similarity_boost": 0.78, "style": 0.35, "speed": 1.12},
+            "voice_settings": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.35, "speed": speed},
         }
         if idx > 0:
             payload["previous_text"] = beats[idx - 1]["text"]
@@ -219,16 +305,17 @@ def synthesize_elevenlabs(beats: list[dict], preferred_voices: list[str], out_di
             raise RuntimeError(f"ElevenLabs TTS beat {idx} HTTP {r.status_code}: {r.text[:250]}")
         data = r.json()
         mp3_path = out_dir / f"beat_{idx}.mp3"
+        wav_path = out_dir / f"beat_{idx}.wav"
         mp3_path.write_bytes(base64.b64decode(data["audio_base64"]))
-        dur = probe_duration(mp3_path)
         words = alignment_to_words(data.get("alignment") or {})
-        results.append({"audio": str(mp3_path), "audio_dur": dur, "words": words})
+        dur = finalize_beat_wav(mp3_path, wav_path, words, trim_silence)
+        results.append({"audio": str(wav_path if trim_silence else mp3_path), "audio_dur": dur, "words": words})
     return results, f"elevenlabs:{voice_name}"
 
 
-async def _edge_tts_beat(text: str, mp3_path: Path) -> list[dict]:
+async def _edge_tts_beat(text: str, mp3_path: Path, rate: str = "+10%") -> list[dict]:
     import edge_tts
-    comm = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate="+12%", boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice="en-US-AndrewNeural", rate=rate, boundary="WordBoundary")
     words = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
@@ -241,61 +328,80 @@ async def _edge_tts_beat(text: str, mp3_path: Path) -> list[dict]:
     return words
 
 
-def synthesize_edge_tts(beats: list[dict], out_dir: Path) -> tuple[list[dict], str]:
+def synthesize_edge_tts(beats: list[dict], out_dir: Path, rate: str = "+10%", trim_silence: bool = False) -> tuple[list[dict], str]:
     results = []
     for idx, beat in enumerate(beats):
         mp3_path = out_dir / f"beat_{idx}.mp3"
-        words = asyncio.run(_edge_tts_beat(beat["text"], mp3_path))
-        dur = probe_duration(mp3_path)
-        results.append({"audio": str(mp3_path), "audio_dur": dur, "words": words})
-    return results, "edge-tts:en-US-AndrewNeural"
+        wav_path = out_dir / f"beat_{idx}.wav"
+        words = asyncio.run(_edge_tts_beat(beat["text"], mp3_path, rate=rate))
+        dur = finalize_beat_wav(mp3_path, wav_path, words, trim_silence)
+        results.append({"audio": str(wav_path if trim_silence else mp3_path), "audio_dur": dur, "words": words})
+    return results, f"edge-tts:en-US-AndrewNeural({rate})"
 
 
-def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
+def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set, min_duration: float = 5.0) -> dict:
     pexels_key = os.environ.get("PEXELS_API_KEY", "").strip()
     pixabay_key = os.environ.get("PIXABAY_API_KEY", "").strip()
 
     if pexels_key:
-        for q in queries:
-            try:
-                r = requests.get(
-                    "https://api.pexels.com/videos/search",
-                    headers={"Authorization": pexels_key},
-                    params={"query": q, "orientation": "portrait", "per_page": 15},
-                    timeout=20,
-                )
-                if r.status_code == 200:
-                    for v in r.json().get("videos", []):
-                        vid_key = f"pexels:{v.get('id')}"
-                        if vid_key in used_ids or (v.get("duration") or 0) < 3:
-                            continue
-                        files = [vf for vf in v.get("video_files", []) if vf.get("file_type") == "video/mp4" and (vf.get("width") or 0) >= 720]
-                        if not files:
-                            continue
-                        files.sort(key=lambda x: abs((x.get("width") or 0) - 1080))
-                        dl = requests.get(files[0]["link"], timeout=60)
-                        if dl.status_code == 200 and len(dl.content) > 100_000:
-                            out_raw.write_bytes(dl.content)
-                            used_ids.add(vid_key)
-                            return {
-                                "provider": "Pexels",
-                                "video_id": v.get("id"),
-                                "page_url": v.get("url"),
-                                "creator": (v.get("user") or {}).get("name"),
-                                "license": "Pexels Free License (unwatermarked, commercial use permitted)",
-                                "query": q,
-                            }
-            except Exception as e:
-                print(f"[stock] Pexels '{q}' failed: {e}", flush=True)
+        for strict_portrait in (True, False):
+            for q in queries:
+                try:
+                    params = {"query": q, "per_page": 20, "orientation": "portrait"}
+                    r = requests.get(
+                        "https://api.pexels.com/videos/search",
+                        headers={"Authorization": pexels_key},
+                        params=params,
+                        timeout=20,
+                    )
+                    if r.status_code == 200:
+                        for v in r.json().get("videos", []):
+                            vid_key = f"pexels:{v.get('id')}"
+                            if vid_key in used_ids or (v.get("duration") or 0) < min_duration:
+                                continue
+                            candidates = [
+                                vf for vf in v.get("video_files", [])
+                                if vf.get("file_type") == "video/mp4"
+                                and ((vf.get("width") or 0) >= 720 and (vf.get("height") or 0) >= 720)
+                            ]
+                            if strict_portrait:
+                                candidates = [vf for vf in candidates if (vf.get("height") or 0) > (vf.get("width") or 0)]
+                            if not candidates:
+                                continue
+                            candidates.sort(key=lambda x: (
+                                0 if (x.get("height") or 0) > (x.get("width") or 0) else 1,
+                                abs((x.get("width") or 0) - 1080) + abs((x.get("height") or 0) - 1920),
+                            ))
+                            chosen_f = candidates[0]
+                            dl = requests.get(chosen_f["link"], timeout=60)
+                            if dl.status_code == 200 and len(dl.content) > 100_000:
+                                out_raw.write_bytes(dl.content)
+                                raw_fps = probe_video_fps(out_raw)
+                                if raw_fps < 23.0:
+                                    continue
+                                used_ids.add(vid_key)
+                                return {
+                                    "provider": "Pexels",
+                                    "video_id": v.get("id"),
+                                    "page_url": v.get("url"),
+                                    "creator": (v.get("user") or {}).get("name"),
+                                    "license": "Pexels Free License (unwatermarked, commercial use permitted)",
+                                    "query": q,
+                                    "source_dims": f"{chosen_f.get('width')}x{chosen_f.get('height')}",
+                                    "source_fps": round(raw_fps, 2),
+                                    "source_duration": v.get("duration"),
+                                }
+                except Exception as e:
+                    print(f"[stock] Pexels '{q}' (portrait={strict_portrait}) failed: {e}", flush=True)
 
     if pixabay_key:
         for q in queries:
             try:
-                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 15}, timeout=20)
+                r = requests.get("https://pixabay.com/api/videos/", params={"key": pixabay_key, "q": q, "per_page": 20}, timeout=20)
                 if r.status_code == 200:
                     for hit in r.json().get("hits", []):
                         vid_key = f"pixabay:{hit.get('id')}"
-                        if vid_key in used_ids or (hit.get("duration") or 0) < 3:
+                        if vid_key in used_ids or (hit.get("duration") or 0) < min_duration:
                             continue
                         vids = hit.get("videos") or {}
                         chosen = vids.get("large") or vids.get("medium")
@@ -303,6 +409,9 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                             dl = requests.get(chosen["url"], timeout=60)
                             if dl.status_code == 200 and len(dl.content) > 100_000:
                                 out_raw.write_bytes(dl.content)
+                                raw_fps = probe_video_fps(out_raw)
+                                if raw_fps < 23.0:
+                                    continue
                                 used_ids.add(vid_key)
                                 return {
                                     "provider": "Pixabay",
@@ -311,6 +420,8 @@ def fetch_stock_clip(queries: list[str], out_raw: Path, used_ids: set) -> dict:
                                     "creator": hit.get("user"),
                                     "license": "Pixabay Content License (unwatermarked, commercial use permitted)",
                                     "query": q,
+                                    "source_fps": round(raw_fps, 2),
+                                    "source_duration": hit.get("duration"),
                                 }
             except Exception as e:
                 print(f"[stock] Pixabay '{q}' failed: {e}", flush=True)
@@ -326,16 +437,29 @@ def find_word_start(words: list[dict], needle: str, fallback: float) -> float:
     return fallback
 
 
-def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, work_dir: Path) -> Path:
+def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, work_dir: Path, manifest: dict | None = None) -> Path:
     total_dur = timeline["total_duration"]
     beats = timeline["beats"]
-    end_t = beats[-1]["start"]
+    custom_mode = bool(manifest and manifest.get("custom_pipeline_mode", False))
+    last_words = beats[-1].get("words") or []
+
+    if custom_mode and last_words:
+        end_t = float(last_words[-1]["end"]) + 0.08
+    elif manifest and manifest.get("sfx_cues"):
+        end_t = find_word_start(beats[-1]["words"], "learn", beats[-1]["start"])
+    else:
+        end_t = beats[-1]["start"]
+
+    bgm_vo = float((manifest or {}).get("bgm_narration_vol", 0.095 if custom_mode else 0.21))
+    bgm_out = float((manifest or {}).get("bgm_outro_vol", 0.21 if custom_mode else 0.27))
+    bgm_delta = max(0.0, bgm_out - bgm_vo)
+    fade_out_d = 0.45 if custom_mode else 0.80
 
     inputs = ["-i", str(assets["bgm"])]
     filters = [
         f"[0:a]atrim=0:{total_dur:.3f},aformat=sample_rates=48000:channel_layouts=stereo,"
-        f"afade=t=in:st=0:d=0.30,afade=t=out:st={max(0, total_dur-0.8):.3f}:d=0.8,"
-        f"volume='if(lt(t,{end_t:.2f}),0.21,min(0.27,0.21+0.06*(t-{end_t:.2f})/0.5))':eval=frame[bgm]"
+        f"afade=t=in:st=0:d=0.30,afade=t=out:st={max(0, total_dur-fade_out_d):.3f}:d={fade_out_d:.2f},"
+        f"volume='if(lt(t,{end_t:.2f}),{bgm_vo:.3f},min({bgm_out:.3f},{bgm_vo:.3f}+{bgm_delta:.3f}*(t-{end_t:.2f})/0.45))':eval=frame[bgm]"
     ]
     mix_labels = ["[bgm]"]
 
@@ -348,18 +472,36 @@ def build_master_audio(beat_results: list[dict], timeline: dict, assets: dict, w
         mix_labels.append(f"[{lbl}]")
         idx += 1
 
-    sfx_events = [
-        (assets["pop"], find_word_start(beats[0]["words"], "zero", beats[0]["start"] + 2.5), 0.72, 0.08),
-        (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.34, 0.50),
-        (assets["pop"], find_word_start(beats[1]["words"], "hours", beats[1]["start"] + 0.3), 0.65, 0.08),
-        (assets["pop"], find_word_start(beats[2]["words"], "froze", beats[2]["start"] + 0.6), 0.75, 0.08),
-        (assets["whoosh"], max(0.0, beats[3]["start"] - 0.12), 0.34, 0.50),
-        (assets["bloop"], find_word_start(beats[3]["words"], "doing", beats[3]["start"] + 1.2), 0.85, 0.10),
-        (assets["pop"], beats[4]["start"] + 0.02, 0.70, 0.08),
-        (assets["click"], beats[4]["start"] + 0.68 * (beats[4]["stock_window_start"] - beats[4]["start"]), 0.45, 0.35),
-        (assets["bloop"], beats[5]["start"] + 0.04, 0.75, 0.10),
-        (assets["pop"], find_word_start(beats[5]["words"], "follow", beats[5]["start"] + 1.0), 0.72, 0.08),
-    ]
+    if manifest and manifest.get("sfx_cues"):
+        beat_map = {b["id"]: b for b in beats}
+        sfx_events = []
+        for cue in manifest["sfx_cues"]:
+            b = beat_map[cue["beat_id"]]
+            if cue.get("word"):
+                t_at = find_word_start(b["words"], cue["word"], b["start"] + 0.25) + float(cue.get("offset", 0.0))
+            else:
+                t_at = b["start"] + float(cue.get("offset", 0.0))
+            t_at = max(0.0, min(total_dur - 0.05, t_at))
+            sfx_events.append((
+                assets[cue["sfx"]],
+                t_at,
+                float(cue.get("volume", 0.70)),
+                float(cue.get("trim", 0.15)),
+            ))
+    else:
+        sfx_events = [
+            (assets["pop"], find_word_start(beats[0]["words"], "zero", beats[0]["start"] + 2.5), 0.72, 0.08),
+            (assets["whoosh"], max(0.0, beats[1]["start"] - 0.12), 0.34, 0.50),
+            (assets["pop"], find_word_start(beats[1]["words"], "hours", beats[1]["start"] + 0.3), 0.65, 0.08),
+            (assets["pop"], find_word_start(beats[2]["words"], "froze", beats[2]["start"] + 0.6), 0.75, 0.08),
+            (assets["whoosh"], max(0.0, beats[3]["start"] - 0.12), 0.34, 0.50),
+            (assets["bloop"], find_word_start(beats[3]["words"], "doing", beats[3]["start"] + 1.2), 0.85, 0.10),
+            (assets["pop"], beats[4]["start"] + 0.02, 0.70, 0.08),
+            (assets["click"], beats[4]["start"] + 0.68 * (beats[4]["stock_window_start"] - beats[4]["start"]), 0.45, 0.35),
+            (assets["bloop"], beats[5]["start"] + 0.04, 0.75, 0.10),
+            (assets["pop"], find_word_start(beats[5]["words"], "follow", beats[5]["start"] + 1.0), 0.72, 0.08),
+        ]
+
     for s_path, t_at, vol, trim_d in sfx_events:
         inputs.extend(["-i", str(s_path)])
         delay_ms = int(round(max(0.0, t_at) * 1000))
@@ -397,90 +539,118 @@ def main():
     ensure_fonts()
     assets = prepare_brand_and_audio_assets(manifest, work_dir)
 
+    custom_mode = bool(manifest.get("custom_pipeline_mode", False))
     beats_cfg = manifest["voiceover"]["beats"]
+    tts_speed = float(manifest["voiceover"].get("speed", 1.12))
+    edge_rate = manifest["voiceover"].get("edge_rate", "+10%")
     try:
-        beat_results, tts_used = synthesize_elevenlabs(beats_cfg, manifest["voiceover"].get("preferred_voices", []), work_dir)
+        beat_results, tts_used = synthesize_elevenlabs(
+            beats_cfg, manifest["voiceover"].get("preferred_voices", []), work_dir,
+            speed=tts_speed, trim_silence=custom_mode,
+        )
     except Exception as e:
         print(f"[tts] ElevenLabs unavailable ({e}); falling back to edge-tts.", flush=True)
-        beat_results, tts_used = synthesize_edge_tts(beats_cfg, work_dir)
+        beat_results, tts_used = synthesize_edge_tts(beats_cfg, work_dir, rate=edge_rate, trim_silence=custom_mode)
 
-    cursor_t = 0.0
+    fps = int(manifest.get("fps", 60))
+    cursor_f = 0
     timeline_beats = []
     for cfg, br in zip(beats_cfg, beat_results):
-        dur = br["audio_dur"] + float(cfg.get("pause_after", 0.10))
+        raw_dur = br["audio_dur"] + float(cfg.get("pause_after", 0.10))
+        n_frames = max(1, int(round(raw_dur * fps))) if custom_mode else None
+        cursor_t = cursor_f / fps if custom_mode else (timeline_beats[-1]["end"] if timeline_beats else 0.0)
+        dur = (n_frames / fps) if custom_mode else raw_dur
         words = [{"word": w["word"], "start": round(cursor_t + w["start"], 3), "end": round(cursor_t + w["end"], 3)} for w in br["words"]]
         beat_obj = {
             "id": cfg["id"],
             "scene": cfg["scene"],
-            "start": round(cursor_t, 3),
-            "end": round(cursor_t + dur, 3),
-            "duration": round(dur, 3),
+            "start": round(cursor_t, 4),
+            "end": round(cursor_t + dur, 4),
+            "duration": round(dur, 4),
             "words": words,
         }
-        if cfg["id"] == "solution_ui":
+        if not custom_mode and cfg["id"] == "solution_ui":
             proj_t = find_word_start(words, "real", find_word_start(words, "projects", cursor_t + dur * 0.45))
             beat_obj["stock_window_start"] = round(proj_t, 3)
             beat_obj["stock_window_end"] = round(cursor_t + dur, 3)
         timeline_beats.append(beat_obj)
-        cursor_t += dur
+        if custom_mode:
+            cursor_f += n_frames
 
-    timeline = {"total_duration": round(cursor_t, 3), "tts_provider": tts_used, "beats": timeline_beats}
+    total_duration = (cursor_f / fps) if custom_mode else timeline_beats[-1]["end"]
+    timeline = {"total_duration": round(total_duration, 4), "tts_provider": tts_used, "beats": timeline_beats}
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
 
-    used_ids = {"pexels:6803592"}
-    stock_windows = [
-        (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]]),
-        (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]]),
-        (2, timeline_beats[2]["start"], timeline_beats[2]["end"], [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]]),
-        (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]]),
-    ]
+    if custom_mode:
+        used_ids = set(manifest.get("exclude_stock_ids") or [])
+        stock_windows = []
+        for slot_idx, (cfg, tb) in enumerate(zip(beats_cfg, timeline_beats)):
+            if cfg.get("stock_queries") or cfg.get("stock_query"):
+                queries = cfg.get("stock_queries") or [cfg["stock_query"], cfg.get("fallback_query", cfg["stock_query"])]
+                stock_windows.append((
+                    slot_idx,
+                    tb["start"],
+                    tb["end"],
+                    queries,
+                    cfg.get("camera_motion", "push_in"),
+                    cfg.get("color_grade", "moody"),
+                ))
+    else:
+        used_ids = {"pexels:6803592"}
+        stock_windows = [
+            (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]], "push_in_strong", "moody"),
+            (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]], "push_in", "moody"),
+            (2, timeline_beats[2]["start"], timeline_beats[2]["end"], [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]], "pull_back", "moody"),
+            (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]], "push_in", "moody"),
+        ]
+
     attributions = []
     norm_clips = []
-    for slot_idx, t0, t1, queries in stock_windows:
+    for slot_idx, t0, t1, queries, cam_mode, grade_mode in stock_windows:
         raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
         norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
-        meta = fetch_stock_clip(queries, raw_p, used_ids)
+        needed_dur = (t1 - t0) + 1.2
+        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(5.0, needed_dur))
         meta["beat_index"] = slot_idx
         meta["window"] = [round(t0, 3), round(t1, 3)]
         attributions.append(meta)
         raw_dur = probe_duration(raw_p)
-        skip_s = 0.65 if raw_dur > 2.5 else 0.0
-        clip_dur = max(0.6, (t1 - t0) + 0.60)
+        skip_s = 0.65 if raw_dur > (t1 - t0) + 1.0 else 0.0
+        clip_dur = max(0.6, (t1 - t0) + 0.50)
 
-        # A. Stronger Hook & B. Purposeful camera push-in / pull-back on stock clips
-        if slot_idx == 0:
-            # 1.00 -> 1.10 smooth camera push-in during opening hook
-            cam_vf = "scale='1080*(1+0.10*min(1,t/3.8))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
-        elif slot_idx in (1, 4):
-            cam_vf = "scale='1080*(1+0.06*min(1,t/3.0))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+        if cam_mode == "push_in_strong":
+            cam_vf = "scale='1080*(1+0.12*min(1,t/3.2))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+        elif cam_mode == "push_in":
+            cam_vf = "scale='1080*(1+0.07*min(1,t/3.2))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
         else:
-            cam_vf = "scale='1080*(1.06-0.06*min(1,t/2.0))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+            cam_vf = "scale='1080*(1.07-0.07*min(1,t/3.0))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
 
+        eq_vf = "eq=saturation=1.02:brightness=0.01:contrast=1.05" if grade_mode == "warm" else "eq=saturation=0.92:brightness=-0.01:contrast=1.08"
         vf = (
             f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-            f"fps=60,{cam_vf},eq=saturation=0.95:brightness=0.02:contrast=1.06,"
-            f"tpad=stop_mode=clone:stop_duration=1.0,format=yuv420p"
+            f"fps={fps},{cam_vf},{eq_vf},"
+            f"tpad=stop_mode=clone:stop_duration=0.6,format=yuv420p"
         )
         run_cmd([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
+            "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
             "-t", f"{clip_dur:.3f}",
             "-vf", vf,
-            "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", str(norm_p),
+            "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-r", str(fps), str(norm_p),
         ])
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} (skip={skip_s}s, pad_dur={clip_dur:.2f}s)", flush=True)
+        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} ({meta.get('source_dims', '')}, {meta.get('source_fps')}fps, dur={raw_dur:.1f}s)", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
-    master_wav = build_master_audio(beat_results, timeline, assets, work_dir)
+    master_wav = build_master_audio(beat_results, timeline, assets, work_dir, manifest=manifest)
 
-    fps = int(manifest.get("fps", 60))
     width = int(manifest.get("width", 1080))
     height = int(manifest.get("height", 1920))
     bitrate = manifest.get("video_bitrate", "22M")
     out_filename = manifest.get("output_filename", f"{manifest['id']}.mp4")
     out_mp4 = OUTPUT_DIR / out_filename
+    template_rel = manifest.get("template", "templates/motion_scene.html")
 
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
     handler.log_message = lambda *args, **kwargs: None
@@ -493,7 +663,7 @@ def main():
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-        ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.3f}"]
+        ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.4f}"]
         fc_parts = []
         last_v = "[0:v]"
         inp_idx = 1
@@ -501,33 +671,33 @@ def main():
             ff_cmd.extend(["-i", str(cp)])
             shifted = f"[st{inp_idx}]"
             nxt = f"[base{inp_idx}]"
-            fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.3f}/TB{shifted}")
-            fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.3f},{t1:.3f})':eof_action=repeat{nxt}")
+            fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.4f}/TB{shifted}")
+            fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.4f},{t1:.4f})':eof_action=repeat{nxt}")
             last_v = nxt
             inp_idx += 1
 
         ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
         png_idx = inp_idx
         aud_idx = inp_idx + 1
-        fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1[vout]")
+        fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1,format=yuv420p[vout]")
 
+        total_frames = cursor_f if custom_mode else int(math.ceil(timeline["total_duration"] * fps))
         ff_cmd.extend([
             "-filter_complex", ";".join(fc_parts),
             "-map", "[vout]", "-map", f"{aud_idx}:a",
             "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-            "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
+            "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            "-t", f"{timeline['total_duration']:.3f}",
+            "-vframes", str(total_frames),
             str(out_mp4),
         ])
 
-        total_frames = int(math.ceil(timeline["total_duration"] * fps))
         with open(ffmpeg_log_path, "wb") as ff_log:
             ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ff_log)
             with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
+                browser = p.chromium.launch(headless=True, args=CHROMIUM_ARGS)
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-                page.goto(f"http://127.0.0.1:{port}/templates/motion_scene.html", wait_until="networkidle")
+                page.goto(f"http://127.0.0.1:{port}/{template_rel}", wait_until="networkidle")
                 page.evaluate("t => window.initTimeline(t)", timeline)
                 page.evaluate("() => document.fonts.ready")
 
@@ -557,6 +727,12 @@ def main():
     info = json.loads(probe.stdout)
     v_stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     a_stream = next(s for s in info["streams"] if s["codec_type"] == "audio")
+
+    frz_res = run_cmd(["ffmpeg", "-i", str(out_mp4), "-vf", "freezedetect=n=0.0015:d=0.45", "-f", "null", "-"], check=False)
+    freeze_starts = re.findall(r"freeze_start:\s*([\d.]+)", frz_res.stderr)
+    freeze_durs = re.findall(r"freeze_duration:\s*([\d.]+)", frz_res.stderr)
+    freeze_segments = [{"start": float(s), "duration": float(d)} for s, d in zip(freeze_starts, freeze_durs)]
+
     qa = {
         "file": out_mp4.name,
         "size_bytes": out_mp4.stat().st_size,
@@ -564,17 +740,26 @@ def main():
         "width": v_stream["width"],
         "height": v_stream["height"],
         "r_frame_rate": v_stream["r_frame_rate"],
+        "avg_frame_rate": v_stream["avg_frame_rate"],
         "video_codec": v_stream["codec_name"],
         "audio_codec": a_stream["codec_name"],
         "overall_bitrate_mbps": round(int(info["format"]["bit_rate"]) / 1_000_000, 2),
         "tts_provider": tts_used,
         "stock_clip_count": len(attributions),
+        "freeze_events_gt_0_45s": len(freeze_segments),
+        "freeze_segments": freeze_segments,
         "stock_attribution": attributions,
     }
     assert qa["width"] == 1080 and qa["height"] == 1920, f"Bad dimensions: {qa}"
     assert qa["r_frame_rate"] == "60/1", f"Bad fps: {qa}"
     assert qa["stock_clip_count"] >= 3, f"Expected >=3 stock clips: {qa}"
     assert qa["size_bytes"] > 1_000_000, "Output file suspiciously small"
+    assert qa["freeze_events_gt_0_45s"] == 0, f"Buffered/frozen frames detected: {freeze_segments}"
+    if manifest.get("min_duration_sec") is not None:
+        assert qa["duration_sec"] >= float(manifest["min_duration_sec"]), f"Duration too short: {qa['duration_sec']}"
+    if manifest.get("max_duration_sec") is not None:
+        assert qa["duration_sec"] <= float(manifest["max_duration_sec"]), f"Duration too long: {qa['duration_sec']}"
+
     (OUTPUT_DIR / "qa_report.json").write_text(json.dumps(qa, indent=2), encoding="utf-8")
     print("[qa] PASSED:", json.dumps(qa, indent=2), flush=True)
 
