@@ -180,7 +180,6 @@ def generate_sfx_bank(work_dir: Path) -> dict[str, Path]:
     riser_p = work_dir / "sfx_riser.wav"
     write_wav_mono(riser_p, riser, sr)
 
-    # Synthesized fallback whoosh & click in case Drive SFX pack is unavailable
     rng = random.Random(42)
     n_whoosh = int(0.38 * sr)
     whoosh, lp = [], 0.0
@@ -237,9 +236,39 @@ def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
 
     if not logo_path.exists() or logo_path.stat().st_size < 500:
         repo_logo = ROOT / "assets" / "brand" / "skillify-wordmark.png"
-        assert repo_logo.exists(), f"Missing repo logo fallback at {repo_logo}"
-        shutil.copy2(repo_logo, logo_path)
-        print(f"[assets] Using repo wordmark fallback: {repo_logo}", flush=True)
+        if repo_logo.exists():
+            shutil.copy2(repo_logo, logo_path)
+            print(f"[assets] Copied repo wordmark candidate: {repo_logo}", flush=True)
+
+    valid_logo = False
+    if logo_path.exists():
+        pr = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)], check=False)
+        try:
+            st = json.loads(pr.stdout).get("streams", [{}])[0]
+            if (st.get("width") or 0) > 0 and (st.get("height") or 0) > 0:
+                valid_logo = True
+                stream = st
+        except Exception:
+            pass
+
+    if not valid_logo:
+        print("[assets] Rendering crisp Skillify wordmark PNG fallback via Chromium...", flush=True)
+        with sync_playwright() as p:
+            br = p.chromium.launch(headless=True, args=CHROMIUM_ARGS)
+            pg = br.new_page(viewport={"width": 520, "height": 219}, device_scale_factor=1)
+            pg.set_content("""<!DOCTYPE html><html><head><style>
+              @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+              html,body{margin:0;width:520px;height:219px;background:transparent;display:flex;align-items:center;justify-content:center;}
+              .w{font-family:'Pacifico','Poppins',cursive,sans-serif;font-size:132px;color:#2563EB;letter-spacing:-2px;line-height:1;}
+            </style></head><body><div class="w">Skillify</div></body></html>""", wait_until="networkidle")
+            pg.evaluate("() => document.fonts.ready")
+            cdp = pg.context.new_cdp_session(pg)
+            cdp.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
+            pg.screenshot(path=str(logo_path), omit_background=True)
+            br.close()
+        probe = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)])
+        stream = json.loads(probe.stdout)["streams"][0]
+    assert stream["width"] > 0 and stream["height"] > 0, f"Invalid logo PNG: {stream}"
 
     if not bgm_path.exists() or bgm_path.stat().st_size < 50_000:
         fallback_bgm_url = (assets_cfg.get("fallback_bgm_url") or "https://assets.mixkit.co/music/32/32.mp3")
@@ -249,10 +278,6 @@ def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
             print(f"[assets] Downloaded CC-Free BGM fallback ({len(r.content)} bytes)", flush=True)
         else:
             raise RuntimeError(f"Failed downloading fallback BGM from {fallback_bgm_url}: HTTP {r.status_code}")
-
-    probe = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)])
-    stream = json.loads(probe.stdout)["streams"][0]
-    assert stream["width"] > 0 and stream["height"] > 0, f"Invalid logo PNG: {stream}"
 
     whoosh_p = work_dir / "sfx_whoosh.mp3"
     click_p = work_dir / "sfx_click.mp3"
