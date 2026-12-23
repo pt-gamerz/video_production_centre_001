@@ -43,6 +43,17 @@ jobs:
           set -o pipefail
           python -u scripts/produce_video.py "${{ inputs.manifest }}" 2>&1 | tee output/runner_tail.log
 
+      - name: Report failure summary
+        if: failure()
+        shell: python
+        run: |
+          from pathlib import Path
+          log = Path("output/runner_tail.log")
+          if log.exists():
+              lines = [l.strip() for l in log.read_text(errors="ignore").splitlines() if l.strip()]
+              tail = " | ".join(lines[-8:])[:600]
+              print(f"::error::{tail}")
+
       - name: Upload failure telemetry on error
         if: failure()
         env:
