@@ -43,6 +43,16 @@ jobs:
           set -o pipefail
           python -u scripts/produce_video.py "${{ inputs.manifest }}" 2>&1 | tee output/runner_tail.log
 
+      - name: Report QA summary
+        if: success()
+        shell: python
+        run: |
+          from pathlib import Path
+          qa = Path("output/qa_report.json")
+          if qa.exists():
+              txt = " ".join(qa.read_text(encoding="utf-8").split())[:1400]
+              print(f"::notice::{txt}")
+
       - name: Report failure summary
         if: failure()
         shell: python
@@ -51,7 +61,7 @@ jobs:
           log = Path("output/runner_tail.log")
           if log.exists():
               lines = [l.strip() for l in log.read_text(errors="ignore").splitlines() if l.strip()]
-              tail = " | ".join(lines[-8:])[:600]
+              tail = " | ".join(lines[-10:])[:1400]
               print(f"::error::{tail}")
 
       - name: Upload failure telemetry on error
