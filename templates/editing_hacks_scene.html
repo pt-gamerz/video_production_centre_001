@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>7 Hacks for Enhancing Your Video Editing — Skillify V1</title>
+<style>
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-ExtraBold.ttf') format('truetype'); font-weight: 800; }
+  @font-face { font-family: 'PoppinsLocal'; src: url('../assets/fonts/Poppins-Black.ttf') format('truetype'); font-weight: 900; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden; background: transparent;
+    font-family: 'PoppinsLocal', 'Poppins', sans-serif; color: #F8FAFC;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent; }
+  .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; overflow: hidden; will-change: opacity, transform; }
+
+  /* Living Motion Background (strictly Navy #020B1F + #2563EB + #38BDF8) */
+  .motion-bg-layer { position: absolute; inset: 0; background: #020B1F; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; will-change: transform; }
+  .orb-1 {
+    width: 980px; height: 980px; left: -160px; top: -220px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.48) 0%, transparent 68%);
+  }
+  .orb-2 {
+    width: 860px; height: 860px; right: -180px; bottom: 40px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, transparent 68%);
+  }
+  .moving-grid {
+    position: absolute; inset: -160px;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.085) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.085) 1.5px, transparent 1.5px);
+    background-size: 80px 80px;
+    will-change: transform;
+  }
+  .light-streak {
+    position: absolute; width: 1500px; height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.68), transparent);
+    transform-origin: center;
+  }
+  .bokeh-dot {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.85) 0%, rgba(37, 99, 235, 0) 70%);
+    pointer-events: none;
+  }
+
+  .stock-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(2, 11, 31, 0.78) 0%, rgba(2, 11, 31, 0.14) 44%, rgba(2, 11, 31, 0.86) 100%);
+  }
+
+  /* Shared Hack Layout */
+  .hack-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 145px 56px 0 56px; gap: 26px;
+  }
+  .hack-badge {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 12px 30px; border-radius: 999px;
+    background: rgba(11, 23, 51, 0.92); border: 2px solid rgba(56, 189, 248, 0.62);
+    font-size: 25px; font-weight: 800; letter-spacing: 1.6px; color: #38BDF8;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  }
+  .pulse-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: #38BDF8;
+    box-shadow: 0 0 18px #38BDF8;
+  }
+  .hack-title {
+    text-align: center; font-size: 74px; font-weight: 900; line-height: 1.04;
+    letter-spacing: -1.5px; color: #FFFFFF;
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+  }
+  .hack-title span { color: #38BDF8; }
+  .card-panel {
+    width: 100%; border-radius: 30px; padding: 34px 36px;
+    background: rgba(11, 23, 51, 0.90); border: 2px solid rgba(96, 165, 250, 0.42);
+    box-shadow: 0 28px 80px rgba(2, 11, 31, 0.75);
+    display: flex; flex-direction: column; gap: 22px;
+  }
+
+  /* Scene 0: Hook */
+  .s0-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 125px 56px 0 56px; gap: 22px;
+  }
+  .s0-headline {
+    text-align: center; font-size: 86px; font-weight: 900; line-height: 0.98;
+    letter-spacing: -2px; color: #FFFFFF;
+    text-shadow: 0 14px 40px rgba(0, 0, 0, 0.90);
+  }
+  .s0-sub-box {
+    padding: 18px 42px; border-radius: 26px; background: #2563EB;
+    border: 2.5px solid #60A5FA; font-size: 46px; font-weight: 900;
+    color: #FFFFFF; box-shadow: 0 22px 64px rgba(37, 99, 235, 0.68); opacity: 0;
+  }
+  .s0-bar-wrap {
+    width: 440px; height: 8px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16); overflow: hidden; opacity: 0;
+  }
+  .s0-bar-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8, #FFFFFF);
+  }
+
+  /* Strike Object Pattern (Clean Text First -> Separate Blade Object) */
+  .strike-wrap {
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    padding: 14px 34px; border-radius: 22px;
+    background: rgba(11, 23, 51, 0.92); border: 2px solid rgba(148, 163, 184, 0.35);
+  }
+  .strike-txt { font-size: 46px; font-weight: 800; color: #F8FAFC; }
+  .cut-blade {
+    position: absolute; left: 4%; top: 52%; width: 92%; height: 8px; border-radius: 999px;
+    background: linear-gradient(90deg, #EF4444 0%, #FCA5A5 88%, #FFFFFF 100%);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.92);
+    transform-origin: left center; transform: translateY(-50%) scaleX(0); opacity: 0;
+  }
+
+  /* Scene 1: Double-Tap Hook */
+  .combo-row {
+    display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%;
+  }
+  .combo-box {
+    flex: 1; padding: 24px 18px; border-radius: 24px; text-align: center;
+    background: rgba(2, 11, 31, 0.85); border: 2px solid rgba(56, 189, 248, 0.45);
+    opacity: 0;
+  }
+  .combo-box.lit {
+    background: #2563EB; border-color: #93C5FD;
+    box-shadow: 0 18px 48px rgba(37, 99, 235, 0.56);
+  }
+  .combo-kicker { font-size: 20px; font-weight: 800; color: #38BDF8; letter-spacing: 1.2px; }
+  .combo-box.lit .combo-kicker { color: #DBEAFE; }
+  .combo-val { font-size: 36px; font-weight: 900; color: #FFFFFF; margin-top: 6px; }
+  .plus-sym { font-size: 48px; font-weight: 900; color: #38BDF8; opacity: 0; }
+  .verdict-pill {
+    padding: 18px 34px; border-radius: 22px; background: #2563EB; border: 2px solid #93C5FD;
+    font-size: 34px; font-weight: 900; color: #FFFFFF; text-align: center;
+    box-shadow: 0 18px 50px rgba(37, 99, 235, 0.55); opacity: 0;
+  }
+
+  /* Scene 2: Dead-Air Purge Waveform */
+  .wave-row {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 150px; padding: 18px 24px; border-radius: 22px;
+    background: #020B1F; border: 2px solid rgba(56, 189, 248, 0.35);
+    gap: 8px; overflow: hidden;
+  }
+  .wave-seg {
+    height: 100%; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; overflow: hidden;
+  }
+  .wave-voice {
+    flex: 1.3; background: rgba(37, 99, 235, 0.35); border: 2px solid #38BDF8; color: #FFFFFF;
+    gap: 6px; padding: 0 10px;
+  }
+  .wbar { width: 8px; border-radius: 999px; background: #38BDF8; }
+  .wave-gap {
+    background: rgba(239, 68, 68, 0.25); border: 2px dashed #EF4444; color: #FCA5A5;
+    white-space: nowrap;
+  }
+  .pace-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 26px; border-radius: 20px; background: rgba(37, 99, 235, 0.22);
+    border: 1.5px solid #60A5FA; opacity: 0;
+  }
+  .pace-lbl { font-size: 28px; font-weight: 800; color: #DBEAFE; }
+  .pace-val { font-size: 34px; font-weight: 900; color: #38BDF8; }
+
+  /* Scene 3 & 6 & 7: Stock Top Overlays */
+  .top-overlay-zone {
+    position: absolute; top: 130px; left: 52px; right: 52px;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .glass-pill {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 16px 34px; border-radius: 24px;
+    background: rgba(2, 11, 31, 0.90); border: 2px solid rgba(56, 189, 248, 0.58);
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.62);
+    font-size: 32px; font-weight: 800; color: #38BDF8; opacity: 0;
+  }
+  .jl-card {
+    width: 100%; padding: 26px 28px; border-radius: 26px;
+    background: rgba(2, 11, 31, 0.90); border: 2px solid rgba(96, 165, 250, 0.45);
+    display: flex; flex-direction: column; gap: 16px; opacity: 0;
+  }
+  .track-row { display: flex; align-items: center; gap: 16px; }
+  .track-tag {
+    width: 68px; padding: 10px 0; border-radius: 12px; text-align: center;
+    background: rgba(37, 99, 235, 0.25); border: 1.5px solid #60A5FA;
+    font-size: 22px; font-weight: 900; color: #DBEAFE; flex-shrink: 0;
+  }
+  .track-lane {
+    position: relative; flex: 1; height: 54px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06); overflow: hidden;
+  }
+  .track-clip-v {
+    position: absolute; top: 6px; bottom: 6px; left: 46%; right: 6px;
+    border-radius: 10px; background: #2563EB; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; font-weight: 800; color: #FFFFFF;
+  }
+  .track-clip-a {
+    position: absolute; top: 6px; bottom: 6px; left: 16%; right: 6px;
+    border-radius: 10px; background: #38BDF8; display: flex; align-items: center;
+    justify-content: center; font-size: 20px; font-weight: 900; color: #020B1F;
+  }
+  .jl-mode-pill {
+    padding: 12px 24px; border-radius: 16px; text-align: center;
+    background: #2563EB; font-size: 26px; font-weight: 900; color: #FFFFFF;
+  }
+
+  /* Scene 4: Linear vs Cubic Ease */
+  .lane-wrap {
+    display: flex; flex-direction: column; gap: 12px; padding: 20px 24px;
+    border-radius: 22px; background: #020B1F; border: 2px solid rgba(148, 163, 184, 0.28);
+  }
+  .lane-head { display: flex; justify-content: space-between; font-size: 26px; font-weight: 800; }
+  .lane-track {
+    position: relative; height: 68px; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06); overflow: hidden;
+  }
+  .slider-block {
+    position: absolute; top: 8px; bottom: 8px; width: 170px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900;
+  }
+  .slider-lin { background: #EF4444; color: #FFFFFF; }
+  .slider-ease {
+    background: linear-gradient(90deg, #2563EB, #38BDF8); color: #FFFFFF;
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.65);
+  }
+
+  /* Scene 5: 3-Layer Audio Mixer */
+  .mix-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 26px; border-radius: 22px; background: #020B1F;
+    border: 2px solid rgba(148, 163, 184, 0.26); gap: 18px;
+  }
+  .mix-row.on { border-color: #38BDF8; background: rgba(37, 99, 235, 0.24); }
+  .mix-name { font-size: 28px; font-weight: 900; color: #FFFFFF; }
+  .mix-sub { font-size: 21px; font-weight: 600; color: #93C5FD; }
+  .mix-meter-wrap {
+    width: 280px; height: 22px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12); overflow: hidden; flex-shrink: 0;
+  }
+  .mix-meter-fill { height: 100%; border-radius: 999px; background: #38BDF8; }
+  .db-badge {
+    min-width: 110px; padding: 8px 14px; border-radius: 12px; text-align: center;
+    background: #2563EB; font-size: 24px; font-weight: 900; color: #FFFFFF;
+  }
+
+  /* Scene 6: 3-Color Swatches */
+  .swatch-grid {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; opacity: 0;
+  }
+  .swatch-card {
+    padding: 20px 14px; border-radius: 22px; background: rgba(2, 11, 31, 0.92);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  }
+  .swatch-card.lit { border-color: #38BDF8; box-shadow: 0 14px 36px rgba(37, 99, 235, 0.55); }
+  .swatch-dot { width: 58px; height: 58px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.4); }
+  .swatch-role { font-size: 21px; font-weight: 800; color: #FFFFFF; }
+  .swatch-hex { font-size: 18px; font-weight: 700; color: #93C5FD; }
+
+  /* Scene 7: Cut on Motion + Loop */
+  .loop-pill {
+    padding: 22px 38px; border-radius: 26px; background: #2563EB; border: 2px solid #93C5FD;
+    font-size: 38px; font-weight: 900; color: #FFFFFF; text-align: center;
+    box-shadow: 0 22px 60px rgba(37, 99, 235, 0.62); opacity: 0;
+  }
+
+  /* Scene 8: Skillify Finale & CTA */
+  .s8-sub1 {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 64px 160px 64px;
+    text-align: center; gap: 22px;
+  }
+  .s8-kicker { font-size: 46px; font-weight: 800; letter-spacing: 2px; color: #38BDF8; }
+  .s8-hero {
+    font-size: 86px; font-weight: 900; line-height: 1.02; color: #FFFFFF;
+    padding: 24px 44px; border-radius: 30px; background: #2563EB;
+    box-shadow: 0 28px 86px rgba(37, 99, 235, 0.68);
+  }
+  .s8-underline {
+    height: 8px; width: 0px; border-radius: 999px;
+    background: linear-gradient(90deg, #38BDF8, #FFFFFF);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
+  }
+  .s8-finale {
+    position: relative; z-index: 4; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 64px; gap: 38px; text-align: center; opacity: 0;
+  }
+  .logo-reveal-stage { position: relative; display: flex; align-items: center; justify-content: center; }
+  .logo-halo-ring {
+    position: absolute; width: 610px; height: 300px; border-radius: 48px;
+    border: 3px solid rgba(56, 189, 248, 0.58);
+    box-shadow: 0 0 74px rgba(37, 99, 235, 0.65); opacity: 0;
+  }
+  .end-card-surface {
+    position: relative; z-index: 2; padding: 42px 68px; border-radius: 34px; background: #FFFFFF;
+    box-shadow: 0 32px 96px rgba(37, 99, 235, 0.58); overflow: hidden;
+  }
+  .end-card-surface img { width: 430px; height: auto; display: block; }
+  .end-tagline {
+    font-size: 58px; font-weight: 900; color: #F8FAFC; letter-spacing: -0.5px;
+    display: flex; gap: 18px; justify-content: center; flex-wrap: nowrap;
+  }
+  .tag-word { display: inline-block; opacity: 0.16; }
+  .tag-word.accent { color: #38BDF8; }
+  .end-cta-box {
+    position: relative; overflow: hidden;
+    padding: 28px 50px; border-radius: 28px; background: #2563EB;
+    border: 2.5px solid #60A5FA; box-shadow: 0 22px 66px rgba(37, 99, 235, 0.66);
+    display: flex; flex-direction: column; gap: 8px; opacity: 0;
+  }
+  .cta-sheen {
+    position: absolute; top: 0; bottom: 0; width: 150px; left: -180px;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+    pointer-events: none;
+  }
+  .end-cta-main { position: relative; z-index: 2; font-size: 38px; font-weight: 900; color: #FFFFFF; }
+  .end-cta-sub { position: relative; z-index: 2; font-size: 26px; font-weight: 600; color: #DBEAFE; }
+
+  /* Captions */
+  .caption-zone {
+    position: absolute; left: 52px; right: 52px; bottom: 210px;
+    display: flex; justify-content: center; align-items: center; min-height: 150px; z-index: 30;
+  }
+  .caption-box {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    gap: 10px 14px; text-align: center; padding: 16px 26px; border-radius: 24px;
+    background: rgba(2, 11, 31, 0.88); border: 1.5px solid rgba(56, 189, 248, 0.28);
+  }
+  .cap-word {
+    font-size: 50px; font-weight: 800; line-height: 1.18; color: #F8FAFC;
+    padding: 4px 10px; border-radius: 14px; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+  }
+  .cap-word.active {
+    background: #2563EB; color: #FFFFFF; box-shadow: 0 8px 26px rgba(37, 99, 235, 0.68);
+    transform: scale(1.06);
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <!-- LIVING MOTION BACKGROUND -->
+  <div id="living-bg" class="motion-bg-layer">
+    <div class="orb orb-1" id="bg-orb1"></div>
+    <div class="orb orb-2" id="bg-orb2"></div>
+    <div class="moving-grid" id="bg-grid"></div>
+    <div class="light-streak" id="bg-streak1"></div>
+    <div class="light-streak" id="bg-streak2"></div>
+    <div class="bokeh-dot" id="bk-0" style="width:26px;height:26px;"></div>
+    <div class="bokeh-dot" id="bk-1" style="width:18px;height:18px;"></div>
+    <div class="bokeh-dot" id="bk-2" style="width:32px;height:32px;"></div>
+    <div class="bokeh-dot" id="bk-3" style="width:22px;height:22px;"></div>
+    <div class="bokeh-dot" id="bk-4" style="width:16px;height:16px;"></div>
+    <div class="bokeh-dot" id="bk-5" style="width:28px;height:28px;"></div>
+  </div>
+
+  <!-- SCENE 0: HOOK (STOCK #1) -->
+  <div id="scene-0" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="s0-wrap">
+      <div class="hack-badge" id="s0-chip">
+        <span class="pulse-dot" id="s0-dot"></span>
+        <span>SKILLIFY • EDITING SECRETS</span>
+      </div>
+      <div class="s0-headline" id="s0-head">7 EDITING<br/>HACKS</div>
+      <div class="s0-sub-box" id="s0-sub">7 HIDDEN DETAILS</div>
+      <div class="s0-bar-wrap" id="s0-bar-wrap"><div class="s0-bar-fill" id="s0-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- SCENE 1: HACK 1 — 1.5s DOUBLE-TAP HOOK -->
+  <div id="scene-1" class="scene">
+    <div class="hack-wrap">
+      <div class="hack-badge"><span class="pulse-dot"></span><span>HACK 01 • 0.0s – 1.5s</span></div>
+      <div class="hack-title">The <span>Double-Tap</span> Hook</div>
+      <div class="strike-wrap">
+        <span class="strike-txt" id="s1-slow-txt">Slow Fade Intro</span>
+        <div class="cut-blade" id="s1-blade"></div>
+      </div>
+      <div class="combo-row">
+        <div class="combo-box" id="s1-c1"><div class="combo-kicker">VISUAL</div><div class="combo-val">MOTION</div></div>
+        <div class="plus-sym" id="s1-plus">+</div>
+        <div class="combo-box" id="s1-c2"><div class="combo-kicker">AUDITORY</div><div class="combo-val">AUDIO HIT</div></div>
+      </div>
+      <div class="verdict-pill" id="s1-verdict">INSTANT ATTENTION ✓</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2: HACK 2 — PURGE DEAD AIR -->
+  <div id="scene-2" class="scene">
+    <div class="hack-wrap">
+      <div class="hack-badge"><span class="pulse-dot"></span><span>HACK 02 • TIMELINE PACE</span></div>
+      <div class="hack-title">Purge <span>Dead Air</span></div>
+      <div class="card-panel">
+        <div class="wave-row">
+          <div class="wave-seg wave-voice">
+            <div class="wbar" style="height:44%"></div><div class="wbar" style="height:82%"></div><div class="wbar" style="height:60%"></div><div class="wbar" style="height:90%"></div>
+          </div>
+          <div class="wave-seg wave-gap" id="s2-gap1">GAP 0.8s</div>
+          <div class="wave-seg wave-voice">
+            <div class="wbar" style="height:70%"></div><div class="wbar" style="height:94%"></div><div class="wbar" style="height:52%"></div><div class="wbar" style="height:78%"></div>
+          </div>
+          <div class="wave-seg wave-gap" id="s2-gap2">BREATH</div>
+          <div class="wave-seg wave-voice">
+            <div class="wbar" style="height:64%"></div><div class="wbar" style="height:88%"></div><div class="wbar" style="height:72%"></div>
+          </div>
+        </div>
+        <div class="pace-strip" id="s2-pace">
+          <span class="pace-lbl">VISUAL SHIFT CADENCE</span>
+          <span class="pace-val">EVERY 2.0s ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3: HACK 3 — J-CUTS & L-CUTS (STOCK #2, STOCK-FIRST LEAD-IN) -->
+  <div id="scene-3" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="glass-pill" id="s3-pill">HACK 03 • J-CUTS &amp; L-CUTS</div>
+      <div class="jl-card" id="s3-card">
+        <div class="track-row">
+          <div class="track-tag">V1</div>
+          <div class="track-lane"><div class="track-clip-v" id="s3-vclip">NEXT SHOT</div></div>
+        </div>
+        <div class="track-row">
+          <div class="track-tag">A1</div>
+          <div class="track-lane"><div class="track-clip-a" id="s3-aclip">AUDIO BRIDGE</div></div>
+        </div>
+        <div class="jl-mode-pill" id="s3-mode">J-CUT • AUDIO LEADS CUT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4: HACK 4 — EASE CURVES + SEPARATE TEXT OBJECTS -->
+  <div id="scene-4" class="scene">
+    <div class="hack-wrap">
+      <div class="hack-badge"><span class="pulse-dot"></span><span>HACK 04 • GRAPH EDITOR</span></div>
+      <div class="hack-title"><span>Ease</span> Curves Only</div>
+      <div class="card-panel">
+        <div class="lane-wrap">
+          <div class="lane-head">
+            <span style="color:#FCA5A5;">LINEAR KEYFRAME</span>
+            <span id="s4-lin-tag" style="color:#EF4444;">STIFF ✕</span>
+          </div>
+          <div class="lane-track"><div class="slider-block slider-lin" id="s4-lin-box">LINEAR</div></div>
+        </div>
+        <div class="lane-wrap" style="border-color:#38BDF8;">
+          <div class="lane-head">
+            <span style="color:#FFFFFF;">CUBIC BEZIER EASE</span>
+            <span style="color:#38BDF8;">SMOOTH ✓</span>
+          </div>
+          <div class="lane-track"><div class="slider-block slider-ease" id="s4-ease-box">EASED ✓</div></div>
+        </div>
+        <div class="verdict-pill" id="s4-sep-pill" style="font-size:28px;">TEXT EFFECTS = SEPARATE OBJECTS ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 5: HACK 5 — 3-LAYER AUDIO MIX + DUCKING -->
+  <div id="scene-5" class="scene">
+    <div class="hack-wrap">
+      <div class="hack-badge"><span class="pulse-dot"></span><span>HACK 05 • SOUND DESIGN</span></div>
+      <div class="hack-title"><span>3-Layer</span> Audio Mix</div>
+      <div class="card-panel">
+        <div class="mix-row" id="s5-r0">
+          <div><div class="mix-name">01 • VOICEOVER</div><div class="mix-sub">Crisp &amp; Front-Center</div></div>
+          <div class="mix-meter-wrap"><div class="mix-meter-fill" id="s5-m0" style="width:88%"></div></div>
+          <div class="db-badge">-6 dB</div>
+        </div>
+        <div class="mix-row" id="s5-r1">
+          <div><div class="mix-name">02 • SFX ANCHORS</div><div class="mix-sub">Whoosh • Pop • Click</div></div>
+          <div class="mix-meter-wrap"><div class="mix-meter-fill" id="s5-m1" style="width:65%"></div></div>
+          <div class="db-badge">SYNC ✓</div>
+        </div>
+        <div class="mix-row" id="s5-r2">
+          <div><div class="mix-name">03 • BGM BED</div><div class="mix-sub">Auto-Ducked Under Speech</div></div>
+          <div class="mix-meter-wrap"><div class="mix-meter-fill" id="s5-m2" style="width:82%"></div></div>
+          <div class="db-badge" id="s5-db2">0 dB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 6: HACK 6 — 3-COLOR RULE & SUBJECT SEPARATION (STOCK #3, STOCK-FIRST LEAD-IN) -->
+  <div id="scene-6" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="glass-pill" id="s6-pill">HACK 06 • 3-COLOR RULE</div>
+      <div class="swatch-grid" id="s6-grid">
+        <div class="swatch-card" id="s6-c0">
+          <div class="swatch-dot" style="background:#020B1F;"></div>
+          <div class="swatch-role">DARK BASE</div>
+          <div class="swatch-hex">#020B1F</div>
+        </div>
+        <div class="swatch-card" id="s6-c1">
+          <div class="swatch-dot" style="background:#2563EB;"></div>
+          <div class="swatch-role">BOLD ACCENT</div>
+          <div class="swatch-hex">#2563EB</div>
+        </div>
+        <div class="swatch-card" id="s6-c2">
+          <div class="swatch-dot" style="background:#F8FAFC;"></div>
+          <div class="swatch-role">CLEAN POP</div>
+          <div class="swatch-hex">#F8FAFC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 7: HACK 7 — CUT ON MOTION + PAYOFF LOOP (STOCK #4, STOCK-FIRST LEAD-IN) -->
+  <div id="scene-7" class="scene">
+    <div class="stock-scrim"></div>
+    <div class="top-overlay-zone">
+      <div class="glass-pill" id="s7-pill">HACK 07 • CUT ON MOTION</div>
+      <div class="loop-pill" id="s7-loop">ACTION CUT → PAYOFF LOOP ↻</div>
+    </div>
+  </div>
+
+  <!-- SCENE 8: SKILLIFY FINALE & LOOP CTA -->
+  <div id="scene-8" class="scene">
+    <div class="s8-sub1" id="s8-sub1">
+      <div class="s8-kicker">MASTER SKILLS STEP BY STEP</div>
+      <div class="s8-hero">ON SKILLIFY.</div>
+      <div class="s8-underline" id="s8-underline"></div>
+    </div>
+    <div class="s8-finale" id="s8-finale">
+      <div class="logo-reveal-stage">
+        <div class="logo-halo-ring" id="s8-halo"></div>
+        <div class="end-card-surface" id="s8-logo">
+          <img id="s8-logo-img" src="../output/_work/skillify-wordmark.png" alt="Skillify" />
+        </div>
+      </div>
+      <div class="end-tagline" id="s8-tag">
+        <span class="tag-word" id="tw-learn">Learn.</span>
+        <span class="tag-word" id="tw-grow">Grow.</span>
+        <span class="tag-word accent" id="tw-succeed">SUCCEED.</span>
+      </div>
+      <div class="end-cta-box" id="s8-cta">
+        <div class="cta-sheen" id="s8-sheen"></div>
+        <div class="end-cta-main">SAVE &amp; FOLLOW @team_skillify 👇</div>
+        <div class="end-cta-sub">Upgrade Every Edit ↻</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption-zone" id="caption-zone">
+    <div class="caption-box" id="caption-box"></div>
+  </div>
+</div>
+
+<script>
+let TIMELINE = null;
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+function easeOut(x) { return 1 - Math.pow(1 - clamp01(x), 3); }
+function easeInOut(x) {
+  const t = clamp01(x);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+function easeOutBack(x) {
+  const t = clamp01(x);
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+function findWordStart(words, needle, fallback) {
+  const clean = needle.toLowerCase();
+  for (const w of (words || [])) {
+    if ((w.word || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(clean)) return w.start;
+  }
+  return fallback;
+}
+
+window.initTimeline = function(data) { TIMELINE = data; };
+
+window.setFrame = function(t) {
+  if (!TIMELINE) return;
+  const beats = TIMELINE.beats;
+  const sceneEls = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => document.getElementById('scene-' + i));
+  sceneEls.forEach(el => { el.style.opacity = '0'; el.style.transform = 'none'; });
+
+  let activeIdx = beats.length - 1;
+  for (let i = 0; i < beats.length; i++) {
+    if (t >= beats[i].start && t < beats[i].end) { activeIdx = i; break; }
+  }
+  const b = beats[activeIdx];
+  const localT = Math.max(0, t - b.start);
+
+  // Stock scenes: 0, 3, 6, 7 | Living motion scenes: 1, 2, 4, 5, 8
+  const isStockScene = (activeIdx === 0 || activeIdx === 3 || activeIdx === 6 || activeIdx === 7);
+  document.getElementById('living-bg').style.opacity = isStockScene ? '0' : '1';
+
+  // Continuous living motion background (60 FPS deterministic)
+  const ox = Math.sin(t * 0.72) * 96;
+  const oy = Math.cos(t * 0.54) * 74;
+  document.getElementById('bg-orb1').style.transform = `translate(${ox}px, ${oy}px) scale(${1 + 0.09 * Math.sin(t * 1.15)})`;
+  document.getElementById('bg-orb2').style.transform = `translate(${-ox * 0.85}px, ${-oy}px)`;
+  document.getElementById('bg-grid').style.transform = `translate(${(t * 32) % 80}px, ${(t * 32) % 80}px)`;
+  const s1 = document.getElementById('bg-streak1');
+  s1.style.top = `${340 + Math.sin(t * 0.9) * 180}px`;
+  s1.style.left = `${-320 + ((t * 280) % 760)}px`;
+  s1.style.transform = 'rotate(-14deg)';
+  const s2 = document.getElementById('bg-streak2');
+  s2.style.top = `${1260 + Math.cos(t * 0.85) * 150}px`;
+  s2.style.left = `${-120 - ((t * 240) % 640)}px`;
+  s2.style.transform = 'rotate(11deg)';
+  const bokehSeeds = [
+    [180, 1600, 58], [460, 1750, 74], [860, 1480, 62],
+    [290, 1180, 48], [720, 1820, 82], [930, 1120, 52]
+  ];
+  bokehSeeds.forEach(([bx, by, spd], idx) => {
+    const el = document.getElementById('bk-' + idx);
+    const yPos = ((by - t * spd) % 2100 + 2100) % 2100 - 90;
+    const xPos = bx + Math.sin(t * 0.9 + idx * 1.4) * 42;
+    el.style.left = `${xPos}px`;
+    el.style.top = `${yPos}px`;
+    el.style.opacity = (0.35 + 0.45 * Math.sin(t * 1.8 + idx)).toFixed(2);
+  });
+
+  if (activeIdx === 0) {
+    // SCENE 0: Frame-1 Double-Tap Hook
+    sceneEls[0].style.opacity = '1';
+    const whip = easeOut(localT / 0.16);
+    sceneEls[0].style.transform = `scale(${1.06 - 0.06 * whip})`;
+
+    const chipP = easeOutBack(localT / 0.22);
+    document.getElementById('s0-chip').style.transform = `translateY(${-18 * (1 - chipP)}px) scale(${0.90 + 0.10 * chipP})`;
+    document.getElementById('s0-dot').style.opacity = (0.55 + 0.45 * Math.sin(t * 8.0)).toFixed(2);
+
+    const headP = easeOutBack(localT / 0.26);
+    document.getElementById('s0-head').style.transform = `scale(${0.92 + 0.08 * headP})`;
+
+    const hidT = findWordStart(b.words, 'hidden', b.start + b.duration * 0.56);
+    const bP = easeOutBack((t - hidT) / 0.24);
+    const subEl = document.getElementById('s0-sub');
+    subEl.style.opacity = clamp01((t - hidT) / 0.12);
+    subEl.style.transform = `scale(${1.24 - 0.24 * bP})`;
+
+    document.getElementById('s0-bar-wrap').style.opacity = clamp01((t - hidT) / 0.14);
+    document.getElementById('s0-bar-fill').style.width = `${Math.round(100 * easeInOut((t - hidT) / 0.70))}%`;
+
+  } else if (activeIdx === 1) {
+    // SCENE 1: Hack 1 — 1.5s Double-Tap Hook (clean text -> separate crimson blade)
+    sceneEls[1].style.opacity = '1';
+    const enterP = easeOut(localT / 0.22);
+    sceneEls[1].style.transform = `translateY(${24 * (1 - enterP)}px)`;
+
+    const killT = findWordStart(b.words, 'kill', b.start + b.duration * 0.44);
+    const sliceP = easeOut((t - killT) / 0.30);
+    const blade = document.getElementById('s1-blade');
+    blade.style.opacity = sliceP > 0 ? '1' : '0';
+    blade.style.transform = `translateY(-50%) scaleX(${sliceP.toFixed(4)})`;
+    document.getElementById('s1-slow-txt').style.opacity = (1 - 0.42 * sliceP).toFixed(3);
+
+    const motT = findWordStart(b.words, 'motion', b.start + b.duration * 0.65);
+    const hitT = findWordStart(b.words, 'hit', b.start + b.duration * 0.84);
+    const c1 = document.getElementById('s1-c1');
+    const c2 = document.getElementById('s1-c2');
+    const plus = document.getElementById('s1-plus');
+    const verd = document.getElementById('s1-verdict');
+
+    const p1 = easeOutBack((t - motT) / 0.22);
+    c1.style.opacity = clamp01((t - motT) / 0.10);
+    c1.style.transform = `scale(${0.86 + 0.14 * p1})`;
+    c1.classList.toggle('lit', t >= motT);
+
+    plus.style.opacity = clamp01((t - hitT) / 0.10);
+    const p2 = easeOutBack((t - hitT) / 0.22);
+    c2.style.opacity = clamp01((t - hitT) / 0.10);
+    c2.style.transform = `scale(${0.86 + 0.14 * p2})`;
+    c2.classList.toggle('lit', t >= hitT);
+
+    const pv = easeOutBack((t - (hitT + 0.14)) / 0.24);
+    verd.style.opacity = clamp01((t - (hitT + 0.14)) / 0.12);
+    verd.style.transform = `translateY(${16 * (1 - pv)}px) scale(${0.92 + 0.08 * pv})`;
+
+  } else if (activeIdx === 2) {
+    // SCENE 2: Hack 2 — Purge Dead Air
+    sceneEls[2].style.opacity = '1';
+    const enterP = easeOut(localT / 0.22);
+    sceneEls[2].style.transform = `translateY(${24 * (1 - enterP)}px)`;
+
+    const snipT = findWordStart(b.words, 'snip', b.start + b.duration * 0.36);
+    const snipP = easeInOut((t - snipT) / 0.42);
+    const gapW = Math.round(lerp(175, 0, snipP));
+    ['s2-gap1', 's2-gap2'].forEach(id => {
+      const g = document.getElementById(id);
+      g.style.width = `${gapW}px`;
+      g.style.opacity = (1 - snipP).toFixed(3);
+      g.style.borderWidth = gapW > 8 ? '2px' : '0px';
+    });
+
+    const twoT = findWordStart(b.words, 'two', b.start + b.duration * 0.72);
+    const paceEl = document.getElementById('s2-pace');
+    const pp = easeOutBack((t - twoT) / 0.24);
+    paceEl.style.opacity = clamp01((t - twoT) / 0.12);
+    paceEl.style.transform = `scale(${0.92 + 0.08 * pp})`;
+
+  } else if (activeIdx === 3) {
+    // SCENE 3: Hack 3 — J-Cuts & L-Cuts (Stock-first 0.32s lead-in)
+    sceneEls[3].style.opacity = '1';
+    const leadIn = b.start + 0.32;
+    const pill = document.getElementById('s3-pill');
+    const pp = easeOutBack((t - leadIn) / 0.24);
+    pill.style.opacity = clamp01((t - leadIn) / 0.12);
+    pill.style.transform = `translateY(${20 * (1 - pp)}px) scale(${0.92 + 0.08 * pp})`;
+
+    const leadT = findWordStart(b.words, 'lead', Math.max(leadIn + 0.25, b.start + b.duration * 0.45));
+    const trailT = findWordStart(b.words, 'trail', leadT + 1.1);
+    const card = document.getElementById('s3-card');
+    const cp = easeOutBack((t - leadT) / 0.24);
+    card.style.opacity = clamp01((t - leadT) / 0.14);
+    card.style.transform = `translateY(${22 * (1 - cp)}px)`;
+
+    const isLCut = t >= trailT;
+    const vClip = document.getElementById('s3-vclip');
+    const aClip = document.getElementById('s3-aclip');
+    const modeEl = document.getElementById('s3-mode');
+    if (isLCut) {
+      vClip.style.left = '6%'; vClip.style.right = '38%';
+      aClip.style.left = '6%'; aClip.style.right = '6%';
+      modeEl.textContent = 'L-CUT • AUDIO TRAILS SHOT ✓';
+    } else {
+      vClip.style.left = '46%'; vClip.style.right = '6%';
+      aClip.style.left = '14%'; aClip.style.right = '6%';
+      modeEl.textContent = 'J-CUT • AUDIO LEADS CUT ✓';
+    }
+
+  } else if (activeIdx === 4) {
+    // SCENE 4: Hack 4 — Ease Curves, Never Linear + Separate Objects
+    sceneEls[4].style.opacity = '1';
+    const enterP = easeOut(localT / 0.22);
+    sceneEls[4].style.transform = `translateY(${24 * (1 - enterP)}px)`;
+
+    const ditchT = findWordStart(b.words, 'ditch', b.start + b.duration * 0.20);
+    const easeT = findWordStart(b.words, 'ease', b.start + b.duration * 0.48);
+    const sepT = findWordStart(b.words, 'separate', b.start + b.duration * 0.74);
+
+    // Constant robotic linear ping-pong vs smooth cubic-bezier ping-pong
+    const linCycle = (localT % 1.4) / 1.4;
+    const linU = linCycle < 0.5 ? linCycle * 2 : (1 - linCycle) * 2;
+    document.getElementById('s4-lin-box').style.left = `${Math.round(12 + 700 * linU)}px`;
+
+    const easeCycle = (localT % 1.4) / 1.4;
+    const easeU = easeInOut(easeCycle < 0.5 ? easeCycle * 2 : (1 - easeCycle) * 2);
+    document.getElementById('s4-ease-box').style.left = `${Math.round(12 + 700 * easeU)}px`;
+
+    document.getElementById('s4-lin-tag').textContent = t >= ditchT ? 'DITCH THIS ✕' : 'STIFF ✕';
+
+    const sepEl = document.getElementById('s4-sep-pill');
+    const sp = easeOutBack((t - sepT) / 0.24);
+    sepEl.style.opacity = clamp01((t - sepT) / 0.14);
+    sepEl.style.transform = `scale(${0.92 + 0.08 * sp})`;
+
+  } else if (activeIdx === 5) {
+    // SCENE 5: Hack 5 — 3-Layer Audio Mix + Ducking
+    sceneEls[5].style.opacity = '1';
+    const enterP = easeOut(localT / 0.22);
+    sceneEls[5].style.transform = `translateY(${24 * (1 - enterP)}px)`;
+
+    const voiceT = findWordStart(b.words, 'voice', b.start + b.duration * 0.34);
+    const fxT = findWordStart(b.words, 'effects', b.start + b.duration * 0.52);
+    const duckT = findWordStart(b.words, 'duck', b.start + b.duration * 0.70);
+
+    document.getElementById('s5-r0').classList.toggle('on', t >= voiceT);
+    document.getElementById('s5-r1').classList.toggle('on', t >= fxT);
+    document.getElementById('s5-r2').classList.toggle('on', t >= duckT);
+
+    // Animate BGM meter dropping smoothly from 82% -> 24% when "duck" hits
+    const duckP = easeInOut((t - duckT) / 0.40);
+    document.getElementById('s5-m2').style.width = `${Math.round(lerp(82, 24, duckP))}%`;
+    document.getElementById('s5-db2').textContent = t >= duckT ? '-18 dB ✓' : '0 dB';
+
+  } else if (activeIdx === 6) {
+    // SCENE 6: Hack 6 — 3-Color Rule & Subject Separation (Stock-first 0.32s lead-in)
+    sceneEls[6].style.opacity = '1';
+    const leadIn = b.start + 0.32;
+    const pill = document.getElementById('s6-pill');
+    const pp = easeOutBack((t - leadIn) / 0.24);
+    pill.style.opacity = clamp01((t - leadIn) / 0.12);
+    pill.style.transform = `translateY(${20 * (1 - pp)}px) scale(${0.92 + 0.08 * pp})`;
+
+    const darkT = findWordStart(b.words, 'dark', Math.max(leadIn + 0.20, b.start + b.duration * 0.42));
+    const accT = findWordStart(b.words, 'accent', darkT + 0.55);
+    const highT = findWordStart(b.words, 'highlights', accT + 0.55);
+
+    const grid = document.getElementById('s6-grid');
+    const gp = easeOutBack((t - darkT) / 0.24);
+    grid.style.opacity = clamp01((t - darkT) / 0.14);
+    grid.style.transform = `translateY(${20 * (1 - gp)}px)`;
+
+    document.getElementById('s6-c0').classList.toggle('lit', t >= darkT);
+    document.getElementById('s6-c1').classList.toggle('lit', t >= accT);
+    document.getElementById('s6-c2').classList.toggle('lit', t >= highT);
+
+  } else if (activeIdx === 7) {
+    // SCENE 7: Hack 7 — Cut on Motion + Payoff Loop (Stock-first 0.32s lead-in)
+    sceneEls[7].style.opacity = '1';
+    const leadIn = b.start + 0.32;
+    const pill = document.getElementById('s7-pill');
+    const pp = easeOutBack((t - leadIn) / 0.24);
+    pill.style.opacity = clamp01((t - leadIn) / 0.12);
+    pill.style.transform = `translateY(${20 * (1 - pp)}px) scale(${0.92 + 0.08 * pp})`;
+
+    const loopT = findWordStart(b.words, 'loop', Math.max(leadIn + 0.40, b.start + b.duration * 0.54));
+    const lp = easeOutBack((t - loopT) / 0.26);
+    const lEl = document.getElementById('s7-loop');
+    lEl.style.opacity = clamp01((t - loopT) / 0.14);
+    lEl.style.transform = `scale(${0.90 + 0.10 * lp})`;
+
+  } else {
+    // SCENE 8: Skillify Finale & Loop CTA
+    sceneEls[8].style.opacity = '1';
+    const learnT = findWordStart(b.words, 'learn', b.start + b.duration * 0.36);
+
+    const sub1Vis = 1 - clamp01((t - (learnT - 0.18)) / 0.18);
+    const sub1El = document.getElementById('s8-sub1');
+    sub1El.style.opacity = sub1Vis;
+    const s1Enter = easeOutBack(localT / 0.28);
+    sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter}) translateY(${-28 * (1 - sub1Vis)}px)`;
+    document.getElementById('s8-underline').style.width = `${Math.round(520 * easeInOut((localT - 0.12) / 0.48))}px`;
+
+    const finT = learnT - 0.05;
+    const finEl = document.getElementById('s8-finale');
+    finEl.style.opacity = clamp01((t - finT) / 0.18);
+    const finLocal = Math.max(0, t - finT);
+
+    const eCard = easeOutBack(finLocal / 0.34);
+    document.getElementById('s8-logo').style.transform = `translateY(${32 * (1 - eCard)}px) scale(${0.90 + 0.10 * eCard})`;
+
+    const wipeP = easeInOut(finLocal / 0.38);
+    document.getElementById('s8-logo-img').style.clipPath = `inset(0 ${Math.round(84 * (1 - wipeP))}% 0 0)`;
+
+    const haloP = easeOut(finLocal / 0.55);
+    const haloEl = document.getElementById('s8-halo');
+    haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.28 : 0));
+    haloEl.style.transform = `scale(${0.76 + 0.34 * haloP})`;
+
+    const tLearn = learnT;
+    const tGrow = findWordStart(b.words, 'grow', learnT + 0.40);
+    const tSucceed = findWordStart(b.words, 'succeed', learnT + 0.85);
+    [['tw-learn', tLearn], ['tw-grow', tGrow], ['tw-succeed', tSucceed]].forEach(([id, wt]) => {
+      const wp = easeOutBack((t - wt) / 0.24);
+      const vis = clamp01((t - wt) / 0.12);
+      const wEl = document.getElementById(id);
+      wEl.style.opacity = 0.18 + 0.82 * vis;
+      wEl.style.transform = `translateY(${14 * (1 - wp)}px) scale(${0.94 + 0.06 * wp})`;
+    });
+
+    const saveT = findWordStart(b.words, 'save', tSucceed + 0.35);
+    const ctaP = easeOutBack((t - saveT) / 0.32);
+    const ctaEl = document.getElementById('s8-cta');
+    ctaEl.style.opacity = clamp01((t - saveT) / 0.18);
+    ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP})`;
+
+    const sheenP = clamp01((t - (saveT + 0.25)) / 0.70);
+    document.getElementById('s8-sheen').style.left = `${-180 + 1140 * easeInOut(sheenP)}px`;
+  }
+
+  // Word-highlighted captions (strictly white + #2563EB active highlight)
+  const capZone = document.getElementById('caption-zone');
+  const capBox = document.getElementById('caption-box');
+  const hideCaptions = (activeIdx === 8) && (t >= findWordStart(b.words, 'learn', b.start + b.duration * 0.36) - 0.12);
+  if (hideCaptions) {
+    capZone.style.opacity = '0';
+  } else {
+    const words = b.words || [];
+    let activeWordIdx = -1;
+    for (let i = 0; i < words.length; i++) {
+      if (t >= words[i].start && t <= words[i].end + 0.12) activeWordIdx = i;
+    }
+    if (activeWordIdx === -1) {
+      for (let i = words.length - 1; i >= 0; i--) {
+        if (t >= words[i].start) { activeWordIdx = i; break; }
+      }
+      if (activeWordIdx === -1 && words.length > 0) activeWordIdx = 0;
+    }
+    if (words.length === 0) {
+      capZone.style.opacity = '0';
+    } else {
+      capZone.style.opacity = '1';
+      const chunkIdx = Math.floor(activeWordIdx / 4);
+      const chunk = words.slice(chunkIdx * 4, chunkIdx * 4 + 4);
+      capBox.innerHTML = chunk.map((w, idx) => {
+        const globalIdx = chunkIdx * 4 + idx;
+        const cls = globalIdx === activeWordIdx ? 'cap-word active' : 'cap-word';
+        return `<span class="${cls}">${w.word}</span>`;
+      }).join('');
+    }
+  }
+};
+</script>
+</body>
+</html>
