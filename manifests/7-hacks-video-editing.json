@@ -1,0 +1,177 @@
+{
+  "id": "7-hacks-video-editing",
+  "project_folder": "7 HACKS for Enhancing Your Video Editing",
+  "version_folder": "V1 (2026-12-23)",
+  "output_filename": "7_Hacks_for_Enhancing_Your_Video_Editing_V1_9x16.mp4",
+  "title": "7 HACKS for Enhancing Your Video Editing",
+  "template": "templates/editing_hacks_scene.html",
+  "custom_pipeline_mode": true,
+  "bgm_narration_vol": 0.095,
+  "bgm_outro_vol": 0.21,
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 60,
+  "video_bitrate": "22M",
+  "min_duration_sec": 38.0,
+  "max_duration_sec": 59.0,
+  "exclude_stock_ids": [
+    "pexels:6803592",
+    "pexels:6913257",
+    "pexels:12893579",
+    "pexels:12908966",
+    "pexels:7989667",
+    "pexels:8086502",
+    "pexels:6952830",
+    "pexels:39425826",
+    "pexels:33315117",
+    "pexels:6614775",
+    "pexels:5881535",
+    "pexels:5009011"
+  ],
+  "brand": {
+    "primary_blue": "#2563EB",
+    "accent_cyan": "#38BDF8",
+    "dark_navy": "#020B1F",
+    "navy_surface": "#0B1733",
+    "text_white": "#F8FAFC",
+    "tagline": "Learn. Grow. SUCCEED.",
+    "cta_headline": "SAVE & FOLLOW @team_skillify",
+    "cta_sub": "Upgrade Every Edit"
+  },
+  "drive_assets": {
+    "wordmark_id": "1dX2tOMFdhJ6wyUGmuvzwlVZ7I9WxhBuK",
+    "bgm_id": "1EnbCDayKv1r6lJuV_uezjVctNxonx3uN",
+    "sfx_zip_id": "1-4k7sPNZQToOvNvTkaT45KXKCpQiknDx"
+  },
+  "voiceover": {
+    "provider": "elevenlabs_premade",
+    "allow_cloning": false,
+    "preferred_voices": ["Charlie", "Liam", "Adam", "Chris", "Will", "Brian"],
+    "speed": 1.12,
+    "edge_rate": "+10%",
+    "beats": [
+      {
+        "id": "hook_double_tap",
+        "scene": "hook_double_tap",
+        "pause_after": 0.06,
+        "text": "Most edits feel flat—not because of your software, but because of seven hidden details.",
+        "stock_queries": [
+          "video editor working computer dark studio",
+          "filmmaker editing video monitor night",
+          "person editing laptop dark room"
+        ],
+        "camera_motion": "push_in_strong",
+        "color_grade": "moody"
+      },
+      {
+        "id": "hack_1_hook",
+        "scene": "hack_1_hook",
+        "pause_after": 0.08,
+        "text": "Hack one: the one point five second double-tap hook. Kill slow fades and open with instant motion plus an audio hit."
+      },
+      {
+        "id": "hack_2_dead_air",
+        "scene": "hack_2_dead_air",
+        "pause_after": 0.08,
+        "text": "Hack two: purge dead air. Snip every breath and silence gap tight, and shift visuals every two seconds."
+      },
+      {
+        "id": "hack_3_jl_cuts",
+        "scene": "hack_3_jl_cuts",
+        "pause_after": 0.08,
+        "text": "Hack three: J-cuts and L-cuts. Let audio lead the visual cut early—or trail smoothly over the next shot.",
+        "stock_queries": [
+          "person wearing headphones editing laptop",
+          "audio producer headphones desk computer",
+          "creative person headphones laptop studio"
+        ],
+        "camera_motion": "push_in",
+        "color_grade": "moody"
+      },
+      {
+        "id": "hack_4_ease_curves",
+        "scene": "hack_4_ease_curves",
+        "pause_after": 0.08,
+        "text": "Hack four: ditch linear keyframes. Use smooth ease curves, and animate text effects with separate objects."
+      },
+      {
+        "id": "hack_5_sound_ducking",
+        "scene": "hack_5_sound_ducking",
+        "pause_after": 0.08,
+        "text": "Hack five: the three-layer mix. Pair crisp voice with purposeful sound effects, and duck music eighteen decibels underneath."
+      },
+      {
+        "id": "hack_6_color_separation",
+        "scene": "hack_6_color_separation",
+        "pause_after": 0.08,
+        "text": "Hack six: the three-color rule. Balance dark base, one bold accent, and clean highlights so subjects pop.",
+        "stock_queries": [
+          "designer color grading monitor studio",
+          "filmmaker studio portrait lighting",
+          "creative editor screen desk"
+        ],
+        "camera_motion": "pull_back",
+        "color_grade": "warm"
+      },
+      {
+        "id": "hack_7_motion_loop",
+        "scene": "hack_7_motion_loop",
+        "pause_after": 0.10,
+        "text": "Hack seven: cut right on motion—and finish with a payoff loop that pulls viewers back to frame one.",
+        "stock_queries": [
+          "videographer filming camera motion",
+          "filmmaker holding camera street",
+          "creator filming smartphone studio"
+        ],
+        "camera_motion": "push_in_strong",
+        "color_grade": "warm"
+      },
+      {
+        "id": "finale_cta",
+        "scene": "finale_cta",
+        "pause_after": 0.70,
+        "text": "Want to master skills like this step by step? Learn, Grow, Succeed—save this and follow team skillify to upgrade every edit."
+      }
+    ]
+  },
+  "sfx_cues": [
+    {"beat_id": "hook_double_tap", "at": "start", "offset": 0.02, "sfx": "impact", "volume": 0.78, "trim": 0.28},
+    {"beat_id": "hook_double_tap", "word": "hidden", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+
+    {"beat_id": "hack_1_hook", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "hack_1_hook", "word": "kill", "offset": 0.0, "sfx": "pop", "volume": 0.70, "trim": 0.08},
+    {"beat_id": "hack_1_hook", "word": "hit", "offset": 0.0, "sfx": "impact", "volume": 0.72, "trim": 0.25},
+
+    {"beat_id": "hack_2_dead_air", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "hack_2_dead_air", "word": "snip", "offset": 0.0, "sfx": "click", "volume": 0.56, "trim": 0.25},
+    {"beat_id": "hack_2_dead_air", "word": "two", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.10},
+
+    {"beat_id": "hack_3_jl_cuts", "at": "start", "offset": -0.16, "sfx": "whoosh", "volume": 0.40, "trim": 0.45},
+    {"beat_id": "hack_3_jl_cuts", "word": "lead", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "hack_3_jl_cuts", "word": "trail", "offset": 0.0, "sfx": "bloop", "volume": 0.76, "trim": 0.10},
+
+    {"beat_id": "hack_4_ease_curves", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "hack_4_ease_curves", "word": "ditch", "offset": 0.0, "sfx": "pop", "volume": 0.70, "trim": 0.08},
+    {"beat_id": "hack_4_ease_curves", "word": "ease", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.10},
+
+    {"beat_id": "hack_5_sound_ducking", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "hack_5_sound_ducking", "word": "voice", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
+    {"beat_id": "hack_5_sound_ducking", "word": "effects", "offset": 0.0, "sfx": "click", "volume": 0.52, "trim": 0.28},
+    {"beat_id": "hack_5_sound_ducking", "word": "eighteen", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.10},
+
+    {"beat_id": "hack_6_color_separation", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "hack_6_color_separation", "word": "dark", "offset": 0.0, "sfx": "tick", "volume": 0.66, "trim": 0.05},
+    {"beat_id": "hack_6_color_separation", "word": "accent", "offset": 0.0, "sfx": "tick", "volume": 0.68, "trim": 0.05},
+    {"beat_id": "hack_6_color_separation", "word": "pop", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.10},
+
+    {"beat_id": "hack_7_motion_loop", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.45},
+    {"beat_id": "hack_7_motion_loop", "word": "motion", "offset": 0.0, "sfx": "pop", "volume": 0.72, "trim": 0.08},
+    {"beat_id": "hack_7_motion_loop", "word": "loop", "offset": 0.0, "sfx": "bloop", "volume": 0.80, "trim": 0.10},
+
+    {"beat_id": "finale_cta", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.40, "trim": 0.50},
+    {"beat_id": "finale_cta", "word": "learn", "offset": -0.82, "sfx": "riser", "volume": 0.62, "trim": 0.90},
+    {"beat_id": "finale_cta", "word": "learn", "offset": 0.0, "sfx": "bloop", "volume": 0.84, "trim": 0.10},
+    {"beat_id": "finale_cta", "word": "save", "offset": 0.0, "sfx": "pop", "volume": 0.76, "trim": 0.08}
+  ]
+}
