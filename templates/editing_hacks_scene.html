@@ -40,8 +40,8 @@
     will-change: transform;
   }
   .light-streak {
-    position: absolute; width: 1500px; height: 3px;
-    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.68), transparent);
+    position: absolute; width: 1500px; height: 5px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), transparent);
     transform-origin: center;
   }
   .bokeh-dot {
@@ -383,12 +383,13 @@
   <!-- SCENE 1: HACK 1 — 1.5s DOUBLE-TAP HOOK -->
   <div id="scene-1" class="scene">
     <div class="hack-wrap">
-      <div class="hack-badge"><span class="pulse-dot"></span><span>HACK 01 • 0.0s – 1.5s</span></div>
+      <div class="hack-badge" id="s1-badge"><span class="pulse-dot"></span><span>HACK 01 • 0.0s – 1.5s</span></div>
       <div class="hack-title">The <span>Double-Tap</span> Hook</div>
-      <div class="strike-wrap">
+      <div class="strike-wrap" id="s1-strike-wrap">
         <span class="strike-txt" id="s1-slow-txt">Slow Fade Intro</span>
         <div class="cut-blade" id="s1-blade"></div>
       </div>
+      <div class="s0-bar-wrap" id="s1-bar-wrap" style="opacity:1;width:520px;"><div class="s0-bar-fill" id="s1-bar-fill"></div></div>
       <div class="combo-row">
         <div class="combo-box" id="s1-c1"><div class="combo-kicker">VISUAL</div><div class="combo-val">MOTION</div></div>
         <div class="plus-sym" id="s1-plus">+</div>
@@ -602,30 +603,30 @@ window.setFrame = function(t) {
   document.getElementById('living-bg').style.opacity = isStockScene ? '0' : '1';
 
   // Continuous living motion background (60 FPS deterministic)
-  const ox = Math.sin(t * 0.72) * 96;
-  const oy = Math.cos(t * 0.54) * 74;
-  document.getElementById('bg-orb1').style.transform = `translate(${ox}px, ${oy}px) scale(${1 + 0.09 * Math.sin(t * 1.15)})`;
-  document.getElementById('bg-orb2').style.transform = `translate(${-ox * 0.85}px, ${-oy}px)`;
-  document.getElementById('bg-grid').style.transform = `translate(${(t * 32) % 80}px, ${(t * 32) % 80}px)`;
+  const ox = Math.sin(t * 0.95) * 140;
+  const oy = Math.cos(t * 0.72) * 110;
+  document.getElementById('bg-orb1').style.transform = `translate(${ox}px, ${oy}px) scale(${1 + 0.12 * Math.sin(t * 1.45)})`;
+  document.getElementById('bg-orb2').style.transform = `translate(${-ox * 0.9}px, ${-oy}px) scale(${1 + 0.10 * Math.cos(t * 1.25)})`;
+  document.getElementById('bg-grid').style.transform = `translate(${(t * 48) % 80}px, ${(t * 48) % 80}px)`;
   const s1 = document.getElementById('bg-streak1');
-  s1.style.top = `${340 + Math.sin(t * 0.9) * 180}px`;
-  s1.style.left = `${-320 + ((t * 280) % 760)}px`;
+  s1.style.top = `${420 + Math.sin(t * 1.2) * 260}px`;
+  s1.style.left = `${-360 + ((t * 360) % 920)}px`;
   s1.style.transform = 'rotate(-14deg)';
   const s2 = document.getElementById('bg-streak2');
-  s2.style.top = `${1260 + Math.cos(t * 0.85) * 150}px`;
-  s2.style.left = `${-120 - ((t * 240) % 640)}px`;
+  s2.style.top = `${1140 + Math.cos(t * 1.1) * 240}px`;
+  s2.style.left = `${-100 - ((t * 320) % 820)}px`;
   s2.style.transform = 'rotate(11deg)';
   const bokehSeeds = [
-    [180, 1600, 58], [460, 1750, 74], [860, 1480, 62],
-    [290, 1180, 48], [720, 1820, 82], [930, 1120, 52]
+    [180, 1600, 92], [460, 1750, 118], [860, 1480, 98],
+    [290, 1180, 76], [720, 1820, 128], [930, 1120, 84]
   ];
   bokehSeeds.forEach(([bx, by, spd], idx) => {
     const el = document.getElementById('bk-' + idx);
     const yPos = ((by - t * spd) % 2100 + 2100) % 2100 - 90;
-    const xPos = bx + Math.sin(t * 0.9 + idx * 1.4) * 42;
+    const xPos = bx + Math.sin(t * 1.3 + idx * 1.4) * 64;
     el.style.left = `${xPos}px`;
     el.style.top = `${yPos}px`;
-    el.style.opacity = (0.35 + 0.45 * Math.sin(t * 1.8 + idx)).toFixed(2);
+    el.style.opacity = (0.48 + 0.48 * Math.sin(t * 2.4 + idx)).toFixed(2);
   });
 
   if (activeIdx === 0) {
@@ -653,9 +654,13 @@ window.setFrame = function(t) {
   } else if (activeIdx === 1) {
     // SCENE 1: Hack 1 — 1.5s Double-Tap Hook (clean text -> separate crimson blade)
     sceneEls[1].style.opacity = '1';
-    const enterP = easeOut(localT / 0.22);
-    const breathY = Math.sin(t * 3.2) * 5;
+    const enterP = easeOut(localT / 0.24);
+    const breathY = Math.sin(t * 4.2) * 8;
     sceneEls[1].style.transform = `translateY(${24 * (1 - enterP) + breathY}px)`;
+    document.getElementById('s1-badge').style.transform = `scale(${(1 + 0.025 * Math.sin(t * 6.0)).toFixed(4)})`;
+    const swP = easeOutBack(localT / 0.36);
+    document.getElementById('s1-strike-wrap').style.transform = `scale(${(0.92 + 0.08 * swP + 0.012 * Math.sin(t * 5.0)).toFixed(4)})`;
+    document.getElementById('s1-bar-fill').style.width = `${Math.round(100 * clamp01(localT / Math.max(1.5, b.duration * 0.92)))}%`;
 
     const killT = findWordStart(b.words, 'kill', b.start + b.duration * 0.44);
     const sliceP = easeOut((t - killT) / 0.30);
@@ -835,8 +840,8 @@ window.setFrame = function(t) {
     const sub1El = document.getElementById('s8-sub1');
     sub1El.style.opacity = sub1Vis;
     const s1Enter = easeOutBack(localT / 0.28);
-    sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter}) translateY(${-28 * (1 - sub1Vis) + Math.sin(t * 3.5) * 4}px)`;
-    document.getElementById('s8-underline').style.width = `${Math.round(520 * easeInOut((localT - 0.12) / 0.48))}px`;
+    sub1El.style.transform = `scale(${0.92 + 0.08 * s1Enter + 0.02 * Math.sin(t * 5.0)}) translateY(${-28 * (1 - sub1Vis) + Math.sin(t * 4.5) * 8}px)`;
+    document.getElementById('s8-underline').style.width = `${Math.round(520 * easeInOut((localT - 0.06) / 0.72))}px`;
 
     const finT = learnT - 0.05;
     const finEl = document.getElementById('s8-finale');
@@ -844,15 +849,15 @@ window.setFrame = function(t) {
     const finLocal = Math.max(0, t - finT);
 
     const eCard = easeOutBack(finLocal / 0.34);
-    document.getElementById('s8-logo').style.transform = `translateY(${32 * (1 - eCard) + Math.sin(t * 3.0) * 4}px) scale(${0.90 + 0.10 * eCard})`;
+    document.getElementById('s8-logo').style.transform = `translateY(${32 * (1 - eCard) + Math.sin(t * 3.8) * 7}px) scale(${0.90 + 0.10 * eCard + 0.015 * Math.cos(t * 4.2)})`;
 
     const wipeP = easeInOut(finLocal / 0.38);
     document.getElementById('s8-logo-img').style.clipPath = `inset(0 ${Math.round(84 * (1 - wipeP))}% 0 0)`;
 
     const haloP = easeOut(finLocal / 0.55);
     const haloEl = document.getElementById('s8-halo');
-    haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.32 + 0.14 * Math.sin(t * 4.5) : 0));
-    haloEl.style.transform = `scale(${0.76 + 0.34 * haloP + 0.03 * Math.sin(t * 4.5)})`;
+    haloEl.style.opacity = clamp01(Math.sin(haloP * Math.PI) * 0.78 + (haloP > 0.5 ? 0.38 + 0.22 * Math.sin(t * 5.5) : 0));
+    haloEl.style.transform = `scale(${0.76 + 0.34 * haloP + 0.05 * Math.sin(t * 5.5)})`;
 
     const tLearn = learnT;
     const tGrow = findWordStart(b.words, 'grow', learnT + 0.38);
@@ -869,10 +874,10 @@ window.setFrame = function(t) {
     const ctaP = easeOutBack((t - saveT) / 0.32);
     const ctaEl = document.getElementById('s8-cta');
     ctaEl.style.opacity = clamp01((t - saveT) / 0.18);
-    ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP + 0.015 * Math.sin(t * 4.0)})`;
+    ctaEl.style.transform = `translateY(${32 * (1 - ctaP)}px) scale(${0.92 + 0.08 * ctaP + 0.025 * Math.sin(t * 5.0)})`;
 
-    const sheenP = clamp01((t - (saveT + 0.25)) / 0.70);
-    document.getElementById('s8-sheen').style.left = `${-180 + 1140 * easeInOut(sheenP)}px`;
+    const sheenLoop = ((Math.max(0, t - (saveT + 0.20))) % 1.10) / 1.10;
+    document.getElementById('s8-sheen').style.left = `${-180 + 1140 * easeInOut(sheenLoop)}px`;
   }
 
   // Word-highlighted captions (strictly white + #2563EB active highlight)
