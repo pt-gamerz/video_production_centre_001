@@ -688,14 +688,14 @@ def main():
     for slot_idx, t0, t1, queries, cam_mode, grade_mode in stock_windows:
         raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
         norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
-        needed_dur = (t1 - t0) + 1.2
-        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(5.0, needed_dur))
+        needed_dur = (t1 - t0) + 1.5
+        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(6.0, needed_dur + 1.2))
         meta["beat_index"] = slot_idx
         meta["window"] = [round(t0, 3), round(t1, 3)]
         attributions.append(meta)
         raw_dur = probe_duration(raw_p)
-        skip_s = 0.65 if raw_dur > (t1 - t0) + 1.0 else 0.0
-        clip_dur = max(0.6, (t1 - t0) + 0.50)
+        skip_s = 0.45 if raw_dur > (t1 - t0) + 1.8 else 0.0
+        clip_dur = max(0.6, (t1 - t0) + 0.45)
 
         if cam_mode == "push_in_strong":
             cam_vf = "scale='1080*(1+0.12*min(1,t/3.2))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
