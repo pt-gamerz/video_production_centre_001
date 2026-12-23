@@ -180,6 +180,7 @@ def generate_sfx_bank(work_dir: Path) -> dict[str, Path]:
     riser_p = work_dir / "sfx_riser.wav"
     write_wav_mono(riser_p, riser, sr)
 
+    # Synthesized fallback whoosh & click in case Drive SFX pack is unavailable
     rng = random.Random(42)
     n_whoosh = int(0.38 * sr)
     whoosh, lp = [], 0.0
@@ -659,6 +660,8 @@ def main():
     timeline = {"total_duration": round(total_duration, 4), "tts_provider": tts_used, "beats": timeline_beats}
     (OUTPUT_DIR / "timeline.json").write_text(json.dumps(timeline, indent=2), encoding="utf-8")
     print(f"[timeline] Total duration: {timeline['total_duration']}s ({tts_used})", flush=True)
+    for bi, tb in enumerate(timeline_beats):
+        print(f"[beat] {bi} ({tb['id']}): {tb['start']:.3f}s -> {tb['end']:.3f}s (dur={tb['duration']:.3f}s)", flush=True)
 
     if custom_mode:
         used_ids = set(manifest.get("exclude_stock_ids") or [])
@@ -689,35 +692,48 @@ def main():
         raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
         norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
         needed_dur = (t1 - t0) + 1.5
-        meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(6.0, needed_dur + 1.2))
-        meta["beat_index"] = slot_idx
-        meta["window"] = [round(t0, 3), round(t1, 3)]
-        attributions.append(meta)
-        raw_dur = probe_duration(raw_p)
-        skip_s = 0.45 if raw_dur > (t1 - t0) + 1.8 else 0.0
-        clip_dur = max(0.6, (t1 - t0) + 0.45)
-
-        if cam_mode == "push_in_strong":
-            cam_vf = "scale='1080*(1+0.12*min(1,t/3.2))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
-        elif cam_mode == "push_in":
-            cam_vf = "scale='1080*(1+0.07*min(1,t/3.2))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
-        else:
-            cam_vf = "scale='1080*(1.07-0.07*min(1,t/3.0))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
-
         eq_vf = "eq=saturation=1.02:brightness=0.01:contrast=1.05" if grade_mode == "warm" else "eq=saturation=0.92:brightness=-0.01:contrast=1.08"
-        vf = (
-            f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-            f"fps={fps},{cam_vf},{eq_vf},"
-            f"tpad=stop_mode=clone:stop_duration=0.6,format=yuv420p"
-        )
-        run_cmd([
-            "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
-            "-t", f"{clip_dur:.3f}",
-            "-vf", vf,
-            "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-r", str(fps), str(norm_p),
-        ])
+        chosen_meta = None
+        raw_dur = 0.0
+        for attempt in range(3):
+            meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(6.5, needed_dur + 1.5))
+            raw_dur = probe_duration(raw_p)
+            skip_s = 0.35 if raw_dur > (t1 - t0) + 2.0 else 0.0
+            clip_dur = max(0.6, (t1 - t0) + 0.45)
+            zoom_dur = max(clip_dur + 0.2, 3.2)
+            # Keep camera zoom moving continuously across the entire beat (never clamp early at 3.2s)
+            if cam_mode == "push_in_strong":
+                cam_vf = f"scale='1080*(1+0.13*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+            elif cam_mode == "push_in":
+                cam_vf = f"scale='1080*(1+0.09*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+            else:
+                cam_vf = f"scale='1080*(1.09-0.09*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+
+            vf = (
+                f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                f"fps={fps},{cam_vf},{eq_vf},"
+                f"tpad=stop_mode=clone:stop_duration=0.6,format=yuv420p"
+            )
+            run_cmd([
+                "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
+                "-t", f"{clip_dur:.3f}",
+                "-vf", vf,
+                "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-r", str(fps), str(norm_p),
+            ])
+            st_frz = run_cmd(["ffmpeg", "-t", f"{(t1 - t0):.3f}", "-i", str(norm_p), "-vf", "freezedetect=n=0.0015:d=0.38", "-f", "null", "-"], check=False)
+            st_hits = re.findall(r"freeze_start:\s*([\d.]+)", st_frz.stderr)
+            chosen_meta = meta
+            if not st_hits or attempt == 2:
+                if st_hits:
+                    print(f"[stock] Warning: Beat {slot_idx} #{meta['video_id']} had static segment after attempt {attempt+1}: {st_hits}", flush=True)
+                break
+            print(f"[stock] Beat {slot_idx} #{meta['video_id']} had static segment {st_hits}, trying another clip...", flush=True)
+
+        chosen_meta["beat_index"] = slot_idx
+        chosen_meta["window"] = [round(t0, 3), round(t1, 3)]
+        attributions.append(chosen_meta)
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {meta['provider']} #{meta['video_id']} ({meta.get('source_dims', '')}, {meta.get('source_fps')}fps, dur={raw_dur:.1f}s)", flush=True)
+        print(f"[stock] Beat {slot_idx}: {chosen_meta['provider']} #{chosen_meta['video_id']} ({chosen_meta.get('source_dims', '')}, {chosen_meta.get('source_fps')}fps, dur={raw_dur:.1f}s)", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
@@ -832,7 +848,11 @@ def main():
     assert qa["r_frame_rate"] == "60/1", f"Bad fps: {qa}"
     assert qa["stock_clip_count"] >= 3, f"Expected >=3 stock clips: {qa}"
     assert qa["size_bytes"] > 1_000_000, "Output file suspiciously small"
-    assert qa["freeze_events_gt_0_45s"] == 0, f"Buffered/frozen frames detected: {freeze_segments}"
+    freeze_beats = []
+    for seg in freeze_segments:
+        b_match = next((f"{tb['id']}({tb['start']}..{tb['end']})" for tb in timeline_beats if tb["start"] - 0.1 <= seg["start"] <= tb["end"] + 0.1), "unknown")
+        freeze_beats.append({**seg, "beat": b_match})
+    assert qa["freeze_events_gt_0_45s"] == 0, f"Buffered/frozen frames detected: {freeze_beats}"
     if manifest.get("min_duration_sec") is not None:
         assert qa["duration_sec"] >= float(manifest["min_duration_sec"]), f"Duration too short: {qa['duration_sec']}"
     if manifest.get("max_duration_sec") is not None:
