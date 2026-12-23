@@ -14,6 +14,7 @@ import http.server
 import json
 import math
 import os
+import random
 import re
 import shutil
 import socketserver
@@ -179,41 +180,93 @@ def generate_sfx_bank(work_dir: Path) -> dict[str, Path]:
     riser_p = work_dir / "sfx_riser.wav"
     write_wav_mono(riser_p, riser, sr)
 
-    return {"bloop": bloop_p, "pop": pop_p, "tick": tick_p, "impact": impact_p, "riser": riser_p}
+    # Synthesized fallback whoosh & click in case Drive SFX pack is unavailable
+    rng = random.Random(42)
+    n_whoosh = int(0.38 * sr)
+    whoosh, lp = [], 0.0
+    for k in range(n_whoosh):
+        u = k / n_whoosh
+        noise = rng.uniform(-1.0, 1.0)
+        alpha = 0.04 + 0.22 * math.sin(math.pi * u)
+        lp = lp + alpha * (noise - lp)
+        env = math.sin(math.pi * u) ** 1.6
+        whoosh.append(0.75 * env * lp)
+    whoosh_fb_p = work_dir / "sfx_whoosh_fb.wav"
+    write_wav_mono(whoosh_fb_p, whoosh, sr)
+
+    n_click = int(0.028 * sr)
+    click = []
+    for k in range(n_click):
+        u = k / n_click
+        env = min(1.0, u / 0.04) * math.exp(-13.0 * u)
+        click.append(0.70 * env * (0.65 * math.sin(2.0 * math.pi * 2200.0 * k / sr) + 0.35 * math.sin(2.0 * math.pi * 4100.0 * k / sr)))
+    click_fb_p = work_dir / "sfx_click_fb.wav"
+    write_wav_mono(click_fb_p, click, sr)
+
+    return {
+        "bloop": bloop_p, "pop": pop_p, "tick": tick_p, "impact": impact_p,
+        "riser": riser_p, "whoosh_fb": whoosh_fb_p, "click_fb": click_fb_p,
+    }
 
 
 def prepare_brand_and_audio_assets(manifest: dict, work_dir: Path) -> dict:
     assets_cfg = manifest.get("drive_assets") or {}
-    token = get_drive_access_token()
-
     logo_path = work_dir / "skillify-wordmark.png"
     bgm_path = work_dir / "bgm_beast_mode.mp3"
     sfx_zip = work_dir / "sfx_pack.zip"
+    sfx_bank = generate_sfx_bank(work_dir)
 
-    download_drive_file(token, assets_cfg["wordmark_id"], logo_path)
-    download_drive_file(token, assets_cfg["bgm_id"], bgm_path)
-    download_drive_file(token, assets_cfg["sfx_zip_id"], sfx_zip)
+    drive_ok = False
+    try:
+        token = get_drive_access_token()
+        download_drive_file(token, assets_cfg["wordmark_id"], logo_path)
+        download_drive_file(token, assets_cfg["bgm_id"], bgm_path)
+        download_drive_file(token, assets_cfg["sfx_zip_id"], sfx_zip)
 
-    for fname, fid in (assets_cfg.get("extra_drive_files") or {}).items():
-        dst_p = work_dir / fname
-        download_drive_file(token, fid, dst_p)
-        print(f"[assets] Downloaded {fname} ({dst_p.stat().st_size} bytes)", flush=True)
+        for fname, fid in (assets_cfg.get("extra_drive_files") or {}).items():
+            dst_p = work_dir / fname
+            download_drive_file(token, fid, dst_p)
+            print(f"[assets] Downloaded {fname} ({dst_p.stat().st_size} bytes)", flush=True)
 
-    with zipfile.ZipFile(sfx_zip, "r") as z:
-        z.extractall(work_dir)
-    sfx_zip.unlink(missing_ok=True)
+        with zipfile.ZipFile(sfx_zip, "r") as z:
+            z.extractall(work_dir)
+        sfx_zip.unlink(missing_ok=True)
+        drive_ok = True
+    except Exception as exc:
+        print(f"[assets] Drive asset fetch unavailable ({exc}); activating repo/CC-Free fallbacks.", flush=True)
+
+    if not logo_path.exists() or logo_path.stat().st_size < 500:
+        repo_logo = ROOT / "assets" / "brand" / "skillify-wordmark.png"
+        assert repo_logo.exists(), f"Missing repo logo fallback at {repo_logo}"
+        shutil.copy2(repo_logo, logo_path)
+        print(f"[assets] Using repo wordmark fallback: {repo_logo}", flush=True)
+
+    if not bgm_path.exists() or bgm_path.stat().st_size < 50_000:
+        fallback_bgm_url = (assets_cfg.get("fallback_bgm_url") or "https://assets.mixkit.co/music/32/32.mp3")
+        r = requests.get(fallback_bgm_url, timeout=45)
+        if r.status_code == 200 and len(r.content) > 50_000:
+            bgm_path.write_bytes(r.content)
+            print(f"[assets] Downloaded CC-Free BGM fallback ({len(r.content)} bytes)", flush=True)
+        else:
+            raise RuntimeError(f"Failed downloading fallback BGM from {fallback_bgm_url}: HTTP {r.status_code}")
 
     probe = run_cmd(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,codec_name", "-of", "json", str(logo_path)])
     stream = json.loads(probe.stdout)["streams"][0]
     assert stream["width"] > 0 and stream["height"] > 0, f"Invalid logo PNG: {stream}"
-    sfx_bank = generate_sfx_bank(work_dir)
-    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + SFX bank", flush=True)
+
+    whoosh_p = work_dir / "sfx_whoosh.mp3"
+    click_p = work_dir / "sfx_click.mp3"
+    if not whoosh_p.exists():
+        whoosh_p = sfx_bank["whoosh_fb"]
+    if not click_p.exists():
+        click_p = sfx_bank["click_fb"]
+    print(f"[assets] Verified wordmark PNG {stream['width']}x{stream['height']} + BGM + SFX bank (drive_ok={drive_ok})", flush=True)
 
     return {
         "logo": logo_path,
         "bgm": bgm_path,
-        "whoosh": work_dir / "sfx_whoosh.mp3",
-        "click": work_dir / "sfx_click.mp3",
+        "whoosh": whoosh_p,
+        "click": click_p,
         **sfx_bank,
     }
 
