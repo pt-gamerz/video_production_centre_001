@@ -74,12 +74,19 @@ jobs:
           python scripts/upload_gdrive.py --debug "${{ inputs.manifest }}" || true
 
       - name: Upload to Google Drive (03_Ready_for_Review)
+        id: gdrive_up
+        continue-on-error: true
         env:
           GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
           GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
           GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
         run: |
           python scripts/upload_gdrive.py "${{ inputs.manifest }}"
+
+      - name: Warn if Google Drive upload failed
+        if: steps.gdrive_up.outcome == 'failure'
+        run: |
+          echo "::warning::Google Drive upload failed (likely expired GDRIVE_REFRESH_TOKEN in GitHub Secrets). Rendered video and QA logs are preserved in the skillify-video-output artifact."
 
       - name: Upload render and QA artifacts
         uses: actions/upload-artifact@v4
