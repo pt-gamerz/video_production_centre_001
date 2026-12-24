@@ -145,7 +145,7 @@
 
     {"beat_id": "hack_2_dead_air", "at": "start", "offset": -0.10, "sfx": "whoosh", "volume": 0.36, "trim": 0.38},
     {"beat_id": "hack_2_dead_air", "word": "snip", "offset": 0.0, "sfx": "click", "volume": 0.56, "trim": 0.03},
-    {"beat_id": "hack_2_dead_air", "word": "two", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.10},
+    {"beat_id": "hack_2_dead_air", "word": "every", "offset": 0.0, "sfx": "bloop", "volume": 0.78, "trim": 0.10},
 
     {"beat_id": "hack_3_jl_cuts", "at": "start", "offset": -0.16, "sfx": "whoosh", "volume": 0.40, "trim": 0.38},
     {"beat_id": "hack_3_jl_cuts", "word": "lead", "offset": 0.0, "sfx": "pop", "volume": 0.68, "trim": 0.08},
