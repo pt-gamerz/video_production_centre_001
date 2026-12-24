@@ -900,7 +900,7 @@ def main():
                         png_bytes = base64.b64decode(res["data"])
                         cur_sha = hashlib.sha1(png_bytes).hexdigest()[:10]
 
-                    assert len(png_bytes) > 1000, f"Empty/corrupt PNG at frame {frame_idx}: {len(png_bytes)} bytes"
+                    assert len(png_bytes) > 1000 and png_bytes[:8] == b"\x89PNG\r\n\x1a\n" and b"IEND" in png_bytes[-16:], f"Invalid/truncated PNG at frame {frame_idx}: {len(png_bytes)} bytes"
                     if is_cut:
                         print(f"[cut] beat={prev_beat_idx}->{cur_beat_idx} f={frame_idx} t={t_cur:.4f}s bytes={len(prev_png_bytes)}->{len(png_bytes)} sha={cur_sha} changed={cur_sha != prev_sha} retries={retries}", flush=True)
                         prev_beat_idx = cur_beat_idx
@@ -914,14 +914,28 @@ def main():
 
                 browser.close()
             httpd.shutdown()
-            print(f"[render-ov] Wrote {total_frames} PNGs ({total_png_bytes / (1024*1024):.1f} MB); encoding final MP4 with Chromium closed...", flush=True)
+            print(f"[render-ov] Wrote {total_frames} PNGs ({total_png_bytes / (1024*1024):.1f} MB); verifying inputs before final encode...", flush=True)
+            master_dur = probe_duration(master_wav)
+            base_dur = probe_duration(base_track_p)
+            ov_files = sorted(ov_dir.glob("ov_*.png"))
+            ov_sizes = [p.stat().st_size for p in ov_files]
+            ov_demux = run_cmd([
+                "ffmpeg", "-framerate", str(fps), "-start_number", "0", "-i", str(ov_dir / "ov_%05d.png"),
+                "-map", "0:v", "-c", "copy", "-f", "null", "-",
+            ], check=False)
+            m_ovf = re.findall(r"frame=\s*(\d+)", ov_demux.stderr or "")
+            ov_demux_frames = int(m_ovf[-1]) if m_ovf else -1
+            print(f"[ov-check] files={len(ov_files)} min_b={min(ov_sizes)} max_b={max(ov_sizes)} demux_frames={ov_demux_frames} base_dur={base_dur:.3f}s master_dur={master_dur:.3f}s expected={total_frames}f/{total_frames/fps:.3f}s", flush=True)
+            assert len(ov_files) == total_frames, f"ov_frames file count mismatch: {len(ov_files)} != {total_frames}"
+            assert ov_demux_frames == total_frames, f"FFmpeg image2 demux saw {ov_demux_frames} != {total_frames} PNGs:\n{(ov_demux.stderr or '')[-1500:]}"
+            assert abs(master_dur - (total_frames / fps)) < 0.5, f"master_audio.wav duration mismatch: {master_dur:.3f}s vs {total_frames/fps:.3f}s"
 
             ff_cmd = [
                 "ffmpeg", "-y",
                 "-i", str(base_track_p),
                 "-framerate", str(fps), "-start_number", "0", "-i", str(ov_dir / "ov_%05d.png"),
                 "-i", str(master_wav),
-                "-filter_complex", "[0:v]setpts=PTS-STARTPTS[base0];[1:v]setpts=PTS-STARTPTS[ov0];[base0][ov0]overlay=0:0:shortest=1,format=yuv420p[vout]",
+                "-filter_complex", "[0:v]setpts=PTS-STARTPTS[base0];[1:v]setpts=PTS-STARTPTS[ov0];[base0][ov0]overlay=0:0,format=yuv420p[vout]",
                 "-map", "[vout]", "-map", "2:a",
                 "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
                 "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
@@ -934,6 +948,14 @@ def main():
             shutil.rmtree(ov_dir, ignore_errors=True)
             if ff_res.returncode != 0:
                 raise RuntimeError(f"FFmpeg encode failed ({ff_res.returncode}):\n{(ff_res.stderr or '')[-2500:]}")
+            out_check = probe_video_stream(out_mp4)
+            out_dur = probe_duration(out_mp4)
+            print(f"[out-probe] nb_frames={out_check['nb_frames']} r={out_check['r_frame_rate']} avg={out_check['avg_frame_rate']} dur={out_dur:.3f}s", flush=True)
+            if out_check["nb_frames"] != total_frames or out_dur < (total_frames / fps) - 0.5:
+                raise RuntimeError(
+                    f"FFmpeg final encode truncated: nb_frames={out_check['nb_frames']}/{total_frames} dur={out_dur:.3f}s/{total_frames/fps:.3f}s "
+                    f"(base_dur={base_dur:.3f}s master_dur={master_dur:.3f}s ov_demux={ov_demux_frames}):\n{(ff_res.stderr or '')[-2500:]}"
+                )
         else:
             if custom_mode and base_track_p is not None:
                 ff_cmd = [
@@ -1122,8 +1144,12 @@ def main():
         print(f"[freeze-diag] seg={seg} end={e_t:.4f}s beat={b_match} fps={qa['r_frame_rate']}/{qa['avg_frame_rate']} YAVG={' | '.join(y_list)}", flush=True)
         freeze_beats.append({**seg, "end": round(e_t, 4), "beat": b_match, "yavg": y_list})
     assert qa["freeze_events_gt_0_45s"] == 0, f"Buffered/frozen frames detected: {freeze_beats}"
+    if custom_mode:
+        out_info = probe_video_stream(out_mp4)
+        qa["nb_frames"] = out_info["nb_frames"]
+        assert out_info["nb_frames"] == total_frames, f"Output frame count mismatch: {out_info['nb_frames']} != {total_frames}"
     if manifest.get("min_duration_sec") is not None:
-        assert qa["duration_sec"] >= float(manifest["min_duration_sec"]), f"Duration too short: {qa['duration_sec']}"
+        assert qa["duration_sec"] >= float(manifest["min_duration_sec"]), f"Duration too short: {qa['duration_sec']}\n{ffmpeg_log_path.read_text(errors='ignore')[-2000:] if ffmpeg_log_path.exists() else ''}"
     if manifest.get("max_duration_sec") is not None:
         assert qa["duration_sec"] <= float(manifest["max_duration_sec"]), f"Duration too long: {qa['duration_sec']}"
 
