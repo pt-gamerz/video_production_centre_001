@@ -799,10 +799,12 @@ def main():
     template_rel = manifest.get("template", "templates/motion_scene.html")
     total_frames = cursor_f if custom_mode else int(math.ceil(timeline["total_duration"] * fps))
 
-    # Build deterministic exact-frame base_track.mp4 via concat filter in custom_mode
-    # (eliminates overlay=enable='between(t,...)' + setpts + eof_action=repeat + tpad tail drift)
     base_track_p = None
-    if custom_mode:
+    free_gb = shutil.disk_usage(work_dir).free / (1024 ** 3)
+    use_disk_pngs = custom_mode and free_gb >= 4.0
+
+    # Only build monolithic base_track.mp4 for the low-disk (<4GB) image2pipe fallback
+    if custom_mode and not use_disk_pngs:
         seg_paths = []
         for bi, tb in enumerate(timeline_beats):
             nf = tb["n_frames"]
@@ -852,8 +854,6 @@ def main():
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-        free_gb = shutil.disk_usage(work_dir).free / (1024 ** 3)
-        use_disk_pngs = custom_mode and base_track_p is not None and free_gb >= 4.0
         print(f"[render-mode] custom_mode={custom_mode} use_disk_pngs={use_disk_pngs} free_gb={free_gb:.1f}", flush=True)
 
         if use_disk_pngs:
@@ -914,29 +914,102 @@ def main():
 
                 browser.close()
             httpd.shutdown()
-            print(f"[render-ov] Wrote {total_frames} PNGs ({total_png_bytes / (1024*1024):.1f} MB); verifying inputs before final encode...", flush=True)
+            print(f"[render-ov] Wrote {total_frames} PNGs ({total_png_bytes / (1024*1024):.1f} MB); compositing per-beat segments with Chromium closed...", flush=True)
             master_dur = probe_duration(master_wav)
-            base_dur = probe_duration(base_track_p)
             ov_files = sorted(ov_dir.glob("ov_*.png"))
-            ov_sizes = [p.stat().st_size for p in ov_files]
-            ov_demux = run_cmd([
-                "ffmpeg", "-framerate", str(fps), "-start_number", "0", "-i", str(ov_dir / "ov_%05d.png"),
-                "-map", "0:v", "-c", "copy", "-f", "null", "-",
-            ], check=False)
-            m_ovf = re.findall(r"frame=\s*(\d+)", ov_demux.stderr or "")
-            ov_demux_frames = int(m_ovf[-1]) if m_ovf else -1
-            print(f"[ov-check] files={len(ov_files)} min_b={min(ov_sizes)} max_b={max(ov_sizes)} demux_frames={ov_demux_frames} base_dur={base_dur:.3f}s master_dur={master_dur:.3f}s expected={total_frames}f/{total_frames/fps:.3f}s", flush=True)
             assert len(ov_files) == total_frames, f"ov_frames file count mismatch: {len(ov_files)} != {total_frames}"
-            assert ov_demux_frames == total_frames, f"FFmpeg image2 demux saw {ov_demux_frames} != {total_frames} PNGs:\n{(ov_demux.stderr or '')[-1500:]}"
             assert abs(master_dur - (total_frames / fps)) < 0.5, f"master_audio.wav duration mismatch: {master_dur:.3f}s vs {total_frames/fps:.3f}s"
 
+            def _summarize_ff(stderr_text: str) -> str:
+                keep = [
+                    ln.strip() for ln in (stderr_text or "").splitlines()
+                    if re.search(r"error|warning|invalid|corrupt|failed|could not|skipping|discarding|truncat|eof|frame=|out_time|ov_\d{5}", ln, re.I)
+                ]
+                return " | ".join(keep[-18:])[:1400]
+
+            final_segs = []
+            seg_logs = []
+            for bi, tb in enumerate(timeline_beats):
+                sf = tb["start_frame"]
+                nf = tb["n_frames"]
+                seg_out = work_dir / f"final_seg_{bi}.mp4"
+                is_stock = bi in norm_by_beat
+                if is_stock:
+                    seg_cmd = [
+                        "ffmpeg", "-y",
+                        "-i", str(norm_by_beat[bi]),
+                        "-framerate", str(fps), "-start_number", str(sf), "-i", str(ov_dir / "ov_%05d.png"),
+                        "-filter_complex", "[0:v]setpts=PTS-STARTPTS[b];[1:v]setpts=PTS-STARTPTS,format=rgba[o];[b][o]overlay=0:0,format=yuv420p[v]",
+                        "-map", "[v]", "-frames:v", str(nf),
+                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
+                        "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-r", str(fps),
+                        "-video_track_timescale", "15360", str(seg_out),
+                    ]
+                else:
+                    seg_cmd = [
+                        "ffmpeg", "-y",
+                        "-framerate", str(fps), "-start_number", str(sf), "-i", str(ov_dir / "ov_%05d.png"),
+                        "-vf", "format=rgba,format=yuv420p",
+                        "-frames:v", str(nf),
+                        "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
+                        "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-r", str(fps),
+                        "-video_track_timescale", "15360", str(seg_out),
+                    ]
+                s_res = run_cmd(seg_cmd, check=False)
+                s_info = probe_video_stream(seg_out) if (s_res.returncode == 0 and seg_out.exists()) else {"nb_frames": -1}
+                seg_logs.append(f"--- seg {bi} ({tb['id']}, stock={is_stock}, rc={s_res.returncode}, nb={s_info['nb_frames']}/{nf}) ---\n{s_res.stderr or ''}")
+
+                if s_res.returncode != 0 or s_info["nb_frames"] != nf:
+                    print(f"[seg-fallback] Beat {bi} ({tb['id']}, f={sf}..{sf+nf-1}): FFmpeg PNG path gave {s_info['nb_frames']}/{nf} (rc={s_res.returncode}); notes={_summarize_ff(s_res.stderr)} -> retrying via PIL rgb24 rawvideo!", flush=True)
+                    from PIL import Image
+                    frame_bytes_len = width * height * 3
+                    dec_proc = None
+                    if is_stock:
+                        dec_proc = subprocess.Popen(
+                            ["ffmpeg", "-v", "error", "-i", str(norm_by_beat[bi]), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                        )
+                    enc_log = work_dir / f"seg_{bi}_pil.log"
+                    with open(enc_log, "wb") as ef:
+                        enc_proc = subprocess.Popen([
+                            "ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps), "-i", "-",
+                            "-frames:v", str(nf), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
+                            "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-r", str(fps),
+                            "-video_track_timescale", "15360", str(seg_out),
+                        ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ef)
+                        solid_bg = Image.new("RGBA", (width, height), (2, 11, 31, 255))
+                        for k in range(nf):
+                            ov_im = Image.open(ov_dir / f"ov_{sf + k:05d}.png").convert("RGBA")
+                            if is_stock and dec_proc is not None:
+                                raw = dec_proc.stdout.read(frame_bytes_len)
+                                if len(raw) != frame_bytes_len:
+                                    raise RuntimeError(f"Stock rawvideo ended early on beat {bi} frame {k}/{nf}: {len(raw)} bytes")
+                                bg_im = Image.frombytes("RGB", (width, height), raw).convert("RGBA")
+                            else:
+                                bg_im = solid_bg
+                            enc_proc.stdin.write(Image.alpha_composite(bg_im, ov_im).convert("RGB").tobytes())
+                        enc_proc.stdin.close()
+                        enc_rc = enc_proc.wait()
+                    if dec_proc is not None:
+                        dec_proc.stdout.close()
+                        dec_proc.wait()
+                    s_info = probe_video_stream(seg_out) if (enc_rc == 0 and seg_out.exists()) else {"nb_frames": -1}
+                    assert enc_rc == 0 and s_info["nb_frames"] == nf, f"PIL fallback failed for beat {bi}: rc={enc_rc} nb={s_info['nb_frames']}/{nf}\n{enc_log.read_text(errors='ignore')[-1500:]}"
+                    print(f"[seg] Beat {bi} ({tb['id']}) verified via PIL-rgb24: {s_info['nb_frames']}/{nf} frames", flush=True)
+                else:
+                    print(f"[seg] Beat {bi} ({tb['id']}, stock={is_stock}) verified: {s_info['nb_frames']}/{nf} frames", flush=True)
+                final_segs.append(seg_out)
+
+            # Final concat of verified video segments + master_audio.wav (zero overlay / zero image2!)
+            c_in, c_lbl = [], []
+            for si, sp in enumerate(final_segs):
+                c_in.extend(["-i", str(sp)])
+                c_lbl.append(f"[{si}:v]setpts=PTS-STARTPTS[fv{si}]")
+            c_fc = ";".join(c_lbl) + ";" + "".join(f"[fv{si}]" for si in range(len(final_segs))) + f"concat=n={len(final_segs)}:v=1:a=0,format=yuv420p[vout]"
             ff_cmd = [
-                "ffmpeg", "-y",
-                "-i", str(base_track_p),
-                "-framerate", str(fps), "-start_number", "0", "-i", str(ov_dir / "ov_%05d.png"),
-                "-i", str(master_wav),
-                "-filter_complex", "[0:v]setpts=PTS-STARTPTS[base0];[1:v]setpts=PTS-STARTPTS[ov0];[base0][ov0]overlay=0:0,format=yuv420p[vout]",
-                "-map", "[vout]", "-map", "2:a",
+                "ffmpeg", "-y", *c_in, "-i", str(master_wav),
+                "-filter_complex", c_fc,
+                "-map", "[vout]", "-map", f"{len(final_segs)}:a",
                 "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
                 "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
@@ -944,17 +1017,16 @@ def main():
                 str(out_mp4),
             ]
             ff_res = run_cmd(ff_cmd, check=False)
-            ffmpeg_log_path.write_text(ff_res.stderr or "", encoding="utf-8", errors="ignore")
+            ffmpeg_log_path.write_text("\n".join(seg_logs) + "\n--- final concat ---\n" + (ff_res.stderr or ""), encoding="utf-8", errors="ignore")
             shutil.rmtree(ov_dir, ignore_errors=True)
             if ff_res.returncode != 0:
-                raise RuntimeError(f"FFmpeg encode failed ({ff_res.returncode}):\n{(ff_res.stderr or '')[-2500:]}")
+                raise RuntimeError(f"FFmpeg final concat failed ({ff_res.returncode}):\n{_summarize_ff(ff_res.stderr)}\n{(ff_res.stderr or '')[-1200:]}")
             out_check = probe_video_stream(out_mp4)
             out_dur = probe_duration(out_mp4)
-            print(f"[out-probe] nb_frames={out_check['nb_frames']} r={out_check['r_frame_rate']} avg={out_check['avg_frame_rate']} dur={out_dur:.3f}s", flush=True)
+            print(f"[out-probe] nb_frames={out_check['nb_frames']} r={out_check['r_frame_rate']} avg={out_check['avg_frame_rate']} dur={out_dur:.3f}s master_dur={master_dur:.3f}s", flush=True)
             if out_check["nb_frames"] != total_frames or out_dur < (total_frames / fps) - 0.5:
                 raise RuntimeError(
-                    f"FFmpeg final encode truncated: nb_frames={out_check['nb_frames']}/{total_frames} dur={out_dur:.3f}s/{total_frames/fps:.3f}s "
-                    f"(base_dur={base_dur:.3f}s master_dur={master_dur:.3f}s ov_demux={ov_demux_frames}):\n{(ff_res.stderr or '')[-2500:]}"
+                    f"FFmpeg final concat truncated: nb_frames={out_check['nb_frames']}/{total_frames} dur={out_dur:.3f}s/{total_frames/fps:.3f}s: {_summarize_ff(ff_res.stderr)}"
                 )
         else:
             if custom_mode and base_track_p is not None:
