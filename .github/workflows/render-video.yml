@@ -61,9 +61,9 @@ jobs:
           log = Path("output/runner_tail.log")
           if log.exists():
               lines = [l.strip() for l in log.read_text(errors="ignore").splitlines() if l.strip()]
-              diag = [l for l in lines if any(l.startswith(p) for p in ("[timeline]", "[beat]", "[stock]", "[qa-pre]", "[freeze-diag]", "AssertionError:"))]
+              diag = [l for l in lines if any(l.startswith(p) for p in ("[timeline]", "[beat]", "[stock]", "[base-track]", "[cut]", "[qa-pre]", "[freeze-diag]", "AssertionError:"))]
               if diag:
-                  print(f"::warning::DIAG: {' | '.join(diag)[:1800]}")
+                  print(f"::warning::DIAG: {' | '.join(diag)[:2600]}")
               tail = " | ".join(lines[-10:])[:1400]
               print(f"::error::{tail}")
 
