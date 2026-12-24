@@ -10,6 +10,7 @@ Skillify Cloud Video Production Pipeline V5
 import asyncio
 import base64
 import functools
+import hashlib
 import http.server
 import json
 import math
@@ -56,6 +57,22 @@ def probe_duration(media_path: Path) -> float:
         "-of", "default=noprint_wrappers=1:nokey=1", str(media_path)
     ])
     return float(res.stdout.strip())
+
+
+def probe_video_stream(media_path: Path) -> dict:
+    res = run_cmd([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+        "-show_entries", "stream=width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames",
+        "-of", "json", str(media_path),
+    ])
+    st = json.loads(res.stdout).get("streams", [{}])[0]
+    return {
+        "width": int(st.get("width") or 0),
+        "height": int(st.get("height") or 0),
+        "r_frame_rate": st.get("r_frame_rate", ""),
+        "avg_frame_rate": st.get("avg_frame_rate", ""),
+        "nb_frames": int(st.get("nb_read_frames") or st.get("nb_frames") or 0),
+    }
 
 
 def probe_video_fps(media_path: Path) -> float:
@@ -648,6 +665,10 @@ def main():
             "duration": round(dur, 4),
             "words": words,
         }
+        if custom_mode:
+            beat_obj["start_frame"] = cursor_f
+            beat_obj["end_frame"] = cursor_f + n_frames
+            beat_obj["n_frames"] = n_frames
         if not custom_mode and cfg["id"] == "solution_ui":
             proj_t = find_word_start(words, "real", find_word_start(words, "projects", cursor_t + dur * 0.45))
             beat_obj["stock_window_start"] = round(proj_t, 3)
@@ -676,52 +697,81 @@ def main():
                     queries,
                     cfg.get("camera_motion", "push_in"),
                     cfg.get("color_grade", "moody"),
+                    tb["n_frames"],
                 ))
     else:
         used_ids = {"pexels:6803592"}
         stock_windows = [
-            (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]], "push_in_strong", "moody"),
-            (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]], "push_in", "moody"),
-            (2, timeline_beats[2]["start"], timeline_beats[2]["end"], [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]], "pull_back", "moody"),
-            (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]], "push_in", "moody"),
+            (0, timeline_beats[0]["start"], timeline_beats[0]["end"], [beats_cfg[0]["stock_query"], beats_cfg[0]["fallback_query"]], "push_in_strong", "moody", None),
+            (1, timeline_beats[1]["start"], timeline_beats[1]["end"], [beats_cfg[1]["stock_query"], beats_cfg[1]["fallback_query"]], "push_in", "moody", None),
+            (2, timeline_beats[2]["start"], timeline_beats[2]["end"], [beats_cfg[2]["stock_query"], beats_cfg[2]["fallback_query"]], "pull_back", "moody", None),
+            (4, timeline_beats[4]["stock_window_start"], timeline_beats[4]["stock_window_end"], [beats_cfg[4]["stock_query"], beats_cfg[4]["fallback_query"]], "push_in", "moody", None),
         ]
+
+    width = int(manifest.get("width", 1080))
+    height = int(manifest.get("height", 1920))
 
     attributions = []
     norm_clips = []
-    for slot_idx, t0, t1, queries, cam_mode, grade_mode in stock_windows:
+    norm_by_beat: dict[int, Path] = {}
+    for slot_idx, t0, t1, queries, cam_mode, grade_mode, exact_n_frames in stock_windows:
         raw_p = work_dir / f"stock_raw_{slot_idx}.mp4"
         norm_p = work_dir / f"stock_norm_{slot_idx}.mp4"
-        needed_dur = (t1 - t0) + 1.5
+        needed_dur = (exact_n_frames / fps) if exact_n_frames is not None else (t1 - t0)
         eq_vf = "eq=saturation=1.02:brightness=0.01:contrast=1.05" if grade_mode == "warm" else "eq=saturation=0.92:brightness=-0.01:contrast=1.08"
         chosen_meta = None
-        raw_dur = 0.0
-        skip_s = 0.0
         for attempt in range(5):
-            meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(7.0, needed_dur + 1.8))
+            meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(7.0, needed_dur + 3.3))
             raw_dur = probe_duration(raw_p)
-            skip_s = 0.30 if raw_dur > (t1 - t0) + 2.5 else 0.0
-            clip_dur = max(0.6, (t1 - t0) + 0.45)
-            zoom_dur = max(clip_dur + 0.25, 3.2)
+            skip_s = 0.30 if raw_dur > needed_dur + 2.5 else 0.0
+            if raw_dur - skip_s < needed_dur + 0.15:
+                skip_s = 0.0
+            clip_dur = max(0.6, needed_dur + (0.0 if exact_n_frames is not None else 0.45))
+            zoom_dur = max(clip_dur + 0.50, 3.2)
             # Keep camera zoom + subtle horizontal drift moving continuously across the full beat
             if cam_mode == "push_in_strong":
-                cam_vf = f"scale='1080*(1+0.14*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:'(iw-1080)*(0.5+0.20*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-1920)/2'"
+                cam_vf = f"scale='{width}*(1+0.14*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop={width}:{height}:'(iw-{width})*(0.5+0.20*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-{height})/2'"
             elif cam_mode == "push_in":
-                cam_vf = f"scale='1080*(1+0.10*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:'(iw-1080)*(0.5+0.18*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-1920)/2'"
+                cam_vf = f"scale='{width}*(1+0.10*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop={width}:{height}:'(iw-{width})*(0.5+0.18*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-{height})/2'"
             else:
-                cam_vf = f"scale='1080*(1.10-0.10*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:'(iw-1080)*(0.5-0.18*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-1920)/2'"
+                cam_vf = f"scale='{width}*(1.10-0.10*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop={width}:{height}:'(iw-{width})*(0.5-0.18*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-{height})/2'"
 
-            vf = (
-                f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-                f"fps={fps},{cam_vf},{eq_vf},"
-                f"tpad=stop_mode=clone:stop_duration=0.6,format=yuv420p"
-            )
-            run_cmd([
-                "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
-                "-t", f"{clip_dur:.3f}",
-                "-vf", vf,
-                "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-r", str(fps), str(norm_p),
-            ])
-            st_frz = run_cmd(["ffmpeg", "-t", f"{(t1 - t0):.3f}", "-i", str(norm_p), "-vf", "freezedetect=n=0.0020:d=0.32", "-f", "null", "-"], check=False)
+            if exact_n_frames is not None:
+                # Custom mode: NO tpad clone tail; strictly exact_n_frames of moving footage
+                vf = (
+                    f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+                    f"fps={fps},{cam_vf},{eq_vf},format=yuv420p"
+                )
+                run_cmd([
+                    "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
+                    "-vf", vf,
+                    "-frames:v", str(exact_n_frames),
+                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16",
+                    "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-r", str(fps),
+                    "-video_track_timescale", "15360", str(norm_p),
+                ])
+                st_info = probe_video_stream(norm_p)
+                if st_info["nb_frames"] != exact_n_frames:
+                    print(f"[stock] Warning: Beat {slot_idx} #{meta['video_id']} yielded {st_info['nb_frames']} != {exact_n_frames} frames, retrying...", flush=True)
+                    if attempt == 4:
+                        raise RuntimeError(f"Beat {slot_idx} stock clip frame count mismatch: {st_info['nb_frames']} != {exact_n_frames}")
+                    continue
+                check_dur = exact_n_frames / fps
+            else:
+                vf = (
+                    f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+                    f"fps={fps},{cam_vf},{eq_vf},"
+                    f"tpad=stop_mode=clone:stop_duration=0.6,format=yuv420p"
+                )
+                run_cmd([
+                    "ffmpeg", "-y", "-ss", f"{skip_s:.2f}", "-i", str(raw_p),
+                    "-t", f"{clip_dur:.3f}",
+                    "-vf", vf,
+                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-r", str(fps), str(norm_p),
+                ])
+                check_dur = t1 - t0
+
+            st_frz = run_cmd(["ffmpeg", "-t", f"{check_dur:.3f}", "-i", str(norm_p), "-vf", "freezedetect=n=0.0018:d=0.35", "-f", "null", "-"], check=False)
             st_hits = re.findall(r"freeze_start:\s*([\d.]+)", st_frz.stderr)
             chosen_meta = meta
             if not st_hits or attempt == 4:
@@ -732,20 +782,64 @@ def main():
 
         chosen_meta["beat_index"] = slot_idx
         chosen_meta["window"] = [round(t0, 3), round(t1, 3)]
+        if exact_n_frames is not None:
+            chosen_meta["n_frames"] = exact_n_frames
         attributions.append(chosen_meta)
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {chosen_meta['provider']} #{chosen_meta['video_id']} ({chosen_meta.get('source_dims', '')}, {chosen_meta.get('source_fps')}fps, raw_dur={raw_dur:.2f}s, skip={skip_s:.2f}s)", flush=True)
+        norm_by_beat[slot_idx] = norm_p
+        print(f"[stock] Beat {slot_idx}: {chosen_meta['provider']} #{chosen_meta['video_id']} ({chosen_meta.get('source_dims', '')}, {chosen_meta.get('source_fps')}fps, raw_dur={raw_dur:.2f}s, skip={skip_s:.2f}s, frames={exact_n_frames or 'legacy'})", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
     master_wav = build_master_audio(beat_results, timeline, assets, work_dir, manifest=manifest)
 
-    width = int(manifest.get("width", 1080))
-    height = int(manifest.get("height", 1920))
     bitrate = manifest.get("video_bitrate", "22M")
     out_filename = manifest.get("output_filename", f"{manifest['id']}.mp4")
     out_mp4 = OUTPUT_DIR / out_filename
     template_rel = manifest.get("template", "templates/motion_scene.html")
+    total_frames = cursor_f if custom_mode else int(math.ceil(timeline["total_duration"] * fps))
+
+    # Build deterministic exact-frame base_track.mp4 via concat filter in custom_mode
+    # (eliminates overlay=enable='between(t,...)' + setpts + eof_action=repeat + tpad tail drift)
+    base_track_p = None
+    if custom_mode:
+        seg_paths = []
+        for bi, tb in enumerate(timeline_beats):
+            nf = tb["n_frames"]
+            if bi in norm_by_beat:
+                seg_paths.append(norm_by_beat[bi])
+            else:
+                seg_p = work_dir / f"base_color_{bi}.mp4"
+                run_cmd([
+                    "ffmpeg", "-y", "-f", "lavfi",
+                    "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}",
+                    "-frames:v", str(nf),
+                    "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16",
+                    "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-r", str(fps),
+                    "-video_track_timescale", "15360", str(seg_p),
+                ])
+                seg_paths.append(seg_p)
+
+        base_track_p = work_dir / "base_track.mp4"
+        concat_inputs = []
+        concat_labels = []
+        for si, sp in enumerate(seg_paths):
+            concat_inputs.extend(["-i", str(sp)])
+            concat_labels.append(f"[{si}:v]setpts=PTS-STARTPTS[cv{si}]")
+        concat_in = "".join(f"[cv{si}]" for si in range(len(seg_paths)))
+        concat_fc = ";".join(concat_labels) + f";{concat_in}concat=n={len(seg_paths)}:v=1:a=0,format=yuv420p[basev]"
+        run_cmd([
+            "ffmpeg", "-y", *concat_inputs,
+            "-filter_complex", concat_fc,
+            "-map", "[basev]",
+            "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "14",
+            "-pix_fmt", "yuv420p", "-fps_mode", "cfr", "-r", str(fps),
+            "-video_track_timescale", "15360", str(base_track_p),
+        ])
+        bt_info = probe_video_stream(base_track_p)
+        print(f"[base-track] Verified {bt_info} (expected {total_frames} frames)", flush=True)
+        assert bt_info["nb_frames"] == total_frames, f"base_track.mp4 frame mismatch: {bt_info['nb_frames']} != {total_frames}"
+        assert bt_info["r_frame_rate"] == f"{fps}/1", f"base_track.mp4 bad r_frame_rate: {bt_info}"
 
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
     handler.log_message = lambda *args, **kwargs: None
@@ -758,32 +852,45 @@ def main():
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-        ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.4f}"]
-        fc_parts = []
-        last_v = "[0:v]"
-        inp_idx = 1
-        for t0, t1, cp in norm_clips:
-            ff_cmd.extend(["-i", str(cp)])
-            shifted = f"[st{inp_idx}]"
-            nxt = f"[base{inp_idx}]"
-            fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.4f}/TB{shifted}")
-            fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.4f},{t1:.4f})':eof_action=repeat{nxt}")
-            last_v = nxt
-            inp_idx += 1
+        if custom_mode and base_track_p is not None:
+            ff_cmd = [
+                "ffmpeg", "-y",
+                "-i", str(base_track_p),
+                "-f", "image2pipe", "-vcodec", "png", "-framerate", str(fps), "-i", "-",
+                "-i", str(master_wav),
+            ]
+            fc_parts = [
+                "[0:v]setpts=PTS-STARTPTS[base0]",
+                "[1:v]setpts=PTS-STARTPTS[ov0]",
+                "[base0][ov0]overlay=0:0:shortest=1:eof_action=pass:repeatlast=0,format=yuv420p[vout]",
+            ]
+            aud_idx = 2
+        else:
+            ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.4f}"]
+            fc_parts = []
+            last_v = "[0:v]"
+            inp_idx = 1
+            for t0, t1, cp in norm_clips:
+                ff_cmd.extend(["-i", str(cp)])
+                shifted = f"[st{inp_idx}]"
+                nxt = f"[base{inp_idx}]"
+                fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.4f}/TB{shifted}")
+                fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.4f},{t1:.4f})':eof_action=repeat{nxt}")
+                last_v = nxt
+                inp_idx += 1
 
-        ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
-        png_idx = inp_idx
-        aud_idx = inp_idx + 1
-        fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1,format=yuv420p[vout]")
+            ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
+            png_idx = inp_idx
+            aud_idx = inp_idx + 1
+            fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1,format=yuv420p[vout]")
 
-        total_frames = cursor_f if custom_mode else int(math.ceil(timeline["total_duration"] * fps))
         ff_cmd.extend([
             "-filter_complex", ";".join(fc_parts),
             "-map", "[vout]", "-map", f"{aud_idx}:a",
             "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
             "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            "-vframes", str(total_frames),
+            "-frames:v", str(total_frames),
             str(out_mp4),
         ])
 
@@ -804,16 +911,39 @@ def main():
                 cdp.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
 
                 prev_beat_idx = -1
+                prev_png_bytes = b""
+                prev_sha = ""
                 for frame_idx in range(total_frames):
                     t_cur = frame_idx / fps
-                    cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start"] <= t_cur < tb["end"]), len(timeline_beats) - 1)
-                    if cur_beat_idx != prev_beat_idx:
+                    if custom_mode:
+                        cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start_frame"] <= frame_idx < tb["end_frame"]), len(timeline_beats) - 1)
+                    else:
+                        cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start"] <= t_cur < tb["end"]), len(timeline_beats) - 1)
+
+                    is_cut = cur_beat_idx != prev_beat_idx
+                    if is_cut:
                         page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }", t_cur)
-                        prev_beat_idx = cur_beat_idx
                     else:
                         page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; }", t_cur)
+
                     res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
-                    ff_proc.stdin.write(base64.b64decode(res["data"]))
+                    png_bytes = base64.b64decode(res["data"])
+                    cur_sha = hashlib.sha1(png_bytes).hexdigest()[:10]
+                    retries = 0
+                    while is_cut and prev_sha and cur_sha == prev_sha and retries < 3:
+                        retries += 1
+                        page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }", t_cur)
+                        res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
+                        png_bytes = base64.b64decode(res["data"])
+                        cur_sha = hashlib.sha1(png_bytes).hexdigest()[:10]
+
+                    if is_cut:
+                        print(f"[cut] beat={prev_beat_idx}->{cur_beat_idx} f={frame_idx} t={t_cur:.4f}s bytes={len(prev_png_bytes)}->{len(png_bytes)} sha={cur_sha} changed={cur_sha != prev_sha} retries={retries}", flush=True)
+                        prev_beat_idx = cur_beat_idx
+
+                    prev_png_bytes = png_bytes
+                    prev_sha = cur_sha
+                    ff_proc.stdin.write(png_bytes)
                     if frame_idx % 240 == 0:
                         print(f"[render] Frame {frame_idx}/{total_frames}", flush=True)
 
@@ -841,7 +971,7 @@ def main():
     qa = {
         "file": out_mp4.name,
         "size_bytes": out_mp4.stat().st_size,
-        "duration_sec": total_dur_actual,
+        "duration_sec": float(info["format"]["duration"]),
         "width": v_stream["width"],
         "height": v_stream["height"],
         "r_frame_rate": v_stream["r_frame_rate"],
@@ -864,16 +994,27 @@ def main():
         s_t = seg["start"]
         e_t = s_t + seg["duration"]
         b_match = next((f"{tb['id']}({tb['start']}..{tb['end']})" for tb in timeline_beats if tb["start"] - 0.1 <= s_t <= tb["end"] + 0.1), "unknown")
-        diag_ts = [max(0.0, s_t - 0.15), s_t, (s_t + e_t) / 2.0, max(0.0, e_t - 0.05), min(total_dur_actual - 0.05, e_t + 0.15)]
+        win_start = max(0.0, s_t - 0.15)
+        win_end = min(total_dur_actual, e_t + 0.15)
+        # Single-pass frame-exact pts_time + YAVG dump (no -ss seek rounding)
+        sp = run_cmd([
+            "ffmpeg", "-i", str(out_mp4),
+            "-vf", f"select='between(t,{win_start:.4f},{win_end:.4f})',signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+            "-an", "-f", "null", "-",
+        ], check=False)
+        pts_list = re.findall(r"pts_time:([\d.]+)", sp.stdout + sp.stderr)
+        yavg_vals = re.findall(r"YAVG=([\d.]+)", sp.stdout + sp.stderr)
         y_list = []
+        last_printed = -999.0
+        for pt_s, yv in zip(pts_list, yavg_vals):
+            pt = float(pt_s)
+            if pt - last_printed >= 0.048 or abs(pt - s_t) < 0.017 or abs(pt - e_t) < 0.017:
+                y_list.append(f"{pt:.3f}s:{yv}")
+                last_printed = pt
+
+        diag_ts = [win_start, s_t, (s_t + e_t) / 2.0, max(0.0, e_t - 0.05), min(total_dur_actual - 0.05, win_end)]
         strip_imgs = []
         for dt in diag_ts:
-            yp = run_cmd([
-                "ffmpeg", "-ss", f"{dt:.3f}", "-i", str(out_mp4), "-frames:v", "1",
-                "-vf", "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-",
-            ], check=False)
-            m_y = re.search(r"YAVG=([\d.]+)", yp.stdout + yp.stderr)
-            y_list.append(f"{dt:.2f}s:{m_y.group(1) if m_y else '?'}")
             fp = work_dir / f"frz_{fi}_{dt:.2f}.png"
             run_cmd(["ffmpeg", "-y", "-ss", f"{dt:.3f}", "-i", str(out_mp4), "-frames:v", "1", "-vf", "scale=270:480", str(fp)], check=False)
             if fp.exists():
@@ -890,8 +1031,8 @@ def main():
                 sheet.save(OUTPUT_DIR / f"freeze_check_strip_{fi}.png")
             except Exception as ex:
                 print(f"[freeze-diag] Strip save skipped: {ex}", flush=True)
-        print(f"[freeze-diag] seg={seg} beat={b_match} YAVG={' | '.join(y_list)}", flush=True)
-        freeze_beats.append({**seg, "beat": b_match, "yavg": y_list})
+        print(f"[freeze-diag] seg={seg} end={e_t:.4f}s beat={b_match} fps={qa['r_frame_rate']}/{qa['avg_frame_rate']} YAVG={' | '.join(y_list)}", flush=True)
+        freeze_beats.append({**seg, "end": round(e_t, 4), "beat": b_match, "yavg": y_list})
     assert qa["freeze_events_gt_0_45s"] == 0, f"Buffered/frozen frames detected: {freeze_beats}"
     if manifest.get("min_duration_sec") is not None:
         assert qa["duration_sec"] >= float(manifest["min_duration_sec"]), f"Duration too short: {qa['duration_sec']}"
