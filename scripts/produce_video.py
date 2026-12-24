@@ -695,19 +695,20 @@ def main():
         eq_vf = "eq=saturation=1.02:brightness=0.01:contrast=1.05" if grade_mode == "warm" else "eq=saturation=0.92:brightness=-0.01:contrast=1.08"
         chosen_meta = None
         raw_dur = 0.0
-        for attempt in range(3):
-            meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(6.5, needed_dur + 1.5))
+        skip_s = 0.0
+        for attempt in range(5):
+            meta = fetch_stock_clip(queries, raw_p, used_ids, min_duration=max(7.0, needed_dur + 1.8))
             raw_dur = probe_duration(raw_p)
-            skip_s = 0.35 if raw_dur > (t1 - t0) + 2.0 else 0.0
+            skip_s = 0.30 if raw_dur > (t1 - t0) + 2.5 else 0.0
             clip_dur = max(0.6, (t1 - t0) + 0.45)
-            zoom_dur = max(clip_dur + 0.2, 3.2)
-            # Keep camera zoom moving continuously across the entire beat (never clamp early at 3.2s)
+            zoom_dur = max(clip_dur + 0.25, 3.2)
+            # Keep camera zoom + subtle horizontal drift moving continuously across the full beat
             if cam_mode == "push_in_strong":
-                cam_vf = f"scale='1080*(1+0.13*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+                cam_vf = f"scale='1080*(1+0.14*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:'(iw-1080)*(0.5+0.20*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-1920)/2'"
             elif cam_mode == "push_in":
-                cam_vf = f"scale='1080*(1+0.09*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+                cam_vf = f"scale='1080*(1+0.10*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:'(iw-1080)*(0.5+0.18*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-1920)/2'"
             else:
-                cam_vf = f"scale='1080*(1.09-0.09*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:(iw-1080)/2:(ih-1920)/2"
+                cam_vf = f"scale='1080*(1.10-0.10*min(1,t/{zoom_dur:.3f}))':'-2':eval=frame,crop=1080:1920:'(iw-1080)*(0.5-0.18*(min(1,t/{zoom_dur:.3f})-0.5))':'(ih-1920)/2'"
 
             vf = (
                 f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
@@ -720,10 +721,10 @@ def main():
                 "-vf", vf,
                 "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-r", str(fps), str(norm_p),
             ])
-            st_frz = run_cmd(["ffmpeg", "-t", f"{(t1 - t0):.3f}", "-i", str(norm_p), "-vf", "freezedetect=n=0.0015:d=0.38", "-f", "null", "-"], check=False)
+            st_frz = run_cmd(["ffmpeg", "-t", f"{(t1 - t0):.3f}", "-i", str(norm_p), "-vf", "freezedetect=n=0.0020:d=0.32", "-f", "null", "-"], check=False)
             st_hits = re.findall(r"freeze_start:\s*([\d.]+)", st_frz.stderr)
             chosen_meta = meta
-            if not st_hits or attempt == 2:
+            if not st_hits or attempt == 4:
                 if st_hits:
                     print(f"[stock] Warning: Beat {slot_idx} #{meta['video_id']} had static segment after attempt {attempt+1}: {st_hits}", flush=True)
                 break
@@ -733,7 +734,7 @@ def main():
         chosen_meta["window"] = [round(t0, 3), round(t1, 3)]
         attributions.append(chosen_meta)
         norm_clips.append((t0, t1, norm_p))
-        print(f"[stock] Beat {slot_idx}: {chosen_meta['provider']} #{chosen_meta['video_id']} ({chosen_meta.get('source_dims', '')}, {chosen_meta.get('source_fps')}fps, dur={raw_dur:.1f}s)", flush=True)
+        print(f"[stock] Beat {slot_idx}: {chosen_meta['provider']} #{chosen_meta['video_id']} ({chosen_meta.get('source_dims', '')}, {chosen_meta.get('source_fps')}fps, raw_dur={raw_dur:.2f}s, skip={skip_s:.2f}s)", flush=True)
 
     (OUTPUT_DIR / "attribution_manifest.json").write_text(json.dumps(attributions, indent=2), encoding="utf-8")
 
@@ -802,8 +803,15 @@ def main():
                 cdp = page.context.new_cdp_session(page)
                 cdp.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
 
+                prev_beat_idx = -1
                 for frame_idx in range(total_frames):
-                    page.evaluate("t => window.setFrame(t)", frame_idx / fps)
+                    t_cur = frame_idx / fps
+                    cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start"] <= t_cur < tb["end"]), len(timeline_beats) - 1)
+                    if cur_beat_idx != prev_beat_idx:
+                        page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }", t_cur)
+                        prev_beat_idx = cur_beat_idx
+                    else:
+                        page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; }", t_cur)
                     res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
                     ff_proc.stdin.write(base64.b64decode(res["data"]))
                     if frame_idx % 240 == 0:
@@ -822,15 +830,18 @@ def main():
     v_stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     a_stream = next(s for s in info["streams"] if s["codec_type"] == "audio")
 
+    total_dur_actual = float(info["format"]["duration"])
     frz_res = run_cmd(["ffmpeg", "-i", str(out_mp4), "-vf", "freezedetect=n=0.0015:d=0.45", "-f", "null", "-"], check=False)
-    freeze_starts = re.findall(r"freeze_start:\s*([\d.]+)", frz_res.stderr)
-    freeze_durs = re.findall(r"freeze_duration:\s*([\d.]+)", frz_res.stderr)
-    freeze_segments = [{"start": float(s), "duration": float(d)} for s, d in zip(freeze_starts, freeze_durs)]
+    freeze_starts = [float(s) for s in re.findall(r"freeze_start:\s*([\d.]+)", frz_res.stderr)]
+    freeze_durs = [float(d) for d in re.findall(r"freeze_duration:\s*([\d.]+)", frz_res.stderr)]
+    if len(freeze_starts) > len(freeze_durs):
+        freeze_durs.append(max(0.0, round(total_dur_actual - freeze_starts[-1], 4)))
+    freeze_segments = [{"start": s, "duration": d} for s, d in zip(freeze_starts, freeze_durs)]
 
     qa = {
         "file": out_mp4.name,
         "size_bytes": out_mp4.stat().st_size,
-        "duration_sec": float(info["format"]["duration"]),
+        "duration_sec": total_dur_actual,
         "width": v_stream["width"],
         "height": v_stream["height"],
         "r_frame_rate": v_stream["r_frame_rate"],
@@ -849,9 +860,38 @@ def main():
     assert qa["stock_clip_count"] >= 3, f"Expected >=3 stock clips: {qa}"
     assert qa["size_bytes"] > 1_000_000, "Output file suspiciously small"
     freeze_beats = []
-    for seg in freeze_segments:
-        b_match = next((f"{tb['id']}({tb['start']}..{tb['end']})" for tb in timeline_beats if tb["start"] - 0.1 <= seg["start"] <= tb["end"] + 0.1), "unknown")
-        freeze_beats.append({**seg, "beat": b_match})
+    for fi, seg in enumerate(freeze_segments):
+        s_t = seg["start"]
+        e_t = s_t + seg["duration"]
+        b_match = next((f"{tb['id']}({tb['start']}..{tb['end']})" for tb in timeline_beats if tb["start"] - 0.1 <= s_t <= tb["end"] + 0.1), "unknown")
+        diag_ts = [max(0.0, s_t - 0.15), s_t, (s_t + e_t) / 2.0, max(0.0, e_t - 0.05), min(total_dur_actual - 0.05, e_t + 0.15)]
+        y_list = []
+        strip_imgs = []
+        for dt in diag_ts:
+            yp = run_cmd([
+                "ffmpeg", "-ss", f"{dt:.3f}", "-i", str(out_mp4), "-frames:v", "1",
+                "-vf", "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-",
+            ], check=False)
+            m_y = re.search(r"YAVG=([\d.]+)", yp.stdout + yp.stderr)
+            y_list.append(f"{dt:.2f}s:{m_y.group(1) if m_y else '?'}")
+            fp = work_dir / f"frz_{fi}_{dt:.2f}.png"
+            run_cmd(["ffmpeg", "-y", "-ss", f"{dt:.3f}", "-i", str(out_mp4), "-frames:v", "1", "-vf", "scale=270:480", str(fp)], check=False)
+            if fp.exists():
+                strip_imgs.append(fp)
+        if strip_imgs:
+            try:
+                from PIL import Image
+                imgs = [Image.open(p) for p in strip_imgs]
+                sheet = Image.new("RGB", (sum(im.width for im in imgs), imgs[0].height))
+                x_off = 0
+                for im in imgs:
+                    sheet.paste(im, (x_off, 0))
+                    x_off += im.width
+                sheet.save(OUTPUT_DIR / f"freeze_check_strip_{fi}.png")
+            except Exception as ex:
+                print(f"[freeze-diag] Strip save skipped: {ex}", flush=True)
+        print(f"[freeze-diag] seg={seg} beat={b_match} YAVG={' | '.join(y_list)}", flush=True)
+        freeze_beats.append({**seg, "beat": b_match, "yavg": y_list})
     assert qa["freeze_events_gt_0_45s"] == 0, f"Buffered/frozen frames detected: {freeze_beats}"
     if manifest.get("min_duration_sec") is not None:
         assert qa["duration_sec"] >= float(manifest["min_duration_sec"]), f"Duration too short: {qa['duration_sec']}"
