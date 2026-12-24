@@ -583,6 +583,7 @@ function findWordStart(words, needle, fallback) {
   }
   return fallback;
 }
+
 window.initTimeline = function(data) { TIMELINE = data; };
 
 window.setFrame = function(t) {
@@ -593,7 +594,7 @@ window.setFrame = function(t) {
 
   let activeIdx = beats.length - 1;
   for (let i = 0; i < beats.length; i++) {
-    if (t >= beats[i].start && t < beats[i].end) { activeIdx = i; break; }
+    if (t + 0.0005 >= beats[i].start && t + 0.0005 < beats[i].end) { activeIdx = i; break; }
   }
   const b = beats[activeIdx];
   const localT = Math.max(0, t - b.start);
@@ -713,7 +714,7 @@ window.setFrame = function(t) {
       g.style.borderWidth = gapW > 8 ? '2px' : '0px';
     });
 
-    const twoT = findWordStart(b.words, 'two', b.start + b.duration * 0.72);
+    const twoT = findWordStart(b.words, 'every', b.start + b.duration * 0.72);
     const paceEl = document.getElementById('s2-pace');
     const pp = easeOutBack((t - twoT) / 0.24);
     paceEl.style.opacity = clamp01((t - twoT) / 0.12);
@@ -746,7 +747,7 @@ window.setFrame = function(t) {
     } else {
       vClip.style.left = '46%'; vClip.style.right = '6%';
       aClip.style.left = '14%'; aClip.style.right = '6%';
-      modeEl.textContent = 'J-CUT • AUDIO LEADS CUT';
+      modeEl.textContent = 'J-CUT • AUDIO LEADS CUT ✓';
     }
 
   } else if (activeIdx === 4) {
