@@ -852,50 +852,17 @@ def main():
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-        if custom_mode and base_track_p is not None:
-            ff_cmd = [
-                "ffmpeg", "-y",
-                "-i", str(base_track_p),
-                "-f", "image2pipe", "-vcodec", "png", "-framerate", str(fps), "-i", "-",
-                "-i", str(master_wav),
-            ]
-            fc_parts = [
-                "[0:v]setpts=PTS-STARTPTS[base0]",
-                "[1:v]setpts=PTS-STARTPTS[ov0]",
-                "[base0][ov0]overlay=0:0:shortest=1:eof_action=pass:repeatlast=0,format=yuv420p[vout]",
-            ]
-            aud_idx = 2
-        else:
-            ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.4f}"]
-            fc_parts = []
-            last_v = "[0:v]"
-            inp_idx = 1
-            for t0, t1, cp in norm_clips:
-                ff_cmd.extend(["-i", str(cp)])
-                shifted = f"[st{inp_idx}]"
-                nxt = f"[base{inp_idx}]"
-                fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.4f}/TB{shifted}")
-                fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.4f},{t1:.4f})':eof_action=repeat{nxt}")
-                last_v = nxt
-                inp_idx += 1
+        free_gb = shutil.disk_usage(work_dir).free / (1024 ** 3)
+        use_disk_pngs = custom_mode and base_track_p is not None and free_gb >= 4.0
+        print(f"[render-mode] custom_mode={custom_mode} use_disk_pngs={use_disk_pngs} free_gb={free_gb:.1f}", flush=True)
 
-            ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
-            png_idx = inp_idx
-            aud_idx = inp_idx + 1
-            fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1,format=yuv420p[vout]")
+        if use_disk_pngs:
+            ov_dir = work_dir / "ov_frames"
+            if ov_dir.exists():
+                shutil.rmtree(ov_dir)
+            ov_dir.mkdir(parents=True)
 
-        ff_cmd.extend([
-            "-filter_complex", ";".join(fc_parts),
-            "-map", "[vout]", "-map", f"{aud_idx}:a",
-            "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-            "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            "-frames:v", str(total_frames),
-            str(out_mp4),
-        ])
-
-        with open(ffmpeg_log_path, "wb") as ff_log:
-            ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ff_log)
+            total_png_bytes = 0
             with sync_playwright() as p:
                 browser = p.chromium.launch(headless=True, args=CHROMIUM_ARGS)
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
@@ -915,11 +882,7 @@ def main():
                 prev_sha = ""
                 for frame_idx in range(total_frames):
                     t_cur = frame_idx / fps
-                    if custom_mode:
-                        cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start_frame"] <= frame_idx < tb["end_frame"]), len(timeline_beats) - 1)
-                    else:
-                        cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start"] <= t_cur < tb["end"]), len(timeline_beats) - 1)
-
+                    cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start_frame"] <= frame_idx < tb["end_frame"]), len(timeline_beats) - 1)
                     is_cut = cur_beat_idx != prev_beat_idx
                     if is_cut:
                         page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }", t_cur)
@@ -937,23 +900,148 @@ def main():
                         png_bytes = base64.b64decode(res["data"])
                         cur_sha = hashlib.sha1(png_bytes).hexdigest()[:10]
 
+                    assert len(png_bytes) > 1000, f"Empty/corrupt PNG at frame {frame_idx}: {len(png_bytes)} bytes"
                     if is_cut:
                         print(f"[cut] beat={prev_beat_idx}->{cur_beat_idx} f={frame_idx} t={t_cur:.4f}s bytes={len(prev_png_bytes)}->{len(png_bytes)} sha={cur_sha} changed={cur_sha != prev_sha} retries={retries}", flush=True)
                         prev_beat_idx = cur_beat_idx
 
+                    (ov_dir / f"ov_{frame_idx:05d}.png").write_bytes(png_bytes)
+                    total_png_bytes += len(png_bytes)
                     prev_png_bytes = png_bytes
                     prev_sha = cur_sha
-                    ff_proc.stdin.write(png_bytes)
                     if frame_idx % 240 == 0:
                         print(f"[render] Frame {frame_idx}/{total_frames}", flush=True)
 
                 browser.close()
-            ff_proc.stdin.close()
-            ret = ff_proc.wait()
+            httpd.shutdown()
+            print(f"[render-ov] Wrote {total_frames} PNGs ({total_png_bytes / (1024*1024):.1f} MB); encoding final MP4 with Chromium closed...", flush=True)
 
-        httpd.shutdown()
-        if ret != 0:
-            raise RuntimeError(f"FFmpeg encode failed ({ret}):\n{ffmpeg_log_path.read_text(errors='ignore')[-2000:]}")
+            ff_cmd = [
+                "ffmpeg", "-y",
+                "-i", str(base_track_p),
+                "-framerate", str(fps), "-start_number", "0", "-i", str(ov_dir / "ov_%05d.png"),
+                "-i", str(master_wav),
+                "-filter_complex", "[0:v]setpts=PTS-STARTPTS[base0];[1:v]setpts=PTS-STARTPTS[ov0];[base0][ov0]overlay=0:0:shortest=1,format=yuv420p[vout]",
+                "-map", "[vout]", "-map", "2:a",
+                "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+                "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                "-frames:v", str(total_frames),
+                str(out_mp4),
+            ]
+            ff_res = run_cmd(ff_cmd, check=False)
+            ffmpeg_log_path.write_text(ff_res.stderr or "", encoding="utf-8", errors="ignore")
+            shutil.rmtree(ov_dir, ignore_errors=True)
+            if ff_res.returncode != 0:
+                raise RuntimeError(f"FFmpeg encode failed ({ff_res.returncode}):\n{(ff_res.stderr or '')[-2500:]}")
+        else:
+            if custom_mode and base_track_p is not None:
+                ff_cmd = [
+                    "ffmpeg", "-y",
+                    "-i", str(base_track_p),
+                    "-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-",
+                    "-i", str(master_wav),
+                ]
+                fc_parts = [
+                    "[0:v]setpts=PTS-STARTPTS[base0]",
+                    "[1:v]setpts=PTS-STARTPTS[ov0]",
+                    "[base0][ov0]overlay=0:0:shortest=1,format=yuv420p[vout]",
+                ]
+                aud_idx = 2
+            else:
+                ff_cmd = ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#020B1F:s={width}x{height}:r={fps}:d={timeline['total_duration']:.4f}"]
+                fc_parts = []
+                last_v = "[0:v]"
+                inp_idx = 1
+                for t0, t1, cp in norm_clips:
+                    ff_cmd.extend(["-i", str(cp)])
+                    shifted = f"[st{inp_idx}]"
+                    nxt = f"[base{inp_idx}]"
+                    fc_parts.append(f"[{inp_idx}:v]setpts=PTS-STARTPTS+{t0:.4f}/TB{shifted}")
+                    fc_parts.append(f"{last_v}{shifted}overlay=0:0:enable='between(t,{t0:.4f},{t1:.4f})':eof_action=repeat{nxt}")
+                    last_v = nxt
+                    inp_idx += 1
+
+                ff_cmd.extend(["-f", "image2pipe", "-vcodec", "png", "-r", str(fps), "-i", "-", "-i", str(master_wav)])
+                png_idx = inp_idx
+                aud_idx = inp_idx + 1
+                fc_parts.append(f"{last_v}[{png_idx}:v]overlay=0:0:shortest=1,format=yuv420p[vout]")
+
+            ff_cmd.extend([
+                "-filter_complex", ";".join(fc_parts),
+                "-map", "[vout]", "-map", f"{aud_idx}:a",
+                "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+                "-fps_mode", "cfr", "-r", str(fps), "-b:v", bitrate, "-maxrate", "28M", "-bufsize", "44M",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                "-frames:v", str(total_frames),
+                str(out_mp4),
+            ])
+
+            with open(ffmpeg_log_path, "wb") as ff_log:
+                ff_proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ff_log)
+                with sync_playwright() as p:
+                    browser = p.chromium.launch(headless=True, args=CHROMIUM_ARGS)
+                    page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
+                    page.goto(f"http://127.0.0.1:{port}/{template_rel}", wait_until="networkidle")
+                    page.evaluate("t => window.initTimeline(t)", timeline)
+                    page.evaluate("() => document.fonts.ready")
+
+                    img_check = page.evaluate("() => Array.from(document.images).map(i => ({src: i.src, ok: i.complete && i.naturalWidth > 0, w: i.naturalWidth}))")
+                    assert all(x["ok"] for x in img_check), f"Broken image asset detected: {img_check}"
+                    print(f"[qa-pre] All images verified: {img_check}", flush=True)
+
+                    cdp = page.context.new_cdp_session(page)
+                    cdp.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
+
+                    prev_beat_idx = -1
+                    prev_png_bytes = b""
+                    prev_sha = ""
+                    for frame_idx in range(total_frames):
+                        t_cur = frame_idx / fps
+                        if custom_mode:
+                            cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start_frame"] <= frame_idx < tb["end_frame"]), len(timeline_beats) - 1)
+                        else:
+                            cur_beat_idx = next((i for i, tb in enumerate(timeline_beats) if tb["start"] <= t_cur < tb["end"]), len(timeline_beats) - 1)
+
+                        is_cut = cur_beat_idx != prev_beat_idx
+                        if is_cut:
+                            page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }", t_cur)
+                        else:
+                            page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; }", t_cur)
+
+                        res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
+                        png_bytes = base64.b64decode(res["data"])
+                        cur_sha = hashlib.sha1(png_bytes).hexdigest()[:10]
+                        retries = 0
+                        while is_cut and prev_sha and cur_sha == prev_sha and retries < 3:
+                            retries += 1
+                            page.evaluate("t => { window.setFrame(t); void document.body.offsetHeight; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }", t_cur)
+                            res = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True, "fromSurface": True})
+                            png_bytes = base64.b64decode(res["data"])
+                            cur_sha = hashlib.sha1(png_bytes).hexdigest()[:10]
+
+                        if is_cut:
+                            print(f"[cut] beat={prev_beat_idx}->{cur_beat_idx} f={frame_idx} t={t_cur:.4f}s bytes={len(prev_png_bytes)}->{len(png_bytes)} sha={cur_sha} changed={cur_sha != prev_sha} retries={retries}", flush=True)
+                            prev_beat_idx = cur_beat_idx
+
+                        prev_png_bytes = png_bytes
+                        prev_sha = cur_sha
+                        try:
+                            ff_proc.stdin.write(png_bytes)
+                        except BrokenPipeError as bp_err:
+                            ff_rc = ff_proc.poll()
+                            ff_tail = ffmpeg_log_path.read_text(errors="ignore")[-2500:] if ffmpeg_log_path.exists() else ""
+                            raise RuntimeError(f"FFmpeg pipe closed early at frame {frame_idx}/{total_frames} (t={t_cur:.4f}s, png={len(png_bytes)}B, rc={ff_rc}):\n{ff_tail}") from bp_err
+                        if frame_idx % 240 == 0:
+                            print(f"[render] Frame {frame_idx}/{total_frames}", flush=True)
+
+                    browser.close()
+                ff_proc.stdin.close()
+                ret = ff_proc.wait()
+
+            httpd.shutdown()
+            if ret != 0:
+                raise RuntimeError(f"FFmpeg encode failed ({ret}):\n{ffmpeg_log_path.read_text(errors='ignore')[-2000:]}")
 
     probe = run_cmd(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(out_mp4)])
     info = json.loads(probe.stdout)
