@@ -688,8 +688,8 @@ window.setFrame = function(t) {
     c2.style.transform = `scale(${0.86 + 0.14 * p2 + 0.02 * Math.cos(t * 5)})`;
     c2.classList.toggle('lit', t >= hitT);
 
-    const pv = easeOutBack((t - (hitT + 0.14)) / 0.24);
-    verd.style.opacity = clamp01((t - (hitT + 0.14)) / 0.12);
+    const pv = easeOutBack((t - (hitT + 0.08)) / 0.18);
+    verd.style.opacity = clamp01((t - (hitT + 0.08)) / 0.18);
     verd.style.transform = `translateY(${16 * (1 - pv)}px) scale(${0.92 + 0.08 * pv})`;
 
   } else if (activeIdx === 2) {
